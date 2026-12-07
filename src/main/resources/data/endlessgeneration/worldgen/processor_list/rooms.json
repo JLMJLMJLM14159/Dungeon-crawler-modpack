@@ -1,0 +1,24 @@
+{
+  "processors": [
+    {
+      "processor_type": "endlessgeneration:weighted_replace",
+      "rules": [
+        {
+          "input": "minecraft:stone_bricks",
+          "outputs": {
+            "minecraft:stone_bricks": 80,
+            "minecraft:mossy_stone_bricks": 12,
+            "minecraft:cracked_stone_bricks": 8
+          }
+        },
+        {
+          "input": "minecraft:deepslate_bricks",
+          "outputs": {
+            "minecraft:deepslate_bricks": 85,
+            "minecraft:cracked_deepslate_bricks": 15
+          }
+        }
+      ]
+    }
+  ]
+}

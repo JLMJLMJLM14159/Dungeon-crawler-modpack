@@ -1,0 +1,112 @@
+package com.endlessgeneration;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+
+/** Everything the mod remembers, saved in the overworld's data folder (data/endlessgeneration.dat). */
+public final class DungeonData extends SavedData {
+    public record ReturnPoint(ResourceKey<Level> dimension, Vec3 pos, float yRot, float xRot) {}
+
+    /** Active runs, by player. */
+    public final Map<UUID, Run> runs = new HashMap<>();
+    /** Each player's area of the dungeon dimension (assigned on their first run). */
+    public final Map<UUID, Integer> slots = new HashMap<>();
+    /** Where to send each player back to. Kept after a run ends, for players who left mid-run. */
+    public final Map<UUID, ReturnPoint> returnPoints = new HashMap<>();
+    /** Rooms of finished runs that still have to be turned back into air. */
+    public final Deque<BoundingBox> pendingClear = new ArrayDeque<>();
+    /** Players whose run ended while they were offline: tell them next time they join. */
+    public final Set<UUID> endedWhileAway = new HashSet<>();
+
+    public static DungeonData get(MinecraftServer server) {
+        return server.overworld().getDataStorage().computeIfAbsent(
+                DungeonData::load, DungeonData::new, EndlessGeneration.MOD_ID);
+    }
+
+    public int slotFor(UUID player) {
+        return slots.computeIfAbsent(player, p -> slots.size());
+    }
+
+    @Override
+    public CompoundTag save(CompoundTag tag) {
+        ListTag runList = new ListTag();
+        for (Run run : runs.values()) runList.add(run.save());
+        tag.put("runs", runList);
+
+        CompoundTag slotTag = new CompoundTag();
+        slots.forEach((uuid, slot) -> slotTag.putInt(uuid.toString(), slot));
+        tag.put("slots", slotTag);
+
+        CompoundTag returns = new CompoundTag();
+        returnPoints.forEach((uuid, rp) -> {
+            CompoundTag r = new CompoundTag();
+            r.putString("dim", rp.dimension().location().toString());
+            r.putDouble("x", rp.pos().x);
+            r.putDouble("y", rp.pos().y);
+            r.putDouble("z", rp.pos().z);
+            r.putFloat("yRot", rp.yRot());
+            r.putFloat("xRot", rp.xRot());
+            returns.put(uuid.toString(), r);
+        });
+        tag.put("returns", returns);
+
+        ListTag clear = new ListTag();
+        for (BoundingBox box : pendingClear) {
+            CompoundTag b = new CompoundTag();
+            b.putIntArray("box", Run.boxToArray(box));
+            clear.add(b);
+        }
+        tag.put("pendingClear", clear);
+
+        ListTag away = new ListTag();
+        for (UUID uuid : endedWhileAway) {
+            CompoundTag a = new CompoundTag();
+            a.putUUID("id", uuid);
+            away.add(a);
+        }
+        tag.put("endedWhileAway", away);
+        return tag;
+    }
+
+    private static DungeonData load(CompoundTag tag) {
+        DungeonData data = new DungeonData();
+        for (Tag t : tag.getList("runs", Tag.TAG_COMPOUND)) {
+            Run run = Run.load((CompoundTag) t);
+            data.runs.put(run.player, run);
+        }
+        CompoundTag slotTag = tag.getCompound("slots");
+        for (String key : slotTag.getAllKeys()) data.slots.put(UUID.fromString(key), slotTag.getInt(key));
+        CompoundTag returns = tag.getCompound("returns");
+        for (String key : returns.getAllKeys()) {
+            CompoundTag r = returns.getCompound(key);
+            ResourceKey<Level> dim = ResourceKey.create(Registries.DIMENSION, new ResourceLocation(r.getString("dim")));
+            data.returnPoints.put(UUID.fromString(key), new ReturnPoint(dim,
+                    new Vec3(r.getDouble("x"), r.getDouble("y"), r.getDouble("z")), r.getFloat("yRot"), r.getFloat("xRot")));
+        }
+        for (Tag t : tag.getList("pendingClear", Tag.TAG_COMPOUND)) {
+            data.pendingClear.add(Run.boxFromArray(((CompoundTag) t).getIntArray("box")));
+        }
+        for (Tag t : tag.getList("endedWhileAway", Tag.TAG_COMPOUND)) {
+            data.endedWhileAway.add(((CompoundTag) t).getUUID("id"));
+        }
+        return data;
+    }
+}

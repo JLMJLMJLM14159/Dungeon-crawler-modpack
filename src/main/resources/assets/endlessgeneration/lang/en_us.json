@@ -1,0 +1,12 @@
+{
+  "endlessgeneration.start.already": "You're already in a run. Use /give-up to leave it.",
+  "endlessgeneration.start.no_rooms": "No dungeon rooms found (data/<namespace>/structures/rooms/*.nbt).",
+  "endlessgeneration.start.no_start": "Couldn't place a starting room. Check the log for details.",
+  "endlessgeneration.start.ok": "Run started. Good luck!",
+  "endlessgeneration.giveup.none": "You're not in a run.",
+  "endlessgeneration.giveup.ok": "You gave up after %s rooms.",
+  "endlessgeneration.end.death": "Run over: you died after %s rooms.",
+  "endlessgeneration.end.left": "Your last run ended because you left the dungeon.",
+  "endlessgeneration.resume": "Welcome back. Your run continues (%s rooms so far).",
+  "endlessgeneration.no_sleep": "You can't rest here."
+}
