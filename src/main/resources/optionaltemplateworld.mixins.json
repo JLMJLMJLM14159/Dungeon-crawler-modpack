@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.optionaltemplateworld.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "client": [
+    "CreateWorldScreenMixin",
+    "WorldTabMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "refmap": "optionaltemplateworld.refmap.json"
+}
