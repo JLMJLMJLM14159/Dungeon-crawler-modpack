@@ -9,19 +9,5 @@
   "endlessgeneration.end.left": "Your last run ended because you left the dungeon.",
   "endlessgeneration.resume": "Welcome back. Your run continues (%s rooms so far).",
   "endlessgeneration.no_sleep": "You can't rest here.",
-  "key.categories.endlessgeneration": "Endless Generation",
-  "key.endlessgeneration.map": "Dungeon map",
-  "endlessgeneration.map.title": "Dungeon map",
-  "endlessgeneration.map.info": "Depth %s · %s rooms explored",
-  "endlessgeneration.map.depth": "Depth %s",
-  "endlessgeneration.map.centre": "Centre",
-  "endlessgeneration.map.minimap": "Minimap: %s",
-  "endlessgeneration.map.unavailable": "The map only works during a dungeon run.",
-  "endlessgeneration.map.type.start": "Start",
-  "endlessgeneration.map.type.corridor": "Corridor",
-  "endlessgeneration.map.type.room": "Room",
-  "endlessgeneration.map.type.loot": "Loot",
-  "endlessgeneration.map.type.rest": "Rest",
-  "endlessgeneration.map.type.boss": "Boss",
-  "endlessgeneration.map.type.unexplored": "Not explored"
+  "key.categories.endlessgeneration": "Endless Generation"
 }

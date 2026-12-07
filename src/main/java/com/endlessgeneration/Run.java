@@ -18,8 +18,8 @@ import java.util.UUID;
 public final class Run {
     /** A door of a placed room, in world coordinates. cellX/cellZ is the chunk the door is in. */
     public record Door(int cellX, int cellZ, Direction facing, BlockPos pos) {
-        int nextCellX() { return cellX + facing.getStepX(); }
-        int nextCellZ() { return cellZ + facing.getStepZ(); }
+        public int nextCellX() { return cellX + facing.getStepX(); }
+        public int nextCellZ() { return cellZ + facing.getStepZ(); }
     }
 
     public static final class PlacedRoom {

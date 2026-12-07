@@ -94,7 +94,6 @@ public final class DungeonEvents {
         }
         player.teleportTo(dungeon, spawn.getX() + 0.5, spawn.getY(), spawn.getZ() + 0.5, player.getYRot(), 0);
         startRoom.visited = true;
-        MapSync.update(player, run, true);
         ctx.getSource().sendSuccess(() -> Component.translatable("endlessgeneration.start.ok"), false);
         return 1;
     }
@@ -121,10 +120,6 @@ public final class DungeonEvents {
         data.runs.remove(run.player);
         for (Run.PlacedRoom room : run.rooms) data.pendingClear.add(room.box);
         data.setDirty();
-        MinecraftServer server = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
-        ServerPlayer online = server == null ? null : server.getPlayerList().getPlayer(run.player);
-        if (online != null) MapSync.clear(online);
-        else MapSync.forget(run.player);
         EndlessGeneration.LOGGER.info("Run of {} ended after {} rooms", run.player, run.roomCount());
     }
 
@@ -194,10 +189,7 @@ public final class DungeonEvents {
 
         if (run != null && inDungeon) {
             int rooms = run.roomCount();
-            player.getServer().execute(() -> {
-                player.sendSystemMessage(Component.translatable("endlessgeneration.resume", rooms));
-                MapSync.update(player, run, true);
-            });
+            player.getServer().execute(() -> player.sendSystemMessage(Component.translatable("endlessgeneration.resume", rooms)));
             return;
         }
         if (run != null) endRun(data, run); // has a run but somehow isn't in the dungeon: it can't be carried on
@@ -207,11 +199,6 @@ public final class DungeonEvents {
                 if (tell) player.sendSystemMessage(Component.translatable("endlessgeneration.end.left"));
             });
         }
-    }
-
-    @SubscribeEvent
-    public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
-        MapSync.forget(event.getEntity().getUUID());
     }
 
     /** Leaving the dungeon any other way (e.g. /tp, a portal) also ends the run. */
@@ -280,7 +267,6 @@ public final class DungeonEvents {
                 }
                 data.setDirty();
             }
-            MapSync.update(player, run, false);
         }
     }
 

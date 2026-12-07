@@ -18,15 +18,7 @@ A Forge 1.20.1 mod. Type `/endlessgeneration start` and you're teleported into a
 
 ### Map
 
-- **Press M** in the dungeon to open the map. It's drawn chunk by chunk: one square per 16×16 cell.
-- **Rooms you've been in** are coloured by type: start, corridor, room, loot, rest, boss.
-- **Grey rooms** are ones you can see through an open door but haven't entered yet.
-- **Open doorways** are the light gaps between rooms. Bricked-up doorways aren't shown.
-- **The white arrow** is you, pointing the way you face.
-- **Controls:** drag to move around, scroll to zoom. **Centre** jumps back to you, and M or Esc closes it.
-- **A minimap** sits in the top-left corner with your current depth. Turn it off with the **Minimap** button on the map screen, or with `showMinimap` in `config/endlessgeneration-client.toml`. `minimapSize` sets its size.
-- The key can be changed in Controls, under "Endless Generation".
-- The map belongs to the run: it's kept when you leave and rejoin, and starts empty on a new run.
+The map is a separate add-on, **Endless Generation Map**. Install it next to this mod to get a chunk-by-chunk map (M) and a minimap of your run. This mod still remembers which rooms you've been in, so the add-on can be added in the middle of a run.
 
 The config file is `serverconfig/endlessgeneration-server.toml`, inside the world folder.
 
