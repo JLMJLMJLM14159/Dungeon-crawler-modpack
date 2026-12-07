@@ -93,6 +93,8 @@ public final class DungeonEvents {
             if (next != null) Planner.expand(dungeon, run, next, library);
         }
         player.teleportTo(dungeon, spawn.getX() + 0.5, spawn.getY(), spawn.getZ() + 0.5, player.getYRot(), 0);
+        startRoom.visited = true;
+        MapSync.update(player, run, true);
         ctx.getSource().sendSuccess(() -> Component.translatable("endlessgeneration.start.ok"), false);
         return 1;
     }
@@ -119,6 +121,10 @@ public final class DungeonEvents {
         data.runs.remove(run.player);
         for (Run.PlacedRoom room : run.rooms) data.pendingClear.add(room.box);
         data.setDirty();
+        MinecraftServer server = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
+        ServerPlayer online = server == null ? null : server.getPlayerList().getPlayer(run.player);
+        if (online != null) MapSync.clear(online);
+        else MapSync.forget(run.player);
         EndlessGeneration.LOGGER.info("Run of {} ended after {} rooms", run.player, run.roomCount());
     }
 
@@ -188,7 +194,10 @@ public final class DungeonEvents {
 
         if (run != null && inDungeon) {
             int rooms = run.roomCount();
-            player.getServer().execute(() -> player.sendSystemMessage(Component.translatable("endlessgeneration.resume", rooms)));
+            player.getServer().execute(() -> {
+                player.sendSystemMessage(Component.translatable("endlessgeneration.resume", rooms));
+                MapSync.update(player, run, true);
+            });
             return;
         }
         if (run != null) endRun(data, run); // has a run but somehow isn't in the dungeon: it can't be carried on
@@ -198,6 +207,11 @@ public final class DungeonEvents {
                 if (tell) player.sendSystemMessage(Component.translatable("endlessgeneration.end.left"));
             });
         }
+    }
+
+    @SubscribeEvent
+    public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+        MapSync.forget(event.getEntity().getUUID());
     }
 
     /** Leaving the dungeon any other way (e.g. /tp, a portal) also ends the run. */
@@ -245,6 +259,10 @@ public final class DungeonEvents {
             if (run == null) continue;
             Run.PlacedRoom room = run.roomAt(Math.floorDiv(player.getBlockX(), RoomLibrary.CELL), Math.floorDiv(player.getBlockZ(), RoomLibrary.CELL));
             if (room == null) continue;
+            if (!room.visited) {
+                room.visited = true;
+                data.setDirty();
+            }
             // Build the room the player is in, plus the rooms one door further, so they never see the void.
             List<Run.PlacedRoom> toExpand = new java.util.ArrayList<>();
             if (!room.expanded) toExpand.add(room);
@@ -252,15 +270,17 @@ public final class DungeonEvents {
                 Run.PlacedRoom next = run.roomAt(door.nextCellX(), door.nextCellZ());
                 if (next != null && !next.expanded && next != room) toExpand.add(next);
             }
-            if (toExpand.isEmpty()) continue;
-            if (library == null) library = RoomLibrary.load(server);
-            for (Run.PlacedRoom r : toExpand) Planner.expand(dungeon, run, r, library);
-            // The doors just built may lead to more rooms that need building.
-            for (Run.Door door : room.doors) {
-                Run.PlacedRoom next = run.roomAt(door.nextCellX(), door.nextCellZ());
-                if (next != null && !next.expanded) Planner.expand(dungeon, run, next, library);
+            if (!toExpand.isEmpty()) {
+                if (library == null) library = RoomLibrary.load(server);
+                for (Run.PlacedRoom r : toExpand) Planner.expand(dungeon, run, r, library);
+                // The doors just built may lead to more rooms that need building.
+                for (Run.Door door : room.doors) {
+                    Run.PlacedRoom next = run.roomAt(door.nextCellX(), door.nextCellZ());
+                    if (next != null && !next.expanded) Planner.expand(dungeon, run, next, library);
+                }
+                data.setDirty();
             }
-            data.setDirty();
+            MapSync.update(player, run, false);
         }
     }
 

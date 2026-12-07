@@ -16,6 +16,18 @@ A Forge 1.20.1 mod. Type `/endlessgeneration start` and you're teleported into a
 - **Each player gets their own run** in their own area of the dimension, so runs never overlap.
 - **Old runs are cleared**, not deleted. When a run ends, its rooms are turned back into air a few rooms per tick (`clearRoomsPerTick` in the config). The next run reuses the same space. The dimension folder is never wiped.
 
+### Map
+
+- **Press M** in the dungeon to open the map. It's drawn chunk by chunk: one square per 16×16 cell.
+- **Rooms you've been in** are coloured by type: start, corridor, room, loot, rest, boss.
+- **Grey rooms** are ones you can see through an open door but haven't entered yet.
+- **Open doorways** are the light gaps between rooms. Bricked-up doorways aren't shown.
+- **The white arrow** is you, pointing the way you face.
+- **Controls:** drag to move around, scroll to zoom. **Centre** jumps back to you, and M or Esc closes it.
+- **A minimap** sits in the top-left corner with your current depth. Turn it off with the **Minimap** button on the map screen, or with `showMinimap` in `config/endlessgeneration-client.toml`. `minimapSize` sets its size.
+- The key can be changed in Controls, under "Endless Generation".
+- The map belongs to the run: it's kept when you leave and rejoin, and starts empty on a new run.
+
 The config file is `serverconfig/endlessgeneration-server.toml`, inside the world folder.
 
 ## How the dungeon is built

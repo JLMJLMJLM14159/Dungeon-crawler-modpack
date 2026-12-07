@@ -30,6 +30,8 @@ public final class Run {
         public final int depth;
         public final List<Door> doors;
         public boolean expanded;
+        /** A player has been inside this room (shown on the map). */
+        public boolean visited;
 
         PlacedRoom(String id, String type, int minCellX, int minCellZ, int cellsX, int cellsZ,
                    BoundingBox box, int depth, List<Door> doors, boolean expanded) {
@@ -53,6 +55,7 @@ public final class Run {
             t.putIntArray("box", boxToArray(box));
             t.putInt("depth", depth);
             t.putBoolean("expanded", expanded);
+            t.putBoolean("visited", visited);
             ListTag d = new ListTag();
             for (Door door : doors) {
                 CompoundTag dt = new CompoundTag();
@@ -73,8 +76,10 @@ public final class Run {
                 int[] cell = dt.getIntArray("cell");
                 doors.add(new Door(cell[0], cell[1], Direction.from3DDataValue(dt.getInt("facing")), BlockPos.of(dt.getLong("pos"))));
             }
-            return new PlacedRoom(t.getString("id"), t.getString("type"), c[0], c[1], c[2], c[3],
+            PlacedRoom room = new PlacedRoom(t.getString("id"), t.getString("type"), c[0], c[1], c[2], c[3],
                     boxFromArray(t.getIntArray("box")), t.getInt("depth"), doors, t.getBoolean("expanded"));
+            room.visited = t.getBoolean("visited");
+            return room;
         }
     }
 
@@ -101,6 +106,17 @@ public final class Run {
         for (int x = 0; x < room.cellsX; x++)
             for (int z = 0; z < room.cellsZ; z++)
                 byCell.put(ChunkPos.asLong(room.minCellX + x, room.minCellZ + z), room);
+    }
+
+    /** True if the door leads into a room that has a door facing back, i.e. you can walk through it. */
+    public boolean isOpen(Door door) {
+        PlacedRoom next = roomAt(door.nextCellX(), door.nextCellZ());
+        if (next == null) return false;
+        Direction back = door.facing.getOpposite();
+        for (Door d : next.doors) {
+            if (d.cellX == door.nextCellX() && d.cellZ == door.nextCellZ() && d.facing == back) return true;
+        }
+        return false;
     }
 
     public PlacedRoom roomAt(int cellX, int cellZ) {

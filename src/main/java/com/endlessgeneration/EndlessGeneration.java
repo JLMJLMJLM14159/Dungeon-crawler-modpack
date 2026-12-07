@@ -23,7 +23,9 @@ public class EndlessGeneration {
 
     public EndlessGeneration() {
         ModLoadingContext.get().registerConfig(ModConfig.Type.SERVER, Config.SPEC);
+        ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);
         WeightedReplaceProcessor.PROCESSORS.register(FMLJavaModLoadingContext.get().getModEventBus());
         MinecraftForge.EVENT_BUS.register(DungeonEvents.class);
+        MapSync.register();
     }
 }
