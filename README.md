@@ -114,6 +114,39 @@ That's a 1 in 3 chance of a chest. Put it in the room's own list, not the shared
 
 **Lootr:** nothing to set up. With [Lootr](https://modrinth.com/mod/lootr) installed, every chest, barrel or shulker box that has a loot table becomes a Lootr container when its room is built, so each player gets their own loot. This was tested with Lootr 0.7.35 for Forge 1.20.1. It won't happen if a modpack adds `endlessgeneration:dungeon` to Lootr's dimension blacklist, or the loot table to Lootr's loot table blacklist.
 
+### Mobs
+
+Mobs saved in a room (turn on **Include entities** in the structure block before saving) are placed every time the room is built. Give them `PersistenceRequired:1b` so they don't despawn while you're in another room. They're removed with the rest of the run when it ends.
+
+A room mob can also carry settings, which Endless Generation reads when the room is built:
+
+```
+/summon zombie ~ ~ ~ {PersistenceRequired:1b,ForgeData:{endlessgeneration:{chance:0.6f,min_depth:2,equipment:"mypack:equipment/weapons",drop_chance:0.3f}}}
+```
+
+| Setting | Default | What it does |
+|---|---|---|
+| `chance` | 1 | How likely the mob is to be there at all. `0.6f` = 60%. |
+| `min_depth` | 0 | The mob is only there when the room is at least this many rooms from the start. `2` keeps mobs out of the rooms next to the start room. |
+| `equipment` | none | A loot table rolled when the room is built. Armour goes on the matching slot, anything else in the main hand, then the off hand. |
+| `drop_chance` | 0.25 | How likely each piece of that equipment is to drop when a player kills the mob. As in vanilla, a dropped item comes out damaged. |
+
+Without `equipment`, most mobs spawn empty-handed (skeletons too, so give them a bow). An equipment table is an ordinary loot table; add an `empty` entry to make some mobs unarmed:
+
+```json
+{
+  "type": "minecraft:chest",
+  "pools": [{
+    "rolls": 1,
+    "entries": [
+      { "type": "minecraft:empty", "weight": 30 },
+      { "type": "minecraft:item", "name": "minecraft:stone_sword", "weight": 15 },
+      { "type": "minecraft:item", "name": "minecraft:iron_axe", "weight": 8 }
+    ]
+  }]
+}
+```
+
 ### Random block swaps
 
 Rooms can change blocks at random as they're placed, e.g. "some stone bricks become mossy". This uses **processor lists**, data files in

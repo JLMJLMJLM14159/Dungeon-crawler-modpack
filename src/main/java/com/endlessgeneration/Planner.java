@@ -182,9 +182,14 @@ public final class Planner {
                 (p.minCellX + p.cellsX) * RoomLibrary.CELL + 1, BASE_Y + t.size().getY() + 1, (p.minCellZ + p.cellsZ) * RoomLibrary.CELL + 1);
         java.util.Set<net.minecraft.world.entity.Entity> itemsBefore =
                 new java.util.HashSet<>(level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, area));
+        java.util.Set<net.minecraft.world.entity.Entity> mobsBefore =
+                new java.util.HashSet<>(level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, area));
         t.template().placeInWorld(level, p.origin, p.origin, p.settings, random, Block.UPDATE_CLIENTS);
         for (net.minecraft.world.entity.item.ItemEntity item : level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, area))
             if (!itemsBefore.contains(item)) item.discard();
+        // Mobs saved in the room: apply their settings (chance to be there, random equipment).
+        for (net.minecraft.world.entity.Mob mob : level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, area))
+            if (!mobsBefore.contains(mob)) RoomMobs.setUp(level, mob, depth, random);
         List<Run.Door> doors = new ArrayList<>();
         for (RoomLibrary.LocalDoor local : t.doors()) {
             BlockPos pos = StructureTemplate.calculateRelativePosition(p.settings, local.pos()).offset(p.origin);
