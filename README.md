@@ -7,6 +7,9 @@ straight into your inventory, without opening it.
   hoppers, droppers, dispensers, furnaces, brewing stands and modded containers.
 - Unopened loot chests (dungeon chests, Endless Generation chests, ...) roll their loot
   for you first, just as if you had opened them.
+- Works with [Lootr](https://modrinth.com/mod/lootr): you get your own copy of the loot, exactly
+  as if you had opened the chest (Lootr's advancements, stats, decay and refresh all still apply),
+  and the chest shows as opened for you. Lootr minecarts are not supported.
 - Items stack onto what you already carry first, then fill empty slots (hotbar first).
 - If not everything fits, the rest stays in the container and a message appears above
   the hotbar: *"Not enough space: there is still loot inside the chest"*.

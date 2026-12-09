@@ -17,6 +17,8 @@ import net.minecraft.world.Nameable;
 import net.minecraft.world.entity.monster.piglin.PiglinAi;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.ChestBlock;
@@ -84,7 +86,7 @@ public final class QuickLoot {
         // Runs on both sides so the client does not open the chest or place a block;
         // the actual moving of items only happens on the server.
         if (!(player instanceof ServerPlayer sp)) {
-            if (findHandler(be, event.getFace()) == null) return;
+            if (!isLootr(be) && findHandler(be, event.getFace()) == null) return;
             event.setCancellationResult(InteractionResult.SUCCESS);
             event.setCanceled(true);
             return;
@@ -94,6 +96,13 @@ public final class QuickLoot {
             // Locked container (/data ... Lock): vanilla shows its own "is locked" message.
             event.setCancellationResult(InteractionResult.SUCCESS);
             event.setCanceled(true);
+            return;
+        }
+
+        if (isLootr(be)) {
+            event.setCancellationResult(InteractionResult.SUCCESS);
+            event.setCanceled(true);
+            lootThroughMenu(sp, level, state, be, event.getHitVec());
             return;
         }
 
@@ -128,10 +137,14 @@ public final class QuickLoot {
             }
         }
 
+        if (moved && (state.getBlock() instanceof ChestBlock || be instanceof RandomizableContainerBlockEntity)) {
+            PiglinAi.angerNearbyPiglins(sp, true); // same as opening it
+        }
+        feedback(sp, level, be, state, moved, left);
+    }
+
+    private static void feedback(ServerPlayer sp, Level level, BlockEntity be, BlockState state, boolean moved, boolean left) {
         if (moved) {
-            if (state.getBlock() instanceof ChestBlock || be instanceof RandomizableContainerBlockEntity) {
-                PiglinAi.angerNearbyPiglins(sp, true); // same as opening it
-            }
             level.playSound(null, sp.getX(), sp.getY(), sp.getZ(), SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS,
                     0.3f, ((sp.getRandom().nextFloat() - sp.getRandom().nextFloat()) * 0.7f + 1f) * 2f);
             be.setChanged();
@@ -143,6 +156,46 @@ public final class QuickLoot {
                     "Not enough space: there is still loot inside the %s", name(be, state))
                     .withStyle(ChatFormatting.YELLOW), true);
         }
+    }
+
+    /**
+     * Lootr keeps a separate copy of the loot for every player and hides it from other mods.
+     * Let Lootr open this player's copy as it normally would (loot rolling, decay, refresh,
+     * advancements, stats), take the items out of the opened menu, and close it again.
+     */
+    private static void lootThroughMenu(ServerPlayer sp, Level level, BlockState state, BlockEntity be,
+                                        net.minecraft.world.phys.BlockHitResult hit) {
+        AbstractContainerMenu before = sp.containerMenu;
+        boolean sneaking = sp.isShiftKeyDown();
+        sp.setShiftKeyDown(false); // Lootr does something else when sneaking
+        try {
+            state.use(level, sp, InteractionHand.MAIN_HAND, hit);
+        } finally {
+            sp.setShiftKeyDown(sneaking);
+        }
+        AbstractContainerMenu menu = sp.containerMenu;
+        if (menu == before || menu == sp.inventoryMenu) return; // did not open (blocked, decayed, ...)
+
+        boolean moved = false;
+        boolean left = false;
+        IItemHandler inv = new PlayerMainInvWrapper(sp.getInventory());
+        for (Slot slot : menu.slots) {
+            if (slot.container == sp.getInventory() || !slot.hasItem() || !slot.mayPickup(sp)) continue;
+            ItemStack inSlot = slot.getItem();
+            ItemStack rest = ItemHandlerHelper.insertItemStacked(inv, inSlot.copy(), false);
+            if (rest.getCount() < inSlot.getCount()) {
+                moved = true;
+                slot.set(rest);
+                slot.setChanged();
+            }
+            if (!rest.isEmpty()) left = true;
+        }
+        sp.closeContainer();
+        feedback(sp, level, be, state, moved, left);
+    }
+
+    private static boolean isLootr(BlockEntity be) {
+        return be.getClass().getName().startsWith("noobanidus.mods.lootr.");
     }
 
     @Nullable
