@@ -1,0 +1,63 @@
+package com.endlessgeneration;
+
+import net.minecraftforge.common.ForgeConfigSpec;
+
+public final class Config {
+    private static final ForgeConfigSpec.Builder BUILDER = new ForgeConfigSpec.Builder();
+
+    public static final ForgeConfigSpec.BooleanValue KEEP_INVENTORY = BUILDER
+            .comment("If true, players keep their items and XP when they die in the dungeon.")
+            .define("keepInventoryOnDeath", true);
+
+    public static final ForgeConfigSpec.IntValue CLEAR_ROOMS_PER_TICK = BUILDER
+            .comment("How many rooms of a finished run are cleared per game tick (higher = faster cleanup, more lag).")
+            .defineInRange("clearRoomsPerTick", 4, 1, 64);
+
+    public static final ForgeConfigSpec.BooleanValue RETURN_TO_START_POINT = BUILDER
+            .comment("Where /give-up sends you.",
+                    "false: your bed or charged respawn anchor, or world spawn if you have none (default).",
+                    "true: back to the exact spot where you started the run.")
+            .define("returnToStartPoint", false);
+
+    // ------------------------------------------------------------------ floors
+
+    public static final ForgeConfigSpec.IntValue FLOOR_SIZE = BUILDER
+            .comment("Floors: each floor is a finite area with a boss room at one edge. Killing the boss opens the way down.",
+                    "How far (in rooms, 16 blocks each) the boss room is from the floor's start room on floor 1.",
+                    "The other three directions only go half as far.")
+            .defineInRange("floorSize", 6, 2, 200);
+
+    public static final ForgeConfigSpec.IntValue FLOOR_SIZE_PER_FLOOR = BUILDER
+            .comment("How many rooms further away the boss is on each floor after the first.")
+            .defineInRange("floorSizePerFloor", 2, 0, 50);
+
+    public static final ForgeConfigSpec.IntValue FLOOR_SIZE_MAX = BUILDER
+            .comment("The boss is never further away than this.")
+            .defineInRange("floorSizeMax", 30, 2, 200);
+
+    public static final ForgeConfigSpec.ConfigValue<java.util.List<? extends String>> BOSS_MOBS = BUILDER
+            .comment("Mobs spawned in the middle of the boss room when a player first walks in. Leave empty to use only",
+                    "the mobs saved in the boss room itself.")
+            .defineListAllowEmpty("bossMobs", java.util.List.of("minecraft:wither"), o -> o instanceof String);
+
+    public static final ForgeConfigSpec.ConfigValue<String> EXIT_BLOCK = BUILDER
+            .comment("Block that appears in the middle of the boss room once the boss is dead. Standing on it takes you",
+                    "down to the next floor.")
+            .define("exitBlock", "minecraft:crying_obsidian");
+
+    public static final ForgeConfigSpec.DoubleValue HEALTH_PER_FLOOR = BUILDER
+            .comment("Extra health for every dungeon mob (bosses too) per floor after the first. 0.25 = +25% on floor 2, +50% on floor 3...")
+            .defineInRange("mobHealthPerFloor", 0.25, 0, 100);
+
+    public static final ForgeConfigSpec.DoubleValue DAMAGE_PER_FLOOR = BUILDER
+            .comment("Extra attack damage for every dungeon mob per floor after the first.")
+            .defineInRange("mobDamagePerFloor", 0.15, 0, 100);
+
+    public static final ForgeConfigSpec.BooleanValue PROTECT_ROOMS = BUILDER
+            .comment("If true, explosions and mobs (e.g. a wither) can't break blocks in the dungeon.")
+            .define("protectRooms", true);
+
+    public static final ForgeConfigSpec SPEC = BUILDER.build();
+
+    private Config() {}
+}
