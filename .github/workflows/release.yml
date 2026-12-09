@@ -1,33 +1,66 @@
-# Publishes a release when a tag like "quick-loot-1.0.3" is pushed.
+# Publishes releases automatically.
 #
-# The tag is <folder>-<version>. The folder's mod is built and its jar attached (the version must match
+# Every file in release-notes/ is one release, named after the file: release-notes/quick-loot-1.0.3.md becomes
+# the release (and tag) "quick-loot-1.0.3". Whenever something is pushed to main, any of those that don't have a
+# release yet get one.
+#
+# The name is <folder>-<version>. The folder's mod is built and its jar attached (the version must match
 # mod_version in that folder's gradle.properties). For "example-dungeon-<version>", the datapack, template world
 # and configs are zipped and attached instead.
-# The release text comes from release-notes/<tag>.md.
+# The notes file's first line ("# Title") is the release title; the rest is the release text.
+#
+# It can also be run by hand from the Actions tab (Release > Run workflow).
 name: Release
 
 on:
   push:
-    tags:
-      - '*-[0-9]*'
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
-  release:
+  find:
     runs-on: ubuntu-latest
+    outputs:
+      tags: ${{ steps.find.outputs.tags }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Find releases that don't exist yet
+        id: find
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          EXISTING=$(gh release list --limit 1000 --json tagName --jq '.[].tagName')
+          NEW=()
+          for f in release-notes/*.md; do
+            TAG=$(basename "$f" .md)
+            grep -qx "$TAG" <<< "$EXISTING" || NEW+=("$TAG")
+          done
+          JSON=$(printf '%s\n' "${NEW[@]}" | jq -R . | jq -sc 'map(select(length > 0))')
+          echo "To release: $JSON"
+          echo "tags=$JSON" >> "$GITHUB_OUTPUT"
+
+  release:
+    needs: find
+    if: needs.find.outputs.tags != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        tag: ${{ fromJson(needs.find.outputs.tags) }}
     steps:
       - uses: actions/checkout@v4
 
       - name: Work out the folder and version
         id: tag
         run: |
-          TAG="${GITHUB_REF_NAME}"
+          TAG="${{ matrix.tag }}"
           VERSION="${TAG##*-}"
           FOLDER="${TAG%-*}"
-          if [ ! -d "$FOLDER" ]; then echo "No folder '$FOLDER' for tag $TAG"; exit 1; fi
-          if [ ! -f "release-notes/$TAG.md" ]; then echo "Missing release-notes/$TAG.md"; exit 1; fi
+          if [ ! -d "$FOLDER" ]; then echo "No folder '$FOLDER' for $TAG"; exit 1; fi
           echo "folder=$FOLDER" >> "$GITHUB_OUTPUT"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
@@ -44,7 +77,7 @@ jobs:
         run: |
           MOD_VERSION=$(grep '^mod_version=' gradle.properties | cut -d= -f2)
           if [ "$MOD_VERSION" != "${{ steps.tag.outputs.version }}" ]; then
-            echo "Tag version ${{ steps.tag.outputs.version }} doesn't match mod_version $MOD_VERSION"; exit 1
+            echo "Version ${{ steps.tag.outputs.version }} doesn't match mod_version $MOD_VERSION"; exit 1
           fi
           ./gradlew build --no-daemon
           MOD_ID=$(grep '^mod_id=' gradle.properties | cut -d= -f2)
@@ -64,7 +97,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="${GITHUB_REF_NAME}"
+          TAG="${{ matrix.tag }}"
           TITLE=$(head -n 1 "release-notes/$TAG.md" | sed 's/^# *//')
           tail -n +2 "release-notes/$TAG.md" > notes.md
-          gh release create "$TAG" dist/* --title "$TITLE" --notes-file notes.md --verify-tag
+          gh release create "$TAG" dist/* --title "$TITLE" --notes-file notes.md --target "$GITHUB_SHA"
