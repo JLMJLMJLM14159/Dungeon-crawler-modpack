@@ -19,6 +19,7 @@ at a time, with a boss at the end of each floor.
 | [`forced-template-world`](forced-template-world) | Every new world is a copy of a template world zip. |
 | [`locked-blocks`](locked-blocks) | Players can't break or place blocks, apart from a configurable list. |
 | [`sturdy-anvils`](sturdy-anvils) | Anvils never get damaged. |
+| [`exact-spawn`](exact-spawn) | Players without a bed appear exactly at the world spawn, not on the roof above it. |
 | [`quick-loot`](quick-loot) | Shift + right-click a container to take everything in it (works with Lootr). |
 
 Every folder has its own README with the details. All of them are Forge 1.20.1 mods (or data for them).
