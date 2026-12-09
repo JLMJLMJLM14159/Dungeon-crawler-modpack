@@ -49,8 +49,11 @@ public final class DungeonEvents {
     @SubscribeEvent
     public static void registerCommands(RegisterCommandsEvent event) {
         CommandDispatcher<CommandSourceStack> d = event.getDispatcher();
-        d.register(Commands.literal(EndlessGeneration.MOD_ID)
-                .then(Commands.literal("start").executes(DungeonEvents::start)));
+        // Needs cheats (permission level 2): players are meant to start runs from a start pad,
+        // a command block running it for them (see README). Command blocks have that level.
+        d.register(Commands.literal("start-dungeon")
+                .requires(source -> source.hasPermission(2))
+                .executes(DungeonEvents::start));
         d.register(Commands.literal("give-up").executes(DungeonEvents::giveUp));
     }
 
@@ -125,15 +128,31 @@ public final class DungeonEvents {
 
     private static void sendHome(ServerPlayer player, DungeonData data) {
         MinecraftServer server = player.getServer();
-        DungeonData.ReturnPoint rp = data.returnPoints.get(player.getUUID());
-        ServerLevel level = rp == null ? null : server.getLevel(rp.dimension());
-        if (rp == null || level == null || level.dimension() == EndlessGeneration.DUNGEON) {
-            ServerLevel overworld = server.overworld();
-            BlockPos spawn = overworld.getSharedSpawnPos();
-            player.teleportTo(overworld, spawn.getX() + 0.5, spawn.getY(), spawn.getZ() + 0.5, 0, 0);
-        } else {
-            player.teleportTo(level, rp.pos().x, rp.pos().y, rp.pos().z, rp.yRot(), rp.xRot());
+        if (Config.RETURN_TO_START_POINT.get()) {
+            DungeonData.ReturnPoint rp = data.returnPoints.get(player.getUUID());
+            ServerLevel level = rp == null ? null : server.getLevel(rp.dimension());
+            if (level != null && level.dimension() != EndlessGeneration.DUNGEON) {
+                player.teleportTo(level, rp.pos().x, rp.pos().y, rp.pos().z, rp.yRot(), rp.xRot());
+                return;
+            }
         }
+        // Bed or respawn anchor, like respawning (an anchor is not used up by this).
+        BlockPos bed = player.getRespawnPosition();
+        ServerLevel bedLevel = bed == null ? null : server.getLevel(player.getRespawnDimension());
+        if (bedLevel != null && bedLevel.dimension() != EndlessGeneration.DUNGEON) {
+            java.util.Optional<net.minecraft.world.phys.Vec3> spot = net.minecraft.world.entity.player.Player
+                    .findRespawnPositionAndUseSpawnBlock(bedLevel, bed, player.getRespawnAngle(), player.isRespawnForced(), true);
+            if (spot.isPresent()) {
+                net.minecraft.world.phys.Vec3 v = spot.get();
+                player.teleportTo(bedLevel, v.x, v.y, v.z, player.getRespawnAngle(), 0);
+                return;
+            }
+            // Same message as when respawning with a missing or blocked bed.
+            player.displayClientMessage(Component.translatable("block.minecraft.spawn.not_valid"), false);
+        }
+        ServerLevel overworld = server.overworld();
+        BlockPos spawn = overworld.getSharedSpawnPos();
+        player.teleportTo(overworld, spawn.getX() + 0.5, spawn.getY(), spawn.getZ() + 0.5, overworld.getSharedSpawnAngle(), 0);
     }
 
     @SubscribeEvent

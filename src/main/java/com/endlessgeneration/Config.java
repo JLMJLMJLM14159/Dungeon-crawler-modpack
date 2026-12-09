@@ -13,6 +13,12 @@ public final class Config {
             .comment("How many rooms of a finished run are cleared per game tick (higher = faster cleanup, more lag).")
             .defineInRange("clearRoomsPerTick", 4, 1, 64);
 
+    public static final ForgeConfigSpec.BooleanValue RETURN_TO_START_POINT = BUILDER
+            .comment("Where /give-up sends you.",
+                    "false: your bed or charged respawn anchor, or world spawn if you have none (default).",
+                    "true: back to the exact spot where you started the run.")
+            .define("returnToStartPoint", false);
+
     public static final ForgeConfigSpec SPEC = BUILDER.build();
 
     private Config() {}

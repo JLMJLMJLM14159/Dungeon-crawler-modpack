@@ -1,13 +1,26 @@
 # Endless Generation
 
-A Forge 1.20.1 mod. Type `/endlessgeneration start` and you're teleported into a separate dungeon dimension. The dungeon builds itself room by room as you explore, forever, until you die or give up.
+A Forge 1.20.1 mod. Step on a start pad (or type `/start-dungeon`) and you're teleported into a separate dungeon dimension. The dungeon builds itself room by room as you explore, forever, until you die or give up.
 
 ## Playing
 
 | Command | What it does |
 |---|---|
-| `/endlessgeneration start` | Starts a run. You spawn in a start room. |
-| `/give-up` | Ends your run and sends you back to where you started it. |
+| `/start-dungeon` | Starts a run. You spawn in a start room. Needs cheats (op), because players are meant to use a start pad (below). |
+| `/give-up` | Ends your run and sends you to your bed (or charged respawn anchor), or to world spawn if you don't have one. Set `returnToStartPoint = true` in the server config to go back to where you started the run instead. |
+
+### Start pad
+
+Let players without cheats start a run by standing on a block. Put a command block somewhere near
+spawn (under the floor is fine), set it to **Repeat** and **Always Active**, and give it:
+
+```
+execute as @a at @s if block ~ ~-1 ~ minecraft:crying_obsidian run start-dungeon
+```
+
+Swap `minecraft:crying_obsidian` for the block you want as the pad. Don't put the pad where
+`/give-up` sends players (their bed, or world spawn), or they'd be sent straight back in.
+On a dedicated server, set `enable-command-block=true` in `server.properties`.
 
 - **A run ends** when you die, use `/give-up`, or leave the dungeon dimension (e.g. by `/tp` or a portal). Your next run starts fresh.
 - **Leaving the game doesn't end a run**, and neither does a crash. The rooms are kept and you carry on where you were next time you join.
@@ -206,7 +219,7 @@ Because the room's own list runs first, it can turn placeholder blocks into ordi
 
 Tips:
 - Air inside a room is placed as air. Structure void blocks (`/give @s structure_void`) are skipped instead, leaving whatever was already there.
-- Use `/endlessgeneration start` in a test world to try your rooms straight away.
+- Use `/start-dungeon` in a test world to try your rooms straight away.
 
 ## Building
 
