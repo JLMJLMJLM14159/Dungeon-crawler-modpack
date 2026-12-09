@@ -1,0 +1,17 @@
+{
+  "key.categories.endlessgenerationmap": "Endless Generation",
+  "key.endlessgenerationmap.map": "Dungeon map",
+  "endlessgenerationmap.map.title": "Dungeon map",
+  "endlessgenerationmap.map.info": "Floor %s · depth %s · deepest %s",
+  "endlessgenerationmap.map.depth": "Floor %s · depth %s",
+  "endlessgenerationmap.map.centre": "Centre",
+  "endlessgenerationmap.map.minimap": "Minimap: %s",
+  "endlessgenerationmap.map.unavailable": "The map only works during a dungeon run.",
+  "endlessgenerationmap.map.type.start": "Start",
+  "endlessgenerationmap.map.type.corridor": "Corridor",
+  "endlessgenerationmap.map.type.room": "Room",
+  "endlessgenerationmap.map.type.loot": "Loot",
+  "endlessgenerationmap.map.type.rest": "Rest",
+  "endlessgenerationmap.map.type.boss": "Boss",
+  "endlessgenerationmap.map.type.unexplored": "Not explored"
+}
