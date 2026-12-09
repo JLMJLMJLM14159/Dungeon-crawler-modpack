@@ -14,20 +14,22 @@ Rooms replace Endless Generation's built-in placeholder rooms (same file names) 
 | `corridor_*` (4) | sometimes a zombie | none |
 | `room_hall` (2 chunks) | 2 zombies, skeleton, husk | 2 supply chests |
 | `room_armory` | zombie, sometimes a vindicator | 2 armory chests, smithing table, grindstone |
-| `room_mine` | zombie with a pickaxe or shovel, sometimes a skeleton | ore chest; walls and ceiling have random ore |
+| `room_mine` | zombie with a pickaxe or shovel, sometimes a skeleton | ore chest; 3-block-thick walls of stone and random ore inside a deepslate shell |
 | `room_crypt` | 2 skeletons, sometimes a zombie | supply chest |
 | `loot_vault` | 2 armed and armoured guards | vault chest, 2 ore barrels |
 | `rest_campfire` | none | food barrel |
 
 - **Mobs**: most mobs only turn up some of the time, and none appear in the rooms next to the start room. Each one rolls its equipment from a loot table when the room is built, so some carry a weapon and some don't. A weapon or armour piece has a 30% chance to drop (50% from vault guards) when you kill the mob, and it comes out damaged, so you can repair it in an anvil.
 - **Chest loot** is mostly weapon materials: raw ores, ingots, sticks, leather, string, with diamonds and netherite scrap in the vault. All vanilla items, so they work with Truly Modular, Tetra or plain crafting.
-- **The mine** uses a room processor list (`worldgen/processor_list/rooms/room_mine.json`) that turns the placeholder purple wool into stone or ore: coal, iron, copper, gold, redstone, lapis, sometimes diamond.
+- **The mine** uses a room processor list (`worldgen/processor_list/rooms/room_mine.json`) that turns the placeholder purple wool into stone or ore: coal, iron, copper, gold, redstone, lapis, sometimes diamond. About 4 in 10 blocks are ore.
+- **With Locked Blocks**, the datapack makes plain stone breakable (`data/lockedblocks/tags/blocks/breakable.json`; ores are breakable already). Players can dig through the mine walls to find ores, but the mine's walls and ceiling are deepslate, which stays locked, so they can't dig out. No other room uses plain stone.
 
 ```
 datapack/data/
 ├── endlessgeneration/
 │   ├── structures/rooms/*.nbt                 rooms
 │   └── worldgen/processor_list/rooms/room_mine.json
+├── lockedblocks/tags/blocks/breakable.json  stone (for Locked Blocks)
 └── exampledungeon/loot_tables/
     ├── chests/     start, supplies, ores, armory, vault, rest
     └── equipment/  melee, miner, ranged, axe, guard   (what mobs hold)

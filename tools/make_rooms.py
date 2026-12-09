@@ -205,7 +205,7 @@ def main():
 
     # Mine: ore walls (purple wool becomes stone or ore; see processor_list/rooms/room_mine.json).
     mine = Room(16, 16)
-    mine.shell('minecraft:cobblestone', 'minecraft:stone', 'minecraft:stone')
+    mine.shell('minecraft:cobblestone', 'minecraft:deepslate', 'minecraft:deepslate')   # locked outer walls and ceiling
     mine.door('e'); mine.door('w')
     mine.box(1, 1, 1, 14, 5, 3, 'minecraft:purple_wool')
     mine.box(1, 1, 12, 14, 5, 14, 'minecraft:purple_wool')

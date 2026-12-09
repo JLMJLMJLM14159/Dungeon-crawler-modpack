@@ -6,8 +6,7 @@
         {
           "input": "minecraft:purple_wool",
           "outputs": {
-            "minecraft:stone": 50,
-            "minecraft:andesite": 8,
+            "minecraft:stone": 58,
             "minecraft:coal_ore": 12,
             "minecraft:iron_ore": 12,
             "minecraft:copper_ore": 8,
