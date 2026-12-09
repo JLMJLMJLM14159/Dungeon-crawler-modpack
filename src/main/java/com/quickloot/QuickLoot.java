@@ -38,6 +38,7 @@ import net.minecraftforge.items.wrapper.InvWrapper;
 import net.minecraftforge.items.wrapper.PlayerMainInvWrapper;
 
 import javax.annotation.Nullable;
+import java.util.Locale;
 
 /**
  * Shift + right-click a container block to move its contents into your inventory.
@@ -139,7 +140,7 @@ public final class QuickLoot {
         }
         if (left) {
             sp.displayClientMessage(Component.translatableWithFallback("quickloot.not_enough_space",
-                    "Not enough space: there is still stuff inside the %s", name(be, state))
+                    "Not enough space: there is still loot inside the %s", name(be, state))
                     .withStyle(ChatFormatting.YELLOW), true);
         }
     }
@@ -163,6 +164,7 @@ public final class QuickLoot {
 
     private static Component name(BlockEntity be, BlockState state) {
         if (be instanceof Nameable n && n.hasCustomName()) return n.getDisplayName();
-        return state.getBlock().getName();
+        // "chest", not "Chest", in the middle of a sentence. Player-given names are kept as typed.
+        return Component.literal(state.getBlock().getName().getString().toLowerCase(Locale.ROOT));
     }
 }

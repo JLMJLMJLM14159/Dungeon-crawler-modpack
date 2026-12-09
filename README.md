@@ -9,7 +9,7 @@ straight into your inventory, without opening it.
   for you first, just as if you had opened them.
 - Items stack onto what you already carry first, then fill empty slots (hotbar first).
 - If not everything fits, the rest stays in the container and a message appears above
-  the hotbar: *"Not enough space: there is still stuff inside the Chest"*.
+  the hotbar: *"Not enough space: there is still loot inside the chest"*.
 - Items are never deleted, also not in creative mode.
 - Locked containers (vanilla `Lock` tag) stay locked.
 - Shift + right-click on anything that is not a container works as normal.
