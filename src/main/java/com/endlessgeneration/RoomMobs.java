@@ -33,9 +33,17 @@ final class RoomMobs {
 
     private RoomMobs() {}
 
-    static void setUp(ServerLevel level, Mob mob, int depth, int floor, RandomSource random) {
+    static void setUp(ServerLevel level, Mob mob, int depth, Run run, RandomSource random) {
         applySettings(level, mob, depth, random);
-        if (!mob.isRemoved()) scale(mob, floor);
+        if (mob.isRemoved()) return;
+        tag(mob, run);
+        scale(mob, run.floor);
+    }
+
+    /** Marks the mob as belonging to the run's current floor. */
+    static void tag(Mob mob, Run run) {
+        mob.getPersistentData().putInt(EndlessGeneration.MOB_FLOOR, run.floor);
+        mob.getPersistentData().putLong(EndlessGeneration.MOB_RUN, run.seed);
     }
 
     private static final java.util.UUID HEALTH_ID = java.util.UUID.fromString("5d0e3c1e-6f0e-4a4b-9a57-3f1d6c0b7a11");

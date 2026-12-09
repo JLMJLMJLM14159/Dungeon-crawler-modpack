@@ -21,6 +21,15 @@ public class EndlessGeneration {
     public static final ResourceKey<Level> DUNGEON =
             ResourceKey.create(Registries.DIMENSION, new ResourceLocation(MOD_ID, "dungeon"));
 
+    /**
+     * Saved on every dungeon mob (in its Forge persistent data) for add-ons to read:
+     * the floor it was spawned on (int), and whether it is that floor's boss (boolean).
+     */
+    public static final String MOB_FLOOR = MOD_ID + "_floor";
+    public static final String MOB_BOSS = MOD_ID + "_boss";
+    /** The seed of the floor the mob belongs to (long). Used to remove mobs left over from floors that are gone. */
+    public static final String MOB_RUN = MOD_ID + "_run";
+
     public EndlessGeneration() {
         ModLoadingContext.get().registerConfig(ModConfig.Type.SERVER, Config.SPEC);
         WeightedReplaceProcessor.PROCESSORS.register(FMLJavaModLoadingContext.get().getModEventBus());

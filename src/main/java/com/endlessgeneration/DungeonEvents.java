@@ -357,6 +357,8 @@ public final class DungeonEvents {
                 mob.finalizeSpawn(level, level.getCurrentDifficultyAt(centre), net.minecraft.world.entity.MobSpawnType.EVENT, null, null);
                 mob.setPersistenceRequired();
                 RoomMobs.scale(mob, run.floor);
+                RoomMobs.tag(mob, run);
+                mob.getPersistentData().putBoolean(EndlessGeneration.MOB_BOSS, true);
             }
             level.addFreshEntity(e);
             room.bossMobs.add(e.getUUID());
@@ -396,6 +398,33 @@ public final class DungeonEvents {
         net.minecraft.resources.ResourceLocation id = net.minecraft.resources.ResourceLocation.tryParse(Config.EXIT_BLOCK.get());
         Block block = id == null ? Blocks.AIR : net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(id);
         return (block == Blocks.AIR ? Blocks.CRYING_OBSIDIAN : block).defaultBlockState();
+    }
+
+    // ------------------------------------------------------------------ leftovers
+
+    /**
+     * When a floor is cleared, mobs in chunks that aren't loaded at that moment can't be removed. They'd come back
+     * when the chunk loads again (in a later run that reuses the space), so they're removed as they load instead:
+     * any room mob from a floor that no longer exists, and (for worlds from before 1.6.1, whose mobs aren't marked)
+     * any hostile mob that isn't inside a room of a current run.
+     */
+    @SubscribeEvent
+    public static void onEntityLoad(net.minecraftforge.event.entity.EntityJoinLevelEvent event) {
+        if (!event.loadedFromDisk() || event.getLevel().isClientSide()
+                || event.getLevel().dimension() != EndlessGeneration.DUNGEON
+                || !(event.getEntity() instanceof net.minecraft.world.entity.Mob mob)) return;
+        DungeonData data = DungeonData.get(event.getLevel().getServer());
+        net.minecraft.nbt.CompoundTag tag = mob.getPersistentData();
+        boolean leftover;
+        if (tag.contains(EndlessGeneration.MOB_RUN)) {
+            long seed = tag.getLong(EndlessGeneration.MOB_RUN);
+            leftover = data.runs.values().stream().noneMatch(r -> r.seed == seed);
+        } else {
+            int cx = Math.floorDiv(mob.getBlockX(), RoomLibrary.CELL), cz = Math.floorDiv(mob.getBlockZ(), RoomLibrary.CELL);
+            leftover = mob instanceof net.minecraft.world.entity.monster.Enemy
+                    && data.runs.values().stream().noneMatch(r -> r.roomAt(cx, cz) != null);
+        }
+        if (leftover) event.setCanceled(true);
     }
 
     // ------------------------------------------------------------------ protection

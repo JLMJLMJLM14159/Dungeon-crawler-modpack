@@ -165,8 +165,10 @@ public final class Planner {
         net.minecraft.world.phys.AABB area = new net.minecraft.world.phys.AABB(room.box.minX(), room.box.minY(), room.box.minZ(),
                 room.box.maxX() + 1, room.box.maxY() + 1, room.box.maxZ() + 1);
         for (net.minecraft.world.entity.Mob mob : level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, area,
-                net.minecraft.world.entity.Entity::isAlive))
+                net.minecraft.world.entity.Entity::isAlive)) {
             room.bossMobs.add(mob.getUUID());
+            mob.getPersistentData().putBoolean(EndlessGeneration.MOB_BOSS, true);
+        }
         run.recomputeDepths();
         EndlessGeneration.LOGGER.debug("Boss room {} placed at cell {},{} on floor {}", p.template.id(), p.minCellX, p.minCellZ, run.floor);
         return true;
@@ -249,7 +251,7 @@ public final class Planner {
             if (!itemsBefore.contains(item)) item.discard();
         // Mobs saved in the room: apply their settings (chance to be there, random equipment).
         for (net.minecraft.world.entity.Mob mob : level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, area))
-            if (!mobsBefore.contains(mob)) RoomMobs.setUp(level, mob, depth, run.floor, random);
+            if (!mobsBefore.contains(mob)) RoomMobs.setUp(level, mob, depth, run, random);
         List<Run.Door> doors = new ArrayList<>();
         for (RoomLibrary.LocalDoor local : t.doors()) {
             BlockPos pos = StructureTemplate.calculateRelativePosition(p.settings, local.pos()).offset(p.origin);

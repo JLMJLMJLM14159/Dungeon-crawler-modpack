@@ -47,6 +47,9 @@ On a dedicated server, set `enable-command-block=true` in `server.properties`.
   wiped back to air in the background, so the dimension never fills up with old floors. (The dimension can't be
   deleted and remade while the server is running; wiping the old floor's blocks does the same job.) Anything you
   leave on the ground on a floor is gone once you go down.
+- **Mob info**: every dungeon mob carries its floor in its Forge data (`endlessgeneration_floor`, plus
+  `endlessgeneration_boss` for bosses), for add-ons to read. **Endless Generation Mob Info** shows it above the mob
+  with TES.
 - **Blocks are protected**: explosions and mobs (like the wither) can't break blocks in the dungeon. Turn this off
   with `protectRooms = false`.
 
