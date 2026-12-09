@@ -37,7 +37,7 @@ datapack/data/
 
 ### `template/forcedtemplateworld.zip`: the base
 
-A void world with a small base at 0 100 0: crafting tables, Truly Modular workbench, anvil, smithing table, grindstone, furnace, blast furnace and a chest with a stone sword, bread and torches. A sign explains `/endlessgeneration start` and `/give-up`.
+A void world with a small base at 0 100 0: crafting tables, Truly Modular workbench, anvil, smithing table, grindstone, furnace, blast furnace and a chest with a stone sword, bread and torches. A sign explains `/start-dungeon` and `/give-up`.
 
 - The example datapack is already inside it (`datapacks/eg_example_dungeon`).
 - Survival (also the default game mode for anyone joining), Normal difficulty, cheats on.
