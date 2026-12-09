@@ -1,0 +1,88 @@
+# Endless Generation example dungeon
+
+An example datapack for Endless Generation 1.6.0+ (Forge 1.20.1), and a template world for Forced Template World.
+
+## What's in it
+
+### `datapack/`: the dungeon
+
+Rooms replace Endless Generation's built-in placeholder rooms (same file names) and add three new ones.
+
+| Room | Mobs | Chests |
+|---|---|---|
+| `start_hub` | none | starter chest |
+| `corridor_*` (4) | sometimes a zombie | none |
+| `room_hall` (2 chunks) | 2 zombies, skeleton, husk | 2 supply chests |
+| `room_armory` | zombie, sometimes a vindicator | 2 armory chests, smithing table, grindstone |
+| `room_mine` | zombie with a pickaxe or shovel, sometimes a skeleton | ore chest; 3-block-thick walls of stone and random ore inside a deepslate shell |
+| `room_crypt` | 2 skeletons, sometimes a zombie | supply chest |
+| `loot_vault` | 2 armed and armoured guards | vault chest, 2 ore barrels |
+| `rest_campfire` | none | food barrel |
+| `boss_arena` (2×2 chunks, 14 tall) | the floor's boss (a wither), spawned when you walk in | none; crying obsidian appears in the middle once the boss is dead |
+
+- **Mobs**: most mobs only turn up some of the time, and none appear in the rooms next to the start room. Each one rolls its equipment from a loot table when the room is built, so some carry a weapon and some don't. A weapon or armour piece has a 30% chance to drop (50% from vault guards) when you kill the mob, and it comes out damaged, so you can repair it in an anvil.
+- **Chest loot** is mostly weapon materials: raw ores, ingots, sticks, leather, string, with diamonds and netherite scrap in the vault. All vanilla items, so they work with Truly Modular, Tetra or plain crafting.
+- **The mine** uses a room processor list (`worldgen/processor_list/rooms/room_mine.json`) that turns the placeholder purple wool into stone or ore: coal, iron, copper, gold, redstone, lapis, sometimes diamond. About 4 in 10 blocks are ore.
+- **With Locked Blocks**, the datapack makes plain stone breakable (`data/lockedblocks/tags/blocks/breakable.json`; ores are breakable already). Players can dig through the mine walls to find ores, but the mine's walls and ceiling are deepslate, which stays locked, so they can't dig out. No other room uses plain stone.
+
+```
+datapack/data/
+├── endlessgeneration/
+│   ├── structures/rooms/*.nbt                 rooms
+│   └── worldgen/processor_list/rooms/room_mine.json
+├── lockedblocks/tags/blocks/breakable.json  stone (for Locked Blocks)
+└── exampledungeon/loot_tables/
+    ├── chests/     start, supplies, ores, armory, vault, rest
+    └── equipment/  melee, miner, ranged, axe, guard   (what mobs hold)
+```
+
+### `template/forcedtemplateworld.zip`: the base
+
+A void world with a small base at 0 100 0: crafting tables, Truly Modular workbench, anvil, smithing table, grindstone, furnace, blast furnace and a chest with a stone sword, bread and torches. A sign explains `/start-dungeon` and `/give-up`.
+
+- The example datapack is already inside it (`datapacks/eg_example_dungeon`).
+- Survival (also the default game mode for anyone joining), Normal difficulty, cheats on.
+- Always midday with clear weather (`doDaylightCycle false`, `doWeatherCycle false`), so there's no bed. Phantoms are off (`doInsomnia false`).
+- Pair it with Sturdy Anvils so the anvil never wears out.
+- Put it in the instance's `config` folder. Forced Template World then copies it for every new world.
+
+The Truly Modular workbench is a block from that mod. Without Truly Modular installed it's just missing from the base.
+
+## Changing it
+
+- **Loot and equipment**: edit the JSON files. `/reload` picks up loot table changes.
+- **Rooms**: `tools/make_rooms.py` writes all the room files. Edit it and run `python3 tools/make_rooms.py` (no extra Python packages needed). Or load a room in game with a structure block, change it and save it again; see the Endless Generation README.
+- **Mob settings** live in each mob's data: `ForgeData:{endlessgeneration:{chance, min_depth, equipment, drop_chance}}`. See "Mobs" in the Endless Generation README.
+
+After changing the datapack, copy it into the world's `datapacks` folder (and into the template zip). Processor list changes need the world to be reopened.
+
+## Starter kit
+
+`config/serilum/starterkit/kits/Default.txt` is a kit for the
+[Starter Kit](https://modrinth.com/mod/starter-kit) mod (needs
+[Collective](https://modrinth.com/mod/collective)). Every new player gets, once, on first join:
+
+- leather boots, and a shield in the off hand
+- stone sword, 16 bread, 8 steak
+- 16 oak planks, 16 sticks, 4 iron ingots (for the work benches)
+
+Copy the `serilum` folder into your instance's `config` folder (replace Starter Kit's own
+`Default.txt` if it already made one). Each line is a slot: `head`, `chest`, `legs`, `feet`,
+`offhand`, then `0`-`8` for the hotbar and `9`-`35` for the rest of the inventory. Easiest way to
+change it: hold the items you want in game and run `/starterkit set default` (needs cheats).
+
+
+## Mob info (TES)
+
+`config/tslatentitystatus-common.toml` is a config for
+[TslatEntityStatus (TES)](https://modrinth.com/mod/tslatentitystatus). With it, every mob within 24 blocks shows its
+name and a health bar with numbers above its head, even before it's been hit. TES's own default is to show this
+only for mobs that are already damaged. It also moves TES's info box (for the mob you're looking at) to the top
+right, so it doesn't cover the Endless Generation Map minimap.
+
+Add **Endless Generation Mob Info** too and dungeon mobs get a line under their health bar: `Floor 3`, or
+`☠ Boss · Floor 3` in red for a floor's boss.
+
+Copy the file into your instance's `config` folder, replacing the one TES made. The settings are under
+`["In-World Bars Settings"]` (`inWorldHudActivation`, `inWorldHUDActivationDistance`, `inWorldBarsRenderType`,
+`inWorldHudEntityName`) and `hudRenderPosition`.

@@ -1,0 +1,22 @@
+{
+  "processors": [
+    {
+      "processor_type": "endlessgeneration:weighted_replace",
+      "rules": [
+        {
+          "input": "minecraft:purple_wool",
+          "outputs": {
+            "minecraft:stone": 58,
+            "minecraft:coal_ore": 12,
+            "minecraft:iron_ore": 12,
+            "minecraft:copper_ore": 8,
+            "minecraft:gold_ore": 3,
+            "minecraft:redstone_ore": 2,
+            "minecraft:lapis_ore": 2,
+            "minecraft:diamond_ore": 1
+          }
+        }
+      ]
+    }
+  ]
+}
