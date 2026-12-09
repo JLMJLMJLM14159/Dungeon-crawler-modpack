@@ -71,3 +71,18 @@ Copy the `serilum` folder into your instance's `config` folder (replace Starter 
 `offhand`, then `0`-`8` for the hotbar and `9`-`35` for the rest of the inventory. Easiest way to
 change it: hold the items you want in game and run `/starterkit set default` (needs cheats).
 
+
+## Mob info (TES)
+
+`config/tslatentitystatus-common.toml` is a config for
+[TslatEntityStatus (TES)](https://modrinth.com/mod/tslatentitystatus). With it, every mob within 24 blocks shows its
+name and a health bar with numbers above its head, even before it's been hit. TES's own default is to show this
+only for mobs that are already damaged. It also moves TES's info box (for the mob you're looking at) to the top
+right, so it doesn't cover the Endless Generation Map minimap.
+
+Add **Endless Generation Mob Info** too and dungeon mobs get a line under their health bar: `Floor 3`, or
+`☠ Boss · Floor 3` in red for a floor's boss.
+
+Copy the file into your instance's `config` folder, replacing the one TES made. The settings are under
+`["In-World Bars Settings"]` (`inWorldHudActivation`, `inWorldHUDActivationDistance`, `inWorldBarsRenderType`,
+`inWorldHudEntityName`) and `hudRenderPosition`.
