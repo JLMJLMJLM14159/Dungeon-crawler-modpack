@@ -24,7 +24,7 @@ Add blocks with a datapack, e.g. `data/lockedblocks/tags/blocks/placeable.json`:
 
 ## What's covered
 
-- **Breaking**: blocks don't even crack, and anything that breaks blocks in one hit is stopped too. Stripping logs, tilling, making paths and scraping copper count as breaking.
+- **Breaking**: blocks don't even crack, and anything that breaks blocks in one hit is stopped too. No messages are shown for breaking or placing. Stripping logs, tilling, making paths and scraping copper count as breaking.
 - **Placing**: blocks, buckets of water and lava, and fire from flint and steel or fire charges. Lighting campfires and candles still works.
 - **Explosions** only destroy breakable blocks.
 - **Mobs**: endermen, withers, ravagers and the like can't break or place locked blocks, and farmland can't be trampled.
@@ -43,7 +43,6 @@ Opening chests, doors, buttons and levers is not affected.
 | `creativeBypass` | `true` | Creative players ignore the rules. |
 | `protectFromExplosions` | `true` | Explosions only break breakable blocks. |
 | `protectFromMobs` | `true` | Mobs can't change locked blocks; no farmland trampling. |
-| `showMessages` | `true` | "You can't break that here." in the action bar. |
 
 To ship a config with a world, put the file in the template world's `serverconfig` folder.
 

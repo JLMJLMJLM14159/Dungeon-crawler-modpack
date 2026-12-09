@@ -2,9 +2,9 @@ package com.lockedblocks;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BucketItem;
@@ -28,13 +28,16 @@ import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.event.level.BlockEvent;
 import net.minecraftforge.event.level.ExplosionEvent;
+import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.Event;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.config.ModConfig;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Blocks can't be broken or placed, except blocks in the lockedblocks:breakable and lockedblocks:placeable tags.
@@ -49,7 +52,7 @@ public final class LockedBlocks {
     // ------------------------------------------------------------------ config (serverconfig/lockedblocks-server.toml)
 
     static final ForgeConfigSpec SPEC;
-    static final ForgeConfigSpec.BooleanValue ENABLED, CREATIVE_BYPASS, PROTECT_FROM_EXPLOSIONS, PROTECT_FROM_MOBS, SHOW_MESSAGES;
+    static final ForgeConfigSpec.BooleanValue ENABLED, CREATIVE_BYPASS, PROTECT_FROM_EXPLOSIONS, PROTECT_FROM_MOBS;
     static final ForgeConfigSpec.ConfigValue<List<? extends String>> DIMENSIONS;
 
     static {
@@ -61,7 +64,6 @@ public final class LockedBlocks {
         PROTECT_FROM_EXPLOSIONS = b.comment("Explosions only destroy breakable blocks.").define("protectFromExplosions", true);
         PROTECT_FROM_MOBS = b.comment("Mobs (endermen, withers, ravagers...) can't break or place locked blocks, and farmland can't be trampled.")
                 .define("protectFromMobs", true);
-        SHOW_MESSAGES = b.comment("Tell players when a block can't be broken or placed.").define("showMessages", true);
         SPEC = b.build();
     }
 
@@ -92,10 +94,6 @@ public final class LockedBlocks {
         return state.isAir() || state.is(PLACEABLE);
     }
 
-    static void tell(Entity entity, String key) {
-        if (entity instanceof Player p && !p.level().isClientSide && SHOW_MESSAGES.get())
-            p.displayClientMessage(Component.translatable(key), true);
-    }
 
     // ------------------------------------------------------------------ players breaking
 
@@ -110,15 +108,6 @@ public final class LockedBlocks {
     @SubscribeEvent
     public void onBreak(BlockEvent.BreakEvent event) {
         if (active(event.getLevel()) && !exempt(event.getPlayer()) && !canBreak(event.getState())) event.setCanceled(true);
-    }
-
-    /** The message, once per click rather than every tick of holding the button. */
-    @SubscribeEvent
-    public void onLeftClick(PlayerInteractEvent.LeftClickBlock event) {
-        if (event.getAction() != PlayerInteractEvent.LeftClickBlock.Action.START) return;
-        Player p = event.getEntity();
-        if (active(p.level()) && !exempt(p) && !canBreak(p.level().getBlockState(event.getPos())))
-            tell(p, "lockedblocks.cant_break");
     }
 
     /** Stripping logs, tilling, making paths, scraping copper: these change the block, so they count as breaking it. */
@@ -137,8 +126,19 @@ public final class LockedBlocks {
         if (!(e instanceof Player) && !PROTECT_FROM_MOBS.get()) return;
         if (!canPlace(event.getPlacedBlock())) {
             event.setCanceled(true);
-            tell(e, "lockedblocks.cant_place");
+            // The player's client already took the item out of the stack. Forge gives it back on the server only,
+            // so send the inventory again once the placement has finished.
+            if (e instanceof ServerPlayer sp) RESYNC.add(sp);
         }
+    }
+
+    private static final Set<ServerPlayer> RESYNC = new HashSet<>();
+
+    @SubscribeEvent
+    public void onServerTick(TickEvent.ServerTickEvent event) {
+        if (event.phase != TickEvent.Phase.END || RESYNC.isEmpty()) return;
+        for (ServerPlayer sp : RESYNC) sp.containerMenu.sendAllDataToRemote();
+        RESYNC.clear();
     }
 
     /** Buckets: emptying one places the fluid, filling one breaks it. */
@@ -152,11 +152,9 @@ public final class LockedBlocks {
             if (hit instanceof BlockHitResult bh && hit.getType() == HitResult.Type.BLOCK
                     && !canBreak(event.getLevel().getBlockState(bh.getBlockPos()))) {
                 event.setCanceled(true);
-                tell(p, "lockedblocks.cant_break");
             }
         } else if (!canPlace(bucket.getFluid().defaultFluidState().createLegacyBlock())) {
             event.setCanceled(true);
-            tell(p, "lockedblocks.cant_place");
         }
     }
 
@@ -171,7 +169,6 @@ public final class LockedBlocks {
         if (clicked.hasProperty(BlockStateProperties.LIT)) return;
         if (!canPlace(Blocks.FIRE.defaultBlockState())) {
             event.setUseItem(Event.Result.DENY);
-            tell(p, "lockedblocks.cant_place");
         }
     }
 
