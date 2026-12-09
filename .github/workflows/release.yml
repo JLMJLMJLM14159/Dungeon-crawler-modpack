@@ -20,6 +20,11 @@ on:
 permissions:
   contents: write
 
+# One run at a time: a push made while a run is busy waits for it, then only publishes what's still missing.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
 jobs:
   find:
     runs-on: ubuntu-latest
@@ -98,6 +103,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="${{ matrix.tag }}"
+          if gh release view "$TAG" >/dev/null 2>&1; then echo "$TAG already has a release"; exit 0; fi
           TITLE=$(head -n 1 "release-notes/$TAG.md" | sed 's/^# *//')
           tail -n +2 "release-notes/$TAG.md" > notes.md
           gh release create "$TAG" dist/* --title "$TITLE" --notes-file notes.md --target "$GITHUB_SHA"
