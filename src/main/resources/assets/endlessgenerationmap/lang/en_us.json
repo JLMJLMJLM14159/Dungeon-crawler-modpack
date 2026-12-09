@@ -2,7 +2,7 @@
   "key.categories.endlessgenerationmap": "Endless Generation",
   "key.endlessgenerationmap.map": "Dungeon map",
   "endlessgenerationmap.map.title": "Dungeon map",
-  "endlessgenerationmap.map.info": "Depth %s · %s rooms explored",
+  "endlessgenerationmap.map.info": "Depth %s · deepest %s",
   "endlessgenerationmap.map.depth": "Depth %s",
   "endlessgenerationmap.map.centre": "Centre",
   "endlessgenerationmap.map.minimap": "Minimap: %s",

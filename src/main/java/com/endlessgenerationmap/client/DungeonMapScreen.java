@@ -63,7 +63,7 @@ public class DungeonMapScreen extends Screen {
         g.drawCenteredString(font, title, width / 2, 8, 0xFFFFFF);
         MapSync.MapRoom room = ClientMap.currentRoom();
         Component info = Component.translatable("endlessgenerationmap.map.info",
-                room == null ? "?" : room.depth(), ClientMap.explored());
+                room == null ? "?" : room.depth(), ClientMap.deepest());
         g.drawCenteredString(font, info, width / 2, 18, 0xA0A0A0);
 
         // Legend

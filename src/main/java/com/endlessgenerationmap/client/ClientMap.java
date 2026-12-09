@@ -53,8 +53,9 @@ public final class ClientMap {
         return null;
     }
 
-    public static long explored() {
-        return map.rooms().stream().filter(MapSync.MapRoom::visited).count();
+    /** Deepest depth among the rooms the player has been in. */
+    public static int deepest() {
+        return map.rooms().stream().filter(MapSync.MapRoom::visited).mapToInt(MapSync.MapRoom::depth).max().orElse(0);
     }
 
     @Mod.EventBusSubscriber(modid = EndlessGenerationMap.MOD_ID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD)
