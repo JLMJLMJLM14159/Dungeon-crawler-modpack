@@ -1,6 +1,6 @@
 # Endless Generation example dungeon
 
-An example datapack for Endless Generation 1.4.0+ (Forge 1.20.1), and a template world for Forced Template World.
+An example datapack for Endless Generation 1.6.0+ (Forge 1.20.1), and a template world for Forced Template World.
 
 ## What's in it
 
@@ -18,6 +18,7 @@ Rooms replace Endless Generation's built-in placeholder rooms (same file names) 
 | `room_crypt` | 2 skeletons, sometimes a zombie | supply chest |
 | `loot_vault` | 2 armed and armoured guards | vault chest, 2 ore barrels |
 | `rest_campfire` | none | food barrel |
+| `boss_arena` (2×2 chunks, 14 tall) | the floor's boss (a wither), spawned when you walk in | none; crying obsidian appears in the middle once the boss is dead |
 
 - **Mobs**: most mobs only turn up some of the time, and none appear in the rooms next to the start room. Each one rolls its equipment from a loot table when the room is built, so some carry a weapon and some don't. A weapon or armour piece has a 30% chance to drop (50% from vault guards) when you kill the mob, and it comes out damaged, so you can repair it in an anvil.
 - **Chest loot** is mostly weapon materials: raw ores, ingots, sticks, leather, string, with diamonds and netherite scrap in the vault. All vanilla items, so they work with Truly Modular, Tetra or plain crafting.

@@ -62,14 +62,14 @@ def mob(kind, chance=1.0, equipment=None, drop=0.3, min_depth=2):
             'ForgeData': {'endlessgeneration': settings}}
 
 # --- room builder -------------------------------------------------------
-H = 7                 # floor y=0, inside y=1..5, ceiling y=6
+H = 7                 # default height: floor y=0, inside y=1..5, ceiling y=6
 DOOR = range(6, 10)   # middle 4 blocks of a 16-wide wall
 DOOR_H = range(1, 5)  # 4 tall
 CHEST = 'exampledungeon:chests/'
 
 class Room:
-    def __init__(self, sx, sz):
-        self.sx, self.sz = sx, sz
+    def __init__(self, sx, sz, h=H):
+        self.sx, self.sz, self.h = sx, sz, h
         self.blocks = {}    # (x,y,z) -> (name, props, nbt)
         self.entities = []
 
@@ -83,8 +83,8 @@ class Room:
 
     def shell(self, floor, wall, ceiling):
         self.box(0, 0, 0, self.sx - 1, 0, self.sz - 1, floor)
-        self.box(0, H - 1, 0, self.sx - 1, H - 1, self.sz - 1, ceiling)
-        for y in range(1, H - 1):
+        self.box(0, self.h - 1, 0, self.sx - 1, self.h - 1, self.sz - 1, ceiling)
+        for y in range(1, self.h - 1):
             for x in range(self.sx):
                 self.set(x, y, 0, wall); self.set(x, y, self.sz - 1, wall)
             for z in range(self.sz):
@@ -112,7 +112,7 @@ class Room:
 
     def lights(self, name='minecraft:glowstone'):
         for x in range(4, self.sx, 8):
-            for z in range(4, self.sz, 8): self.set(x, H - 1, z, name)
+            for z in range(4, self.sz, 8): self.set(x, self.h - 1, z, name)
 
     def chest(self, x, z, table, facing='south', block='chest', y=1):
         props = {'facing': facing, 'waterlogged': 'false'}
@@ -138,9 +138,9 @@ class Room:
             if nbt: b['nbt'] = nbt
             blocks.append(b)
         write_nbt(os.path.join(OUT, name + '.nbt'), {
-            'DataVersion': Int(DATA_VERSION), 'size': [Int(self.sx), Int(H), Int(self.sz)],
+            'DataVersion': Int(DATA_VERSION), 'size': [Int(self.sx), Int(self.h), Int(self.sz)],
             'palette': palette, 'blocks': blocks, 'entities': self.entities})
-        print(f'{name}: {self.sx}x{H}x{self.sz}, {len(blocks)} blocks, {len(self.entities)} mobs')
+        print(f'{name}: {self.sx}x{self.h}x{self.sz}, {len(blocks)} blocks, {len(self.entities)} mobs')
 
 # --- rooms --------------------------------------------------------------
 def corridor(name, doors):
@@ -253,5 +253,18 @@ def main():
     rest.set(7, 1, 7, 'minecraft:campfire', {'facing': 'north', 'lit': 'true', 'signal_fire': 'false', 'waterlogged': 'false'})
     rest.chest(3, 3, 'rest', block='barrel')
     rest.lights(); rest.save('rest_campfire')
+
+    # Boss arena: big and tall (a wither needs room to fly). No mobs saved in it: Endless Generation
+    # spawns the floor's boss (config bossMobs) when a player walks in, and opens the way down in the
+    # middle (the 3x3 inside the gilded ring) once the boss is dead.
+    boss = Room(32, 32, h=14)
+    boss.shell('minecraft:polished_blackstone_bricks', 'minecraft:red_nether_bricks', 'minecraft:nether_bricks')
+    boss.door('s', 0)
+    for i in range(13, 18):
+        for j in (13, 17):
+            boss.set(i, 0, j, 'minecraft:gilded_blackstone'); boss.set(j, 0, i, 'minecraft:gilded_blackstone')
+    for x, z in ((6, 6), (25, 6), (6, 25), (25, 25)):
+        boss.box(x, 1, z, x + 1, 12, z + 1, 'minecraft:polished_blackstone')
+    boss.lights('minecraft:shroomlight'); boss.save('boss_arena')
 
 main()
