@@ -37,10 +37,12 @@ datapack/data/
 
 ### `template/forcedtemplateworld.zip`: the base
 
-A void world with a small base at 0 100 0: crafting tables, Truly Modular workbench, anvil, smithing table, grindstone, furnace, blast furnace, a bed and a chest with a stone sword, bread and torches. A sign explains `/endlessgeneration start` and `/give-up`.
+A void world with a small base at 0 100 0: crafting tables, Truly Modular workbench, anvil, smithing table, grindstone, furnace, blast furnace and a chest with a stone sword, bread and torches. A sign explains `/endlessgeneration start` and `/give-up`.
 
 - The example datapack is already inside it (`datapacks/eg_example_dungeon`).
-- Survival, Normal difficulty, cheats on. Phantoms are off (`doInsomnia false`).
+- Survival (also the default game mode for anyone joining), Normal difficulty, cheats on.
+- Always midday with clear weather (`doDaylightCycle false`, `doWeatherCycle false`), so there's no bed. Phantoms are off (`doInsomnia false`).
+- Pair it with Sturdy Anvils so the anvil never wears out.
 - Put it in the instance's `config` folder. Forced Template World then copies it for every new world.
 
 The Truly Modular workbench is a block from that mod. Without Truly Modular installed it's just missing from the base.
