@@ -1,0 +1,70 @@
+# Publishes a release when a tag like "quick-loot-1.0.3" is pushed.
+#
+# The tag is <folder>-<version>. The folder's mod is built and its jar attached (the version must match
+# mod_version in that folder's gradle.properties). For "example-dungeon-<version>", the datapack, template world
+# and configs are zipped and attached instead.
+# The release text comes from release-notes/<tag>.md.
+name: Release
+
+on:
+  push:
+    tags:
+      - '*-[0-9]*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Work out the folder and version
+        id: tag
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          VERSION="${TAG##*-}"
+          FOLDER="${TAG%-*}"
+          if [ ! -d "$FOLDER" ]; then echo "No folder '$FOLDER' for tag $TAG"; exit 1; fi
+          if [ ! -f "release-notes/$TAG.md" ]; then echo "Missing release-notes/$TAG.md"; exit 1; fi
+          echo "folder=$FOLDER" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Java 17
+        if: steps.tag.outputs.folder != 'example-dungeon'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Build the mod
+        if: steps.tag.outputs.folder != 'example-dungeon'
+        working-directory: ${{ steps.tag.outputs.folder }}
+        run: |
+          MOD_VERSION=$(grep '^mod_version=' gradle.properties | cut -d= -f2)
+          if [ "$MOD_VERSION" != "${{ steps.tag.outputs.version }}" ]; then
+            echo "Tag version ${{ steps.tag.outputs.version }} doesn't match mod_version $MOD_VERSION"; exit 1
+          fi
+          ./gradlew build --no-daemon
+          MOD_ID=$(grep '^mod_id=' gradle.properties | cut -d= -f2)
+          mkdir -p ../dist
+          cp "build/libs/${MOD_ID}-1.20.1-${MOD_VERSION}.jar" ../dist/
+
+      - name: Package the example dungeon
+        if: steps.tag.outputs.folder == 'example-dungeon'
+        working-directory: example-dungeon
+        run: |
+          mkdir -p ../dist
+          (cd datapack && zip -qr ../../dist/eg_example_dungeon.zip pack.mcmeta data)
+          cp template/forcedtemplateworld.zip ../dist/
+          (cd config && zip -qr ../../dist/example-dungeon-configs.zip .)
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          TITLE=$(head -n 1 "release-notes/$TAG.md" | sed 's/^# *//')
+          tail -n +2 "release-notes/$TAG.md" > notes.md
+          gh release create "$TAG" dist/* --title "$TITLE" --notes-file notes.md --verify-tag
