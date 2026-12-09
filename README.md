@@ -1,0 +1,38 @@
+# Dungeon crawler modpack
+
+The mods, datapack and template world made for a Forge 1.20.1 dungeon crawler modpack. Players start in a small
+base in the void, step on a start pad and go down into a dungeon that builds itself as they explore, one floor
+at a time, with a boss at the end of each floor.
+
+**Downloads are under [Releases](../../releases).** Each mod has its own releases, tagged `<mod>-<version>`
+(for example `endless-generation-1.6.1`).
+
+## What's here
+
+| Folder | What it is |
+|---|---|
+| [`endless-generation`](endless-generation) | The dungeon: a separate dimension that builds itself room by room as you explore, split into floors with a boss at the end of each. `/start-dungeon`, `/give-up`. |
+| [`endless-generation-map`](endless-generation-map) | Add-on: a chunk-by-chunk map (M) and a minimap of your run, with the floor and depth. |
+| [`endless-generation-mobinfo`](endless-generation-mobinfo) | Add-on: shows each dungeon mob's floor, and marks bosses, above its head. Needs [TES](https://modrinth.com/mod/tslatentitystatus). |
+| [`example-dungeon`](example-dungeon) | Datapack with the dungeon's rooms, mobs and loot; the "Dungeon Base" template world; Starter Kit and TES configs. |
+| [`optional-template-world`](optional-template-world) | Adds a "Template World" world type that copies a prepared world from a zip. |
+| [`forced-template-world`](forced-template-world) | Every new world is a copy of a template world zip. |
+| [`locked-blocks`](locked-blocks) | Players can't break or place blocks, apart from a configurable list. |
+| [`sturdy-anvils`](sturdy-anvils) | Anvils never get damaged. |
+| [`quick-loot`](quick-loot) | Shift + right-click a container to take everything in it (works with Lootr). |
+
+Every folder has its own README with the details. All of them are Forge 1.20.1 mods (or data for them).
+
+## Building a mod
+
+Each mod folder is its own Gradle project. In that folder:
+
+```bash
+./gradlew build
+```
+
+The jar is written to `build/libs/`. Java 17 is needed.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
