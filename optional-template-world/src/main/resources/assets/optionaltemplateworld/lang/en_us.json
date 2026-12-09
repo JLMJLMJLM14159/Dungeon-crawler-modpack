@@ -1,0 +1,16 @@
+{
+  "generator.optionaltemplateworld.template": "Template World",
+  "optionaltemplateworld.screen.title": "Choose World Template",
+  "optionaltemplateworld.screen.folder": "Templates folder: %s",
+  "optionaltemplateworld.screen.empty": "No .zip templates found in the templates folder.",
+  "optionaltemplateworld.screen.selected": "Selected: %s",
+  "optionaltemplateworld.screen.open_folder": "Open Folder",
+  "optionaltemplateworld.screen.refresh": "Refresh",
+  "optionaltemplateworld.error.title": "Could not create world from template",
+  "optionaltemplateworld.error.no_templates": "There are no .zip world templates in %s",
+  "optionaltemplateworld.error.missing": "The template \"%s\" was not found in %s",
+  "optionaltemplateworld.error.failed": "Failed to copy template \"%s\": %s",
+  "optionaltemplateworld.seed_from_template": "Not used: the seed comes from the template",
+  "optionaltemplateworld.loading": "Copying world template...",
+  "optionaltemplateworld.cancelling": "Cancelling..."
+}
