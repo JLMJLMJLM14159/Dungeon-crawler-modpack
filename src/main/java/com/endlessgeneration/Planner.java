@@ -120,6 +120,7 @@ public final class Planner {
             if (pick < 0) {
                 Placement p = options.get(i);
                 place(level, run, p.template, p, depth, random);
+                run.recomputeDepths();
                 run.roomsSinceRest = p.template.type().equals("rest") ? 0 : run.roomsSinceRest + 1;
                 return true;
             }

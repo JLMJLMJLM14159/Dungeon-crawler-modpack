@@ -27,7 +27,8 @@ public final class Run {
         public final String type;
         public final int minCellX, minCellZ, cellsX, cellsZ;
         public final BoundingBox box;
-        public final int depth;
+        /** Fewest rooms you walk through from the start room to get here (0 = the start room). */
+        public int depth;
         public final List<Door> doors;
         public boolean expanded;
         /** A player has been inside this room (shown on the map). */
@@ -88,6 +89,8 @@ public final class Run {
     public final long seed;
     public final List<PlacedRoom> rooms = new ArrayList<>();
     public int roomsSinceRest;
+    /** Deepest room depth the player has been in during this run. */
+    public int deepest;
     private final Map<Long, PlacedRoom> byCell = new HashMap<>();
 
     public Run(UUID player, int slot, long seed) {
@@ -106,6 +109,35 @@ public final class Run {
         for (int x = 0; x < room.cellsX; x++)
             for (int z = 0; z < room.cellsZ; z++)
                 byCell.put(ChunkPos.asLong(room.minCellX + x, room.minCellZ + z), room);
+    }
+
+    /**
+     * Sets every room's depth to its real distance from the start room, counting rooms walked
+     * through open doors. Rooms can join up into loops, so a room first reached by a long way
+     * round gets a smaller depth once a shorter way to it exists.
+     */
+    public void recomputeDepths() {
+        if (rooms.isEmpty()) return;
+        Map<PlacedRoom, Integer> dist = new HashMap<>();
+        java.util.ArrayDeque<PlacedRoom> queue = new java.util.ArrayDeque<>();
+        dist.put(rooms.get(0), 0);
+        queue.add(rooms.get(0));
+        while (!queue.isEmpty()) {
+            PlacedRoom room = queue.poll();
+            int d = dist.get(room);
+            for (Door door : room.doors) {
+                if (!isOpen(door)) continue;
+                PlacedRoom next = roomAt(door.nextCellX(), door.nextCellZ());
+                if (next != null && !dist.containsKey(next)) {
+                    dist.put(next, d + 1);
+                    queue.add(next);
+                }
+            }
+        }
+        for (PlacedRoom room : rooms) {
+            Integer d = dist.get(room);
+            if (d != null) room.depth = d;
+        }
     }
 
     /** True if the door leads into a room that has a door facing back, i.e. you can walk through it. */
@@ -134,6 +166,7 @@ public final class Run {
         t.putInt("slot", slot);
         t.putLong("seed", seed);
         t.putInt("roomsSinceRest", roomsSinceRest);
+        t.putInt("deepest", deepest);
         ListTag list = new ListTag();
         for (PlacedRoom r : rooms) list.add(r.save());
         t.put("rooms", list);
@@ -144,6 +177,9 @@ public final class Run {
         Run run = new Run(t.getUUID("player"), t.getInt("slot"), t.getLong("seed"));
         run.roomsSinceRest = t.getInt("roomsSinceRest");
         for (Tag tag : t.getList("rooms", Tag.TAG_COMPOUND)) run.add(PlacedRoom.load((CompoundTag) tag));
+        run.recomputeDepths();
+        run.deepest = t.contains("deepest") ? t.getInt("deepest")
+                : run.rooms.stream().filter(r -> r.visited).mapToInt(r -> r.depth).max().orElse(0);
         return run;
     }
 

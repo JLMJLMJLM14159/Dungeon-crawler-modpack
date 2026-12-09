@@ -59,6 +59,7 @@ public final class DungeonEvents {
 
     private static int start(CommandContext<CommandSourceStack> ctx) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
         ServerPlayer player = ctx.getSource().getPlayerOrException();
+        long t0 = System.nanoTime();
         MinecraftServer server = ctx.getSource().getServer();
         DungeonData data = DungeonData.get(server);
         if (data.runs.containsKey(player.getUUID())) {
@@ -72,7 +73,10 @@ public final class DungeonEvents {
             return 0;
         }
         // Every run of this player reuses the same spot, so anything left from a previous run is cleared first.
+        long tLib = System.nanoTime();
+        int pending = data.pendingClear.size();
         clearPending(server, data, Integer.MAX_VALUE);
+        long tClear = System.nanoTime();
 
         Run run = new Run(player.getUUID(), data.slotFor(player.getUUID()), dungeon.getRandom().nextLong());
         BlockPos spawn;
@@ -88,15 +92,17 @@ public final class DungeonEvents {
                 player.level().dimension(), player.position(), player.getYRot(), player.getXRot()));
         data.setDirty();
 
-        // Build the rooms behind the start room's doors before the player arrives.
+        // Build the rooms behind the start room's doors before the player arrives. The rooms past
+        // those are built by the tick handler right after, which keeps the start quick.
         Run.PlacedRoom startRoom = run.rooms.get(0);
         Planner.expand(dungeon, run, startRoom, library);
-        for (Run.Door door : startRoom.doors) {
-            Run.PlacedRoom next = run.roomAt(door.nextCellX(), door.nextCellZ());
-            if (next != null) Planner.expand(dungeon, run, next, library);
-        }
+        long tBuild = System.nanoTime();
         player.teleportTo(dungeon, spawn.getX() + 0.5, spawn.getY(), spawn.getZ() + 0.5, player.getYRot(), 0);
         startRoom.visited = true;
+        long tEnd = System.nanoTime();
+        EndlessGeneration.LOGGER.info("Started a run for {} in {} ms (rooms list {} ms, clearing {} old rooms {} ms, building {} rooms {} ms, teleport {} ms)",
+                player.getGameProfile().getName(), (tEnd - t0) / 1_000_000, (tLib - t0) / 1_000_000, pending,
+                (tClear - tLib) / 1_000_000, run.rooms.size(), (tBuild - tClear) / 1_000_000, (tEnd - tBuild) / 1_000_000);
         ctx.getSource().sendSuccess(() -> Component.translatable("endlessgeneration.start.ok"), false);
         return 1;
     }
@@ -109,10 +115,10 @@ public final class DungeonEvents {
             ctx.getSource().sendFailure(Component.translatable("endlessgeneration.giveup.none"));
             return 0;
         }
-        int rooms = run.roomCount();
+        int deepest = run.deepest;
         endRun(data, run);
         sendHome(player, data);
-        ctx.getSource().sendSuccess(() -> Component.translatable("endlessgeneration.giveup.ok", rooms), false);
+        ctx.getSource().sendSuccess(() -> Component.translatable("endlessgeneration.giveup.ok", deepest), false);
         return 1;
     }
 
@@ -123,7 +129,7 @@ public final class DungeonEvents {
         data.runs.remove(run.player);
         for (Run.PlacedRoom room : run.rooms) data.pendingClear.add(room.box);
         data.setDirty();
-        EndlessGeneration.LOGGER.info("Run of {} ended after {} rooms", run.player, run.roomCount());
+        EndlessGeneration.LOGGER.info("Run of {} ended at depth {}", run.player, run.deepest);
     }
 
     private static void sendHome(ServerPlayer player, DungeonData data) {
@@ -165,7 +171,7 @@ public final class DungeonEvents {
             DEATHS.put(player.getUUID(), new DeathSnapshot(player.getInventory().save(new ListTag()),
                     player.experienceLevel, player.experienceProgress, player.totalExperience));
         }
-        player.sendSystemMessage(Component.translatable("endlessgeneration.end.death", run.roomCount()));
+        player.sendSystemMessage(Component.translatable("endlessgeneration.end.death", run.deepest));
         endRun(data, run);
     }
 
@@ -207,8 +213,8 @@ public final class DungeonEvents {
         if (tell) data.setDirty();
 
         if (run != null && inDungeon) {
-            int rooms = run.roomCount();
-            player.getServer().execute(() -> player.sendSystemMessage(Component.translatable("endlessgeneration.resume", rooms)));
+            int deepest = run.deepest;
+            player.getServer().execute(() -> player.sendSystemMessage(Component.translatable("endlessgeneration.resume", deepest)));
             return;
         }
         if (run != null) endRun(data, run); // has a run but somehow isn't in the dungeon: it can't be carried on
@@ -267,6 +273,10 @@ public final class DungeonEvents {
             if (room == null) continue;
             if (!room.visited) {
                 room.visited = true;
+                data.setDirty();
+            }
+            if (room.depth > run.deepest) {
+                run.deepest = room.depth;
                 data.setDirty();
             }
             // Build the room the player is in, plus the rooms one door further, so they never see the void.
