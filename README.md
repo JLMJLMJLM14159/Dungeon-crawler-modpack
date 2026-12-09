@@ -54,3 +54,19 @@ The Truly Modular workbench is a block from that mod. Without Truly Modular inst
 - **Mob settings** live in each mob's data: `ForgeData:{endlessgeneration:{chance, min_depth, equipment, drop_chance}}`. See "Mobs" in the Endless Generation README.
 
 After changing the datapack, copy it into the world's `datapacks` folder (and into the template zip). Processor list changes need the world to be reopened.
+
+## Starter kit
+
+`config/serilum/starterkit/kits/Default.txt` is a kit for the
+[Starter Kit](https://modrinth.com/mod/starter-kit) mod (needs
+[Collective](https://modrinth.com/mod/collective)). Every new player gets, once, on first join:
+
+- leather boots, and a shield in the off hand
+- stone sword, 16 bread, 8 steak
+- 16 oak planks, 16 sticks, 4 iron ingots (for the work benches)
+
+Copy the `serilum` folder into your instance's `config` folder (replace Starter Kit's own
+`Default.txt` if it already made one). Each line is a slot: `head`, `chest`, `legs`, `feet`,
+`offhand`, then `0`-`8` for the hotbar and `9`-`35` for the rest of the inventory. Easiest way to
+change it: hold the items you want in game and run `/starterkit set default` (needs cheats).
+
