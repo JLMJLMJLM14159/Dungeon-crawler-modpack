@@ -4,10 +4,14 @@
   "endlessgeneration.start.no_start": "Couldn't place a starting room. Check the log for details.",
   "endlessgeneration.start.ok": "Run started. Good luck!",
   "endlessgeneration.giveup.none": "You're not in a run.",
-  "endlessgeneration.giveup.ok": "You gave up. Deepest depth reached: %s",
-  "endlessgeneration.end.death": "Run over: you died. Deepest depth reached: %s",
+  "endlessgeneration.giveup.ok": "You gave up on floor %s. Deepest depth reached on that floor: %s",
+  "endlessgeneration.end.death": "Run over: you died on floor %s. Deepest depth reached on that floor: %s",
   "endlessgeneration.end.left": "Your last run ended because you left the dungeon.",
-  "endlessgeneration.resume": "Welcome back. Your run continues (deepest depth so far: %s).",
+  "endlessgeneration.resume": "Welcome back. Your run continues on floor %s (deepest depth so far: %s).",
   "endlessgeneration.no_sleep": "You can't rest here.",
-  "key.categories.endlessgeneration": "Endless Generation"
+  "key.categories.endlessgeneration": "Endless Generation",
+  "endlessgeneration.floor.title": "Floor %s",
+  "endlessgeneration.floor.subtitle": "Find the boss room and kill the boss",
+  "endlessgeneration.boss.awake": "The boss of floor %s is here! Kill it to open the way down.",
+  "endlessgeneration.boss.dead": "The boss is dead! Stand on the %s in the middle of the room to go down to floor %s."
 }

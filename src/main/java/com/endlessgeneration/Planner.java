@@ -44,7 +44,7 @@ public final class Planner {
             case "room" -> 30;
             case "loot" -> depth >= 3 ? 8 : 0;                         // no loot right next to the start
             case "rest" -> run.roomsSinceRest >= 12 ? 40 : 0;          // a rest room roughly every 12+ rooms
-            case "boss" -> depth > 0 && depth % 10 == 0 ? 1000 : 0;    // every 10 rooms deep, if there is a boss room
+            case "boss" -> 0;                                          // placed separately, at the floor's edge (placeBoss)
             default -> 10;
         };
     }
@@ -60,8 +60,7 @@ public final class Planner {
             starts = library;
         }
         RoomLibrary.RoomTemplate start = starts.get(random.nextInt(starts.size()));
-        int cellX = Run.originCellX(run.slot);
-        Placement p = placementAnchoredAt(start, Rotation.NONE, cellX, 0, null);
+        Placement p = placementAnchoredAt(start, Rotation.NONE, run.startCellX(), run.startCellZ(), null);
         Run.PlacedRoom room = place(level, run, start, p, 0, random);
         // Stand in the middle of the start room, on the floor.
         return new BlockPos((room.box.minX() + room.box.maxX()) / 2, room.box.minY() + 1, (room.box.minZ() + room.box.maxZ()) / 2);
@@ -74,7 +73,8 @@ public final class Planner {
         if (room.expanded) return;
         room.expanded = true;
         RandomSource random = RandomSource.create(run.seed ^ ((long) room.minCellX * 341873128712L + (long) room.minCellZ * 132897987541L));
-        for (Run.Door door : room.doors) {
+        for (int i = 0; i < room.doors.size(); i++) {
+            Run.Door door = room.doors.get(i);
             int nx = door.nextCellX(), nz = door.nextCellZ();
             Run.PlacedRoom neighbour = run.roomAt(nx, nz);
             if (neighbour != null) {
@@ -83,17 +83,28 @@ public final class Planner {
                 if (!connects) seal(level, door);
                 continue;
             }
-            if (!placeBehind(level, run, room, door, library, random)) seal(level, door);
+            // Other doors that still lead somewhere new: this room's remaining ones, and those of rooms not built round yet.
+            int othersOpen = liveDoorCount(run);
+            for (int j = i + 1; j < room.doors.size(); j++) if (isLive(run, room.doors.get(j))) othersOpen++;
+            if (!placeBehind(level, run, room, door, library, random, othersOpen)) seal(level, door);
         }
     }
 
     private static boolean placeBehind(ServerLevel level, Run run, Run.PlacedRoom from, Run.Door door,
-                                       List<RoomLibrary.RoomTemplate> library, RandomSource random) {
+                                       List<RoomLibrary.RoomTemplate> library, RandomSource random, int othersOpen) {
         int depth = from.depth + 1;
-        // Only allow a dead end (1-door room) if the run still has other unexplored doors, so it never closes itself off.
-        boolean deadEndAllowed = openDoorCount(run) >= 3;
         Direction entryFacing = door.facing().getOpposite();
         int targetX = door.nextCellX(), targetZ = door.nextCellZ();
+        boolean needBoss = !run.hasBossRoom();
+        if (!run.inFloor(targetX, targetZ)) {
+            // Past the floor's edge only the boss room goes, on the boss's side
+            // (or anywhere, if this is the very last way on and there's still no boss room).
+            if (needBoss && (run.atBossEdge(targetX, targetZ) || othersOpen == 0))
+                return placeBoss(level, run, door, library, random, depth);
+            return false;
+        }
+        // Only allow a dead end (1-door room) if the floor still has other unexplored doors, so it never closes itself off.
+        boolean deadEndAllowed = othersOpen >= 2;
 
         // Every (room, rotation, door) combination that fits, with its weight.
         List<Placement> options = new ArrayList<>();
@@ -105,14 +116,14 @@ public final class Planner {
                 for (RoomLibrary.LocalDoor local : t.doors()) {
                     if (rotation.rotate(local.facing()) != entryFacing) continue;
                     Placement p = placementAnchoredAt(t, rotation, targetX, targetZ, local);
-                    if (fits(run, p)) {
+                    if (fits(run, p) && insideFloor(run, p)) {
                         options.add(p);
                         weights.add(w);
                     }
                 }
             }
         }
-        if (options.isEmpty()) return false;
+        if (options.isEmpty()) return needBoss && othersOpen == 0 && placeBoss(level, run, door, library, random, depth);
         int total = weights.stream().mapToInt(Integer::intValue).sum();
         int pick = random.nextInt(total);
         for (int i = 0; i < options.size(); i++) {
@@ -128,13 +139,61 @@ public final class Planner {
         return false;
     }
 
-    private static int openDoorCount(Run run) {
+    /**
+     * Places the floor's boss room behind {@code door}: a boss_ room if there is one, otherwise an ordinary room_
+     * (the boss is spawned in it all the same). It may stick out past the floor's edge.
+     */
+    private static boolean placeBoss(ServerLevel level, Run run, Run.Door door, List<RoomLibrary.RoomTemplate> library,
+                                     RandomSource random, int depth) {
+        List<RoomLibrary.RoomTemplate> candidates = library.stream().filter(t -> t.type().equals("boss")).toList();
+        if (candidates.isEmpty()) candidates = library.stream().filter(t -> t.type().equals("room")).toList();
+        if (candidates.isEmpty()) candidates = library.stream().filter(t -> !t.type().equals("start")).toList();
+        Direction entryFacing = door.facing().getOpposite();
+        List<Placement> options = new ArrayList<>();
+        for (RoomLibrary.RoomTemplate t : candidates)
+            for (Rotation rotation : Rotation.values())
+                for (RoomLibrary.LocalDoor local : t.doors()) {
+                    if (rotation.rotate(local.facing()) != entryFacing) continue;
+                    Placement p = placementAnchoredAt(t, rotation, door.nextCellX(), door.nextCellZ(), local);
+                    if (fits(run, p)) options.add(p);
+                }
+        if (options.isEmpty()) return false;
+        Placement p = options.get(random.nextInt(options.size()));
+        Run.PlacedRoom room = place(level, run, p.template, p, depth, random);
+        room.boss = true;
+        // Mobs saved in the boss room count as bosses too (the configured boss is added when a player walks in).
+        net.minecraft.world.phys.AABB area = new net.minecraft.world.phys.AABB(room.box.minX(), room.box.minY(), room.box.minZ(),
+                room.box.maxX() + 1, room.box.maxY() + 1, room.box.maxZ() + 1);
+        for (net.minecraft.world.entity.Mob mob : level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, area,
+                net.minecraft.world.entity.Entity::isAlive))
+            room.bossMobs.add(mob.getUUID());
+        run.recomputeDepths();
+        EndlessGeneration.LOGGER.debug("Boss room {} placed at cell {},{} on floor {}", p.template.id(), p.minCellX, p.minCellZ, run.floor);
+        return true;
+    }
+
+    /** True if the door leads to an empty cell where a room may still go. */
+    private static boolean isLive(Run run, Run.Door d) {
+        int x = d.nextCellX(), z = d.nextCellZ();
+        if (run.roomAt(x, z) != null) return false;
+        return run.inFloor(x, z) || (run.atBossEdge(x, z) && !run.hasBossRoom());
+    }
+
+    /** Doors of rooms not built round yet that still lead somewhere new. */
+    private static int liveDoorCount(Run run) {
         int open = 0;
         for (Run.PlacedRoom r : run.rooms) {
             if (r.expanded) continue;
-            for (Run.Door d : r.doors) if (run.roomAt(d.nextCellX(), d.nextCellZ()) == null) open++;
+            for (Run.Door d : r.doors) if (isLive(run, d)) open++;
         }
         return open;
+    }
+
+    private static boolean insideFloor(Run run, Placement p) {
+        for (int x = 0; x < p.cellsX; x++)
+            for (int z = 0; z < p.cellsZ; z++)
+                if (!run.inFloor(p.minCellX + x, p.minCellZ + z)) return false;
+        return true;
     }
 
     // ------------------------------------------------------------------ geometry
@@ -190,7 +249,7 @@ public final class Planner {
             if (!itemsBefore.contains(item)) item.discard();
         // Mobs saved in the room: apply their settings (chance to be there, random equipment).
         for (net.minecraft.world.entity.Mob mob : level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, area))
-            if (!mobsBefore.contains(mob)) RoomMobs.setUp(level, mob, depth, random);
+            if (!mobsBefore.contains(mob)) RoomMobs.setUp(level, mob, depth, run.floor, random);
         List<Run.Door> doors = new ArrayList<>();
         for (RoomLibrary.LocalDoor local : t.doors()) {
             BlockPos pos = StructureTemplate.calculateRelativePosition(p.settings, local.pos()).offset(p.origin);

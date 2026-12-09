@@ -33,7 +33,34 @@ final class RoomMobs {
 
     private RoomMobs() {}
 
-    static void setUp(ServerLevel level, Mob mob, int depth, RandomSource random) {
+    static void setUp(ServerLevel level, Mob mob, int depth, int floor, RandomSource random) {
+        applySettings(level, mob, depth, random);
+        if (!mob.isRemoved()) scale(mob, floor);
+    }
+
+    private static final java.util.UUID HEALTH_ID = java.util.UUID.fromString("5d0e3c1e-6f0e-4a4b-9a57-3f1d6c0b7a11");
+    private static final java.util.UUID DAMAGE_ID = java.util.UUID.fromString("8b2f9d47-1c3a-4e2e-8d61-0a9e4f5c2b22");
+
+    /** Mobs get tougher the deeper the floor: config mobHealthPerFloor / mobDamagePerFloor. */
+    static void scale(Mob mob, int floor) {
+        if (floor <= 1) return;
+        addMultiplier(mob, net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH, HEALTH_ID, "Dungeon floor health",
+                Config.HEALTH_PER_FLOOR.get() * (floor - 1));
+        addMultiplier(mob, net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE, DAMAGE_ID, "Dungeon floor damage",
+                Config.DAMAGE_PER_FLOOR.get() * (floor - 1));
+        mob.setHealth(mob.getMaxHealth());
+    }
+
+    private static void addMultiplier(Mob mob, net.minecraft.world.entity.ai.attributes.Attribute attribute, java.util.UUID id,
+                                      String name, double amount) {
+        var instance = mob.getAttribute(attribute);
+        if (instance == null || amount <= 0) return;
+        instance.removeModifier(id);
+        instance.addPermanentModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(id, name, amount,
+                net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.MULTIPLY_BASE));
+    }
+
+    private static void applySettings(ServerLevel level, Mob mob, int depth, RandomSource random) {
         CompoundTag data = mob.getPersistentData();
         if (!data.contains(KEY, Tag.TAG_COMPOUND)) return;
         CompoundTag settings = data.getCompound(KEY);

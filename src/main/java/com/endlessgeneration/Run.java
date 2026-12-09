@@ -33,6 +33,12 @@ public final class Run {
         public boolean expanded;
         /** A player has been inside this room (shown on the map). */
         public boolean visited;
+        /** This is the floor's boss room. */
+        public boolean boss;
+        /** Boss rooms: 0 = nobody has come in yet, 1 = fighting, 2 = boss dead and the way down is open. */
+        public int bossState;
+        /** Boss rooms: the mobs that have to die to open the way down. */
+        public final List<UUID> bossMobs = new ArrayList<>();
 
         PlacedRoom(String id, String type, int minCellX, int minCellZ, int cellsX, int cellsZ,
                    BoundingBox box, int depth, List<Door> doors, boolean expanded) {
@@ -57,6 +63,13 @@ public final class Run {
             t.putInt("depth", depth);
             t.putBoolean("expanded", expanded);
             t.putBoolean("visited", visited);
+            if (boss) {
+                t.putBoolean("boss", true);
+                t.putInt("bossState", bossState);
+                ListTag mobs = new ListTag();
+                for (UUID id : bossMobs) mobs.add(net.minecraft.nbt.NbtUtils.createUUID(id));
+                t.put("bossMobs", mobs);
+            }
             ListTag d = new ListTag();
             for (Door door : doors) {
                 CompoundTag dt = new CompoundTag();
@@ -80,23 +93,92 @@ public final class Run {
             PlacedRoom room = new PlacedRoom(t.getString("id"), t.getString("type"), c[0], c[1], c[2], c[3],
                     boxFromArray(t.getIntArray("box")), t.getInt("depth"), doors, t.getBoolean("expanded"));
             room.visited = t.getBoolean("visited");
+            room.boss = t.getBoolean("boss");
+            room.bossState = t.getInt("bossState");
+            for (Tag id : t.getList("bossMobs", Tag.TAG_INT_ARRAY)) room.bossMobs.add(net.minecraft.nbt.NbtUtils.loadUUID(id));
             return room;
         }
     }
 
     public final UUID player;
     public final int slot;
-    public final long seed;
+    /** Random seed of the current floor. */
+    public long seed;
+    /** Rooms of the current floor. */
     public final List<PlacedRoom> rooms = new ArrayList<>();
     public int roomsSinceRest;
-    /** Deepest room depth the player has been in during this run. */
+    /** Deepest room depth the player has been in on this floor. */
     public int deepest;
+    /** Current floor, starting at 1. */
+    public int floor = 1;
+    /** Floors take turns between two areas, so the next one can be built while the last one is cleared away. */
+    public int area;
+    /** Direction (from the floor's start room) the boss room is in. */
+    public Direction bossDirection = Direction.NORTH;
+    /** How many cells from the start room the boss room is. The other directions go half as far. */
+    public int floorSize;
     private final Map<Long, PlacedRoom> byCell = new HashMap<>();
 
     public Run(UUID player, int slot, long seed) {
         this.player = player;
         this.slot = slot;
         this.seed = seed;
+    }
+
+    /** Space between the two floor areas, in cells. */
+    public static final int AREA_SPACING = 1024;
+
+    public int startCellX() {
+        return originCellX(slot);
+    }
+
+    public int startCellZ() {
+        return area * AREA_SPACING;
+    }
+
+    /** Sets up floor {@code floor}: no rooms yet, a new seed, boss direction and size. */
+    public void beginFloor(int floor, int area, long seed) {
+        this.floor = floor;
+        this.area = area;
+        this.seed = seed;
+        rooms.clear();
+        byCell.clear();
+        deepest = 0;
+        roomsSinceRest = 0;
+        net.minecraft.util.RandomSource random = net.minecraft.util.RandomSource.create(seed);
+        bossDirection = Direction.Plane.HORIZONTAL.getRandomDirection(random);
+        floorSize = Math.min(Config.FLOOR_SIZE_MAX.get(), Config.FLOOR_SIZE.get() + Config.FLOOR_SIZE_PER_FLOOR.get() * (floor - 1));
+    }
+
+    /** How far the cell is from the start room towards the boss (negative = away from it). */
+    private int forward(int cellX, int cellZ) {
+        return (cellX - startCellX()) * bossDirection.getStepX() + (cellZ - startCellZ()) * bossDirection.getStepZ();
+    }
+
+    /** How far the cell is from the start room sideways (relative to the boss direction). */
+    private int sideways(int cellX, int cellZ) {
+        Direction side = bossDirection.getClockWise();
+        return Math.abs((cellX - startCellX()) * side.getStepX() + (cellZ - startCellZ()) * side.getStepZ());
+    }
+
+    private int halfSize() {
+        return Math.max(1, floorSize / 2);
+    }
+
+    /** Ordinary rooms have to stay inside the floor: up to floorSize towards the boss, half that every other way. */
+    public boolean inFloor(int cellX, int cellZ) {
+        int f = forward(cellX, cellZ);
+        return f >= -halfSize() && f < floorSize && sideways(cellX, cellZ) <= halfSize();
+    }
+
+    /** A door into this cell is where the boss room goes. */
+    public boolean atBossEdge(int cellX, int cellZ) {
+        return forward(cellX, cellZ) >= floorSize && sideways(cellX, cellZ) <= halfSize();
+    }
+
+    public boolean hasBossRoom() {
+        for (PlacedRoom r : rooms) if (r.boss) return true;
+        return false;
     }
 
     /** Each player gets their own far-away area of the dungeon dimension; every run of theirs reuses it. */
@@ -167,6 +249,10 @@ public final class Run {
         t.putLong("seed", seed);
         t.putInt("roomsSinceRest", roomsSinceRest);
         t.putInt("deepest", deepest);
+        t.putInt("floor", floor);
+        t.putInt("area", area);
+        t.putInt("bossDirection", bossDirection.get3DDataValue());
+        t.putInt("floorSize", floorSize);
         ListTag list = new ListTag();
         for (PlacedRoom r : rooms) list.add(r.save());
         t.put("rooms", list);
@@ -175,6 +261,15 @@ public final class Run {
 
     static Run load(CompoundTag t) {
         Run run = new Run(t.getUUID("player"), t.getInt("slot"), t.getLong("seed"));
+        if (t.contains("floor")) {
+            run.floor = t.getInt("floor");
+            run.area = t.getInt("area");
+            run.bossDirection = Direction.from3DDataValue(t.getInt("bossDirection"));
+            run.floorSize = t.getInt("floorSize");
+        } else {
+            // A run from before floors existed: it becomes floor 1, with its boss somewhere ahead.
+            run.beginFloor(1, 0, run.seed);
+        }
         run.roomsSinceRest = t.getInt("roomsSinceRest");
         for (Tag tag : t.getList("rooms", Tag.TAG_COMPOUND)) run.add(PlacedRoom.load((CompoundTag) tag));
         run.recomputeDepths();

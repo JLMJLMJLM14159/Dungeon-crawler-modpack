@@ -1,6 +1,6 @@
 # Endless Generation
 
-A Forge 1.20.1 mod. Step on a start pad (or type `/start-dungeon`) and you're teleported into a separate dungeon dimension. The dungeon builds itself room by room as you explore, forever, until you die or give up.
+A Forge 1.20.1 mod. Step on a start pad (or type `/start-dungeon`) and you're teleported into a separate dungeon dimension. The dungeon builds itself room by room as you explore. It's split into **floors**: find and kill each floor's boss to go down to the next, harder floor. Floors keep going until you die or give up.
 
 ## Playing
 
@@ -29,6 +29,27 @@ On a dedicated server, set `enable-command-block=true` in `server.properties`.
 - **Each player gets their own run** in their own area of the dimension, so runs never overlap.
 - **Old runs are cleared**, not deleted. When a run ends, its rooms are turned back into air a few rooms per tick (`clearRoomsPerTick` in the config). The next run reuses the same space. The dimension folder is never wiped.
 
+### Floors
+
+- Each floor is a **finite** area around its start room. The **boss room** is at one edge of it, in a random direction.
+  That direction goes `floorSize` rooms out (6 on floor 1, then `floorSizePerFloor` = 2 more each floor, up to
+  `floorSizeMax` = 30). The other three directions only go **half as far**, so if you head the wrong way you hit
+  the edge quickly.
+- Walking into the boss room spawns the boss (`bossMobs`, a **wither** for now) in the middle of it.
+- When every boss is dead, a 3×3 of **crying obsidian** (`exitBlock`) appears in the middle of the room.
+  Stand on it to go down to the next floor.
+- **Every floor is harder**: all dungeon mobs, bosses included, get +25% health (`mobHealthPerFloor`) and
+  +15% attack damage (`mobDamagePerFloor`) for each floor after the first.
+- Depth (shown in messages and on the map) counts from the current floor's start room.
+- **Dying ends the run.** The next run starts again on floor 1.
+- **Where floors are built:** each player has two areas of the dungeon dimension, 16,384 blocks apart. Floors take
+  turns between them. When you go down, the next floor is built fresh in the other area and the floor you left is
+  wiped back to air in the background, so the dimension never fills up with old floors. (The dimension can't be
+  deleted and remade while the server is running; wiping the old floor's blocks does the same job.) Anything you
+  leave on the ground on a floor is gone once you go down.
+- **Blocks are protected**: explosions and mobs (like the wither) can't break blocks in the dungeon. Turn this off
+  with `protectRooms = false`.
+
 ### Map
 
 The map is a separate add-on, **Endless Generation Map**. Install it next to this mod to get a chunk-by-chunk map (M) and a minimap of your run. This mod still remembers which rooms you've been in, so the add-on can be added in the middle of a run.
@@ -53,9 +74,11 @@ The type is the first part of the file name, before the first `_`. For example, 
 | `room` | Common (weight 30). |
 | `loot` | From 3 rooms deep (weight 8). |
 | `rest` | Once 12 rooms have been built since the last rest room (weight 40). |
-| `boss` | Every 10 rooms deep, when one fits. None are included yet. |
+| `boss` | Once per floor, at the floor's edge in the boss direction. It may stick out past the edge. The mod includes `boss_arena` (32×32, 14 tall). If there are no boss rooms, an ordinary `room` is used instead. |
 
-A room with only one doorway is a dead end. Dead ends are only picked while the run still has at least 3 other unexplored doorways, so the dungeon can never close itself off.
+A room with only one doorway is a dead end. Dead ends are only picked while the floor still has at least 2 other unexplored doorways, so it can never close itself off. Doorways that lead past the floor's edge are bricked up, except where the boss room goes. If a floor ever runs out of doorways before the boss room is built, the boss room goes behind the last one.
+
+A boss room has no mobs saved in it normally: the boss from `bossMobs` is spawned when a player walks in. Mobs you do save in a boss room count as bosses too and have to die before the way down opens. Make boss rooms tall enough for the boss (a wither is 3.5 blocks tall and flies).
 
 ## Making your own rooms
 
