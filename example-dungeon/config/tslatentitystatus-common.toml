@@ -12,7 +12,7 @@
 	hudEnabled = true
 	#What position the TES HUD should render in
 	#Allowed Values: TOP_LEFT, CENTER_TOP, TOP_RIGHT, CENTER_RIGHT, BOTTOM_RIGHT, BOTTOM_LEFT, CENTER_LEFT
-	hudRenderPosition = "TOP_RIGHT"
+	hudRenderPosition = "TOP_LEFT"
 	#Manually adjust the left-offset rendering position of the TES HUD
 	#Range: -100000 ~ 100000
 	hudPositionLeftAdjust = 0

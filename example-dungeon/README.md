@@ -77,8 +77,8 @@ change it: hold the items you want in game and run `/starterkit set default` (ne
 `config/tslatentitystatus-common.toml` is a config for
 [TslatEntityStatus (TES)](https://modrinth.com/mod/tslatentitystatus). With it, every mob within 24 blocks shows its
 name and a health bar with numbers above its head, even before it's been hit. TES's own default is to show this
-only for mobs that are already damaged. It also moves TES's info box (for the mob you're looking at) to the top
-right, so it doesn't cover the Endless Generation Map minimap.
+only for mobs that are already damaged. TES's info box (for the mob you're looking at) stays in the top left, so it
+doesn't cover the Endless Generation Map minimap (top right since Map 1.2.0).
 
 Add **Endless Generation Mob Info** too and dungeon mobs get a line under their health bar: `Floor 3`, or
 `☠ Boss · Floor 3` in red for a floor's boss.

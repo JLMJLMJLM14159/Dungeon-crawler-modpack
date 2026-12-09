@@ -72,17 +72,36 @@ public final class ClientMap {
                 if (!ClientConfig.SHOW_MINIMAP.get() || mc.options.hideGui || mc.options.renderDebug || mc.screen instanceof DungeonMapScreen || !available()) return;
                 LocalPlayer p = mc.player;
                 int size = ClientConfig.MINIMAP_SIZE.get();
-                int left = 4, top = 4;
+                ClientConfig.Corner corner = ClientConfig.MINIMAP_CORNER.get();
+                boolean right = corner == ClientConfig.Corner.TOP_RIGHT || corner == ClientConfig.Corner.BOTTOM_RIGHT;
+                boolean bottom = corner == ClientConfig.Corner.BOTTOM_LEFT || corner == ClientConfig.Corner.BOTTOM_RIGHT;
+                int textHeight = mc.font.lineHeight + 3;
+                int dx = 4 + ClientConfig.MINIMAP_OFFSET_X.get(), dy = 4 + ClientConfig.MINIMAP_OFFSET_Y.get();
+                int left = right ? screenWidth - dx - size : dx;
+                int top = bottom ? screenHeight - dy - size - textHeight : dy;
+                if (corner == ClientConfig.Corner.TOP_RIGHT) top += effectRows(p) * 26;
                 double x = p.getX(), z = p.getZ();
                 g.fill(left - 1, top - 1, left + size + 1, top + size + 1, 0xFF000000);
                 MapRenderer.draw(g, map, left, top, size, size, x / 16, z / 16, 8, x, z, p.getYRot());
                 MapSync.MapRoom room = currentRoom();
                 if (room != null) {
-                    g.drawString(mc.font, Component.translatable("endlessgenerationmap.map.depth", map.floor(), room.depth()),
-                            left, top + size + 3, 0xFFFFFF, true);
+                    Component text = Component.translatable("endlessgenerationmap.map.depth", map.floor(), room.depth());
+                    int tx = right ? left + size - mc.font.width(text) : left;
+                    g.drawString(mc.font, text, tx, top + size + 3, 0xFFFFFF, true);
                 }
             });
         }
+    }
+
+    /** Rows of potion effect icons vanilla draws in the top right: good effects in the first, bad ones always in the second. */
+    private static int effectRows(LocalPlayer p) {
+        boolean good = false, bad = false;
+        for (net.minecraft.world.effect.MobEffectInstance e : p.getActiveEffects()) {
+            if (!e.showIcon()) continue;
+            if (e.getEffect().isBeneficial()) good = true;
+            else bad = true;
+        }
+        return bad ? 2 : good ? 1 : 0;
     }
 
     @Mod.EventBusSubscriber(modid = EndlessGenerationMap.MOD_ID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.FORGE)

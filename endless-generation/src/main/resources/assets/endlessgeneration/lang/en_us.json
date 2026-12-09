@@ -13,5 +13,6 @@
   "endlessgeneration.floor.title": "Floor %s",
   "endlessgeneration.floor.subtitle": "Find the boss room and kill the boss",
   "endlessgeneration.boss.awake": "The boss of floor %s is here! Kill it to open the way down.",
+  "endlessgeneration.boss.locked": "The door slams shut behind you.",
   "endlessgeneration.boss.dead": "The boss is dead! Stand on the %s in the middle of the room to go down to floor %s."
 }

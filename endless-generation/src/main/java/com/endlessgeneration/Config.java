@@ -57,6 +57,11 @@ public final class Config {
             .comment("If true, explosions and mobs (e.g. a wither) can't break blocks in the dungeon.")
             .define("protectRooms", true);
 
+    public static final ForgeConfigSpec.BooleanValue LOCK_BOSS_ROOM = BUILDER
+            .comment("If true, the boss room's doorway is walled up behind the player when they walk in, so the boss",
+                     "has to be fought. (The way out is the exit that opens when the boss dies.)")
+            .define("lockBossRoom", true);
+
     public static final ForgeConfigSpec SPEC = BUILDER.build();
 
     private Config() {}

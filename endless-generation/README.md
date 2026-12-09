@@ -35,7 +35,7 @@ On a dedicated server, set `enable-command-block=true` in `server.properties`.
   That direction goes `floorSize` rooms out (6 on floor 1, then `floorSizePerFloor` = 2 more each floor, up to
   `floorSizeMax` = 30). The other three directions only go **half as far**, so if you head the wrong way you hit
   the edge quickly.
-- Walking into the boss room spawns the boss (`bossMobs`, a **wither** for now) in the middle of it.
+- Walking into the boss room walls up its doorway behind you (`lockBossRoom`, on by default) and spawns the boss (`bossMobs`, a **wither** for now) in the middle of it. There's no way back: the only way out is down.
 - When every boss is dead, a 3×3 of **crying obsidian** (`exitBlock`) appears in the middle of the room.
   Stand on it to go down to the next floor.
 - **Every floor is harder**: all dungeon mobs, bosses included, get +25% health (`mobHealthPerFloor`) and

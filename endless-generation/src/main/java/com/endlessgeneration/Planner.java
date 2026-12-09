@@ -270,10 +270,10 @@ public final class Planner {
     }
 
     /**
-     * Fills a doorway that leads nowhere. The opening is the air above the door marker, in the wall's plane;
+     * Fills a doorway that leads nowhere (or the boss room's doorway, once the fight starts). The opening is the air above the door marker, in the wall's plane;
      * it's filled with the wall block found next to the opening.
      */
-    private static void seal(ServerLevel level, Run.Door door) {
+    static void seal(ServerLevel level, Run.Door door) {
         Direction side = door.facing().getClockWise();
         BlockPos base = door.pos().above();
         BlockState wall = null;

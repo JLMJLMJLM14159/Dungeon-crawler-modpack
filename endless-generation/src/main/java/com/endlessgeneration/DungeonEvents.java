@@ -314,7 +314,11 @@ public final class DungeonEvents {
         Run.PlacedRoom room = null;
         for (Run.PlacedRoom r : run.rooms) if (r.boss) room = r;
         if (room == null) return false;
-        if (room.bossState == 0 && room == here) {
+        if (room.bossState == 0 && room == here && (!Config.LOCK_BOSS_ROOM.get() || clearOfDoors(room, player))) {
+            if (Config.LOCK_BOSS_ROOM.get()) {
+                lockRoom(level, room);
+                player.sendSystemMessage(Component.translatable("endlessgeneration.boss.locked"));
+            }
             wakeBoss(level, run, room, player);
             data.setDirty();
         }
@@ -340,6 +344,24 @@ public final class DungeonEvents {
             }
         }
         return false;
+    }
+
+    /** True once the player is well inside the room, so walling up the doorways can't trap them in the wall. */
+    private static boolean clearOfDoors(Run.PlacedRoom room, ServerPlayer player) {
+        for (Run.Door door : room.doors) {
+            double dx = player.getX() - (door.pos().getX() + 0.5), dz = player.getZ() - (door.pos().getZ() + 0.5);
+            if (dx * dx + dz * dz < 3.5 * 3.5) return false;
+        }
+        return true;
+    }
+
+    /** Walls up every doorway of the room (doorways that already lead nowhere are already walled up). */
+    private static void lockRoom(ServerLevel level, Run.PlacedRoom room) {
+        for (Run.Door door : room.doors) {
+            Planner.seal(level, door);
+            level.playSound(null, door.pos().above(), net.minecraft.sounds.SoundEvents.IRON_DOOR_CLOSE,
+                    net.minecraft.sounds.SoundSource.BLOCKS, 1.0f, 0.6f);
+        }
     }
 
     private static void wakeBoss(ServerLevel level, Run run, Run.PlacedRoom room, ServerPlayer player) {
