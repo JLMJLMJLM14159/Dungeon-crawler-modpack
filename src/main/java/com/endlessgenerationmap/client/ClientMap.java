@@ -24,7 +24,7 @@ public final class ClientMap {
     public static final KeyMapping MAP_KEY = new KeyMapping("key.endlessgenerationmap.map", KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_M, "key.categories.endlessgenerationmap");
 
-    private static MapSync.MapPacket map = new MapSync.MapPacket(java.util.List.of(), java.util.List.of());
+    private static MapSync.MapPacket map = new MapSync.MapPacket(0, java.util.List.of(), java.util.List.of());
 
     private ClientMap() {}
 
@@ -78,7 +78,7 @@ public final class ClientMap {
                 MapRenderer.draw(g, map, left, top, size, size, x / 16, z / 16, 8, x, z, p.getYRot());
                 MapSync.MapRoom room = currentRoom();
                 if (room != null) {
-                    g.drawString(mc.font, Component.translatable("endlessgenerationmap.map.depth", room.depth()),
+                    g.drawString(mc.font, Component.translatable("endlessgenerationmap.map.depth", map.floor(), room.depth()),
                             left, top + size + 3, 0xFFFFFF, true);
                 }
             });
@@ -100,7 +100,7 @@ public final class ClientMap {
 
         @SubscribeEvent
         public static void loggedOut(ClientPlayerNetworkEvent.LoggingOut event) {
-            set(new MapSync.MapPacket(java.util.List.of(), java.util.List.of()));
+            set(new MapSync.MapPacket(0, java.util.List.of(), java.util.List.of()));
         }
     }
 }

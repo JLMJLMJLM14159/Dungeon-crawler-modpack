@@ -27,7 +27,7 @@ import java.util.function.Supplier;
  * behind the open doors of those rooms (drawn as "not explored yet").
  */
 public final class MapSync {
-    private static final String VERSION = "1";
+    private static final String VERSION = "2";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(EndlessGenerationMap.MOD_ID, "map"), () -> VERSION, VERSION::equals, VERSION::equals);
 
@@ -38,10 +38,11 @@ public final class MapSync {
     public record MapDoor(int cellX, int cellZ, Direction facing) {}
 
     /** The whole map. An empty map (no rooms) means "not in a run". */
-    public record MapPacket(List<MapRoom> rooms, List<MapDoor> doors) {
-        static final MapPacket EMPTY = new MapPacket(List.of(), List.of());
+    public record MapPacket(int floor, List<MapRoom> rooms, List<MapDoor> doors) {
+        static final MapPacket EMPTY = new MapPacket(0, List.of(), List.of());
 
         void encode(FriendlyByteBuf buf) {
+            buf.writeVarInt(floor);
             buf.writeVarInt(rooms.size());
             for (MapRoom r : rooms) {
                 buf.writeVarInt(r.minCellX);
@@ -61,6 +62,7 @@ public final class MapSync {
         }
 
         static MapPacket decode(FriendlyByteBuf buf) {
+            int floor = buf.readVarInt();
             int n = buf.readVarInt();
             List<MapRoom> rooms = new ArrayList<>(n);
             for (int i = 0; i < n; i++) {
@@ -72,7 +74,7 @@ public final class MapSync {
             for (int i = 0; i < m; i++) {
                 doors.add(new MapDoor(buf.readVarInt(), buf.readVarInt(), Direction.from2DDataValue(buf.readByte())));
             }
-            return new MapPacket(rooms, doors);
+            return new MapPacket(floor, rooms, doors);
         }
 
         void handle(Supplier<NetworkEvent.Context> ctx) {
@@ -98,7 +100,7 @@ public final class MapSync {
     /** Sends the map if anything on it changed since last time (or always, if {@code force}). */
     public static void update(ServerPlayer player, Run run, boolean force) {
         long visited = run.rooms.stream().filter(r -> r.visited).count();
-        long signature = run.seed * 31 + run.rooms.size() * 100_003L + visited;
+        long signature = run.seed * 31 + run.floor * 7_919L + run.rooms.size() * 100_003L + visited;
         Long last = LAST_SENT.get(player.getUUID());
         if (!force && last != null && last == signature) return;
         LAST_SENT.put(player.getUUID(), signature);
@@ -136,8 +138,8 @@ public final class MapSync {
         for (Run.PlacedRoom room : run.rooms) {
             if (!shown.contains(room)) continue;
             rooms.add(new MapRoom(room.minCellX, room.minCellZ, room.cellsX, room.cellsZ,
-                    Math.max(0, RoomLibrary.TYPES.indexOf(room.type)), room.depth, room.visited));
+                    Math.max(0, RoomLibrary.TYPES.indexOf(room.boss ? "boss" : room.type)), room.depth, room.visited));
         }
-        return new MapPacket(rooms, doors);
+        return new MapPacket(run.floor, rooms, doors);
     }
 }
