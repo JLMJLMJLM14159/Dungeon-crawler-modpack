@@ -37,7 +37,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          EXISTING=$(gh release list --limit 1000 --json tagName --jq '.[].tagName')
+          # Drafts don't count: one left behind by a failed upload is replaced below.
+          EXISTING=$(gh release list --limit 1000 --json tagName,isDraft --jq '.[] | select(.isDraft | not) | .tagName')
           NEW=()
           for f in release-notes/*.md; do
             TAG=$(basename "$f" .md)
@@ -103,7 +104,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="${{ matrix.tag }}"
-          if gh release view "$TAG" >/dev/null 2>&1; then echo "$TAG already has a release"; exit 0; fi
+          DRAFT=$(gh release view "$TAG" --json isDraft --jq .isDraft 2>/dev/null || echo none)
+          if [ "$DRAFT" = "false" ]; then echo "$TAG already has a release"; exit 0; fi
+          if [ "$DRAFT" = "true" ]; then echo "Removing a leftover draft of $TAG"; gh release delete "$TAG" --yes; fi
           TITLE=$(head -n 1 "release-notes/$TAG.md" | sed 's/^# *//')
           tail -n +2 "release-notes/$TAG.md" > notes.md
           gh release create "$TAG" dist/* --title "$TITLE" --notes-file notes.md --target "$GITHUB_SHA"
