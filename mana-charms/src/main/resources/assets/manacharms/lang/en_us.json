@@ -1,10 +1,10 @@
 {
   "itemGroup.manacharms": "Mana Charms",
   "item.manacharms.dash_charm": "Dash Charm",
-  "item.manacharms.dash_charm.tooltip": "Press Dash to dash where you're moving.",
+  "item.manacharms.dash_charm.tooltip": "Press %s to dash where you're moving.",
   "manacharms.cost": "Costs %s mana",
   "manacharms.wear": "Wear it in a charm slot.",
-  "key.manacharms.dash": "Dash",
+  "key.manacharms.dash_key": "Dash",
   "key.categories.manacharms": "Mana Charms",
   "manacharms.no_mana": "Not enough mana"
 }

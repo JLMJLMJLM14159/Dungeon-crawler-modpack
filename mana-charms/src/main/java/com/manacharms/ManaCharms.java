@@ -34,7 +34,7 @@ public class ManaCharms {
     public static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MOD_ID);
 
     public static final RegistryObject<Item> DASH_CHARM = ITEMS.register("dash_charm",
-            () -> new CharmItem(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON), Config.DASH_COST));
+            () -> new CharmItem(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON), Config.DASH_COST, "key.manacharms.dash_key"));
 
     public static final RegistryObject<CreativeModeTab> TAB = TABS.register("charms", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.manacharms"))

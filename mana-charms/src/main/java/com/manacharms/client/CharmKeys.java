@@ -16,8 +16,8 @@ import org.lwjgl.glfw.GLFW;
 
 /** The charms' keys (Options > Controls > Key Binds > Mana Charms). */
 public final class CharmKeys {
-    public static final KeyMapping DASH = new KeyMapping("key.manacharms.dash", KeyConflictContext.IN_GAME,
-            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_LEFT_ALT, "key.categories.manacharms");
+    public static final KeyMapping DASH = new KeyMapping("key.manacharms.dash_key", KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_C, "key.categories.manacharms");
 
     private CharmKeys() {}
 

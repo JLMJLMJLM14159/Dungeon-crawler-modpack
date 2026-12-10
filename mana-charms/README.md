@@ -8,7 +8,7 @@ All charms are in the **Mana Charms** creative tab. The mod gives players one ch
 
 ## Dash Charm (`manacharms:dash_charm`)
 
-- Press **Dash** (Left Alt by default) to dash where you're moving (WASD); with no movement key held, straight
+- Press **Dash** (C by default) to dash where you're moving (WASD); with no movement key held, straight
   ahead. On the ground it's about 5-6 blocks.
 - Costs 25 mana, with a 0.5 s cooldown. With too little mana you get "Not enough mana" and nothing happens.
 - The key can be changed in Options > Controls > Key Binds > Mana Charms.
