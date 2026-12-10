@@ -21,7 +21,7 @@ at a time, with a boss at the end of each floor.
 | [`sturdy-anvils`](sturdy-anvils) | Anvils never get damaged. |
 | [`exact-spawn`](exact-spawn) | Players without a bed appear exactly at the world spawn, not on the roof above it. |
 | [`mana-bar`](mana-bar) | A mana bar for every player, with attributes, `/mana` commands and an API for other mods. |
-| [`mana-charms`](mana-charms) | Curios charms that use mana: dash, double jump, shockwave, seeker, bloodthirst, mending, and passive mana charms. Needs Mana Bar and Curios. |
+| [`mana-charms`](mana-charms) | Curios rings (dash, double jump, shockwave, seeker, bloodthirst, mending) and passive charms (max mana, regen, glass) that use mana. Needs Mana Bar and Curios. |
 | [`max-enchanting`](max-enchanting) | Enchanting tables always go up to level 30, no bookshelves needed. |
 | [`quick-loot`](quick-loot) | Shift + right-click a container to take everything in it (works with Lootr). |
 

@@ -30,8 +30,8 @@ import net.minecraftforge.registries.RegistryObject;
 import org.slf4j.Logger;
 
 /**
- * Mana Charms: Curios charms that spend Mana Bar's mana. Every charm is in the manacharms:charms item tag, which
- * makes it fit Curios' charm slot.
+ * Mana Charms: Curios rings and charms that use Mana Bar's mana. Rings (the active ones) are in the manacharms:rings
+ * item tag, which makes them fit Curios' ring slot; charms (the passive ones) are in manacharms:charms (charm slot).
  *
  * Adding a charm: register it here (a {@link CharmItem}), add it to data/manacharms/tags/items/charms.json, and give
  * it a model, texture and lang entries.
@@ -48,17 +48,17 @@ public class ManaCharms {
     public static final String SHOCKWAVE_KEY = "key.manacharms.shockwave_key";
     public static final String SEEK_KEY = "key.manacharms.seek_key";
 
-    public static final RegistryObject<Item> DASH_CHARM = charm("dash_charm", Rarity.UNCOMMON, Config.DASH_COST,
+    public static final RegistryObject<Item> DASH_RING = ring("dash_ring", Rarity.UNCOMMON, Config.DASH_COST,
             CharmItem.key(DASH_KEY), null);
-    public static final RegistryObject<Item> LEAP_CHARM = charm("leap_charm", Rarity.UNCOMMON, Config.LEAP_COST,
+    public static final RegistryObject<Item> LEAP_RING = ring("leap_ring", Rarity.UNCOMMON, Config.LEAP_COST,
             CharmItem.key("key.jump"), null);
-    public static final RegistryObject<Item> SHOCKWAVE_CHARM = charm("shockwave_charm", Rarity.RARE, Config.SHOCKWAVE_COST,
+    public static final RegistryObject<Item> SHOCKWAVE_RING = ring("shockwave_ring", Rarity.RARE, Config.SHOCKWAVE_COST,
             CharmItem.key(SHOCKWAVE_KEY), null);
-    public static final RegistryObject<Item> SEEKER_CHARM = charm("seeker_charm", Rarity.UNCOMMON, Config.SEEKER_COST,
+    public static final RegistryObject<Item> SEEKER_RING = ring("seeker_ring", Rarity.UNCOMMON, Config.SEEKER_COST,
             CharmItem.key(SEEK_KEY), null);
-    public static final RegistryObject<Item> BLOODTHIRST_CHARM = charm("bloodthirst_charm", Rarity.RARE, null,
+    public static final RegistryObject<Item> BLOODTHIRST_RING = ring("bloodthirst_ring", Rarity.RARE, null,
             CharmItem.values(() -> Config.v(Config.BLOODTHIRST_MANA)), null);
-    public static final RegistryObject<Item> MENDING_CHARM = charm("mending_charm", Rarity.RARE, null,
+    public static final RegistryObject<Item> MENDING_RING = ring("mending_ring", Rarity.RARE, null,
             CharmItem.values(() -> Config.v(Config.MENDING_COST)), null);
     public static final RegistryObject<Item> MANA_CRYSTAL = charm("mana_crystal", Rarity.UNCOMMON, null, CharmItem.none(),
             (uuid, b) -> b.put(ManaBar.MAX_MANA.get(), new AttributeModifier(uuid, "Mana Crystal",
@@ -74,14 +74,21 @@ public class ManaCharms {
                         Config.v(Config.GLASS_HEALTH) - 1, AttributeModifier.Operation.MULTIPLY_TOTAL));
             });
 
+    /** A ring (Curios ring slot): the active charms. */
+    private static RegistryObject<Item> ring(String name, Rarity rarity, @Nullable ForgeConfigSpec.DoubleValue cost,
+            Supplier<Object[]> args, @Nullable BiConsumer<UUID, ImmutableMultimap.Builder<Attribute, AttributeModifier>> attributes) {
+        return ITEMS.register(name, () -> new CharmItem(new Item.Properties().stacksTo(1).rarity(rarity), "ring", cost, args, attributes));
+    }
+
+    /** A charm (Curios charm slot): the passive ones. */
     private static RegistryObject<Item> charm(String name, Rarity rarity, @Nullable ForgeConfigSpec.DoubleValue cost,
             Supplier<Object[]> args, @Nullable BiConsumer<UUID, ImmutableMultimap.Builder<Attribute, AttributeModifier>> attributes) {
-        return ITEMS.register(name, () -> new CharmItem(new Item.Properties().stacksTo(1).rarity(rarity), cost, args, attributes));
+        return ITEMS.register(name, () -> new CharmItem(new Item.Properties().stacksTo(1).rarity(rarity), "charm", cost, args, attributes));
     }
 
     public static final RegistryObject<CreativeModeTab> TAB = TABS.register("charms", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.manacharms"))
-            .icon(() -> new ItemStack(DASH_CHARM.get()))
+            .icon(() -> new ItemStack(DASH_RING.get()))
             .displayItems((params, out) -> ITEMS.getEntries().forEach(i -> out.accept(i.get())))
             .build());
 

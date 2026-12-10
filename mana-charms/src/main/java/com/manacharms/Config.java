@@ -6,7 +6,7 @@ import net.minecraftforge.common.ForgeConfigSpec;
 public final class Config {
     private static final ForgeConfigSpec.Builder B = new ForgeConfigSpec.Builder();
 
-    static { B.comment("Dash Charm: press Dash (C) to dash where you're moving").push("dash"); }
+    static { B.comment("Dash Ring: press Dash (C) to dash where you're moving").push("dash"); }
     public static final ForgeConfigSpec.DoubleValue DASH_COST = B
             .comment("Mana one dash costs.")
             .defineInRange("dashCost", 25.0, 0.0, 100000.0);
@@ -27,7 +27,7 @@ public final class Config {
             .defineInRange("dashInvulnerableTicks", 0, 0, 100);
     static { B.pop(); }
 
-    static { B.comment("Leap Charm: press Jump in mid-air to jump again").push("leap"); }
+    static { B.comment("Leap Ring: press Jump in mid-air to jump again").push("leap"); }
     public static final ForgeConfigSpec.DoubleValue LEAP_COST = B
             .comment("Mana per mid-air jump.")
             .defineInRange("leapCost", 15.0, 0.0, 100000.0);
@@ -39,7 +39,7 @@ public final class Config {
             .defineInRange("leapStrength", 0.6, 0.1, 3.0);
     static { B.pop(); }
 
-    static { B.comment("Shockwave Charm: press Shockwave (V) to knock back everything around you").push("shockwave"); }
+    static { B.comment("Shockwave Ring: press Shockwave (V) to knock back everything around you").push("shockwave"); }
     public static final ForgeConfigSpec.DoubleValue SHOCKWAVE_COST = B
             .comment("Mana per shockwave.")
             .defineInRange("shockwaveCost", 40.0, 0.0, 100000.0);
@@ -57,13 +57,13 @@ public final class Config {
             .defineInRange("shockwaveDamage", 4.0, 0.0, 1000.0);
     static { B.pop(); }
 
-    static { B.comment("Bloodthirst Charm: kills give you mana").push("bloodthirst"); }
+    static { B.comment("Bloodthirst Ring: kills give you mana").push("bloodthirst"); }
     public static final ForgeConfigSpec.DoubleValue BLOODTHIRST_MANA = B
             .comment("Mana gained per kill.")
             .defineInRange("bloodthirstMana", 10.0, 0.0, 100000.0);
     static { B.pop(); }
 
-    static { B.comment("Seeker Charm: press Seek (G) to see nearby mobs and chests through walls").push("seeker"); }
+    static { B.comment("Seeker Ring: press Seek (G) to see nearby mobs and chests through walls").push("seeker"); }
     public static final ForgeConfigSpec.DoubleValue SEEKER_COST = B
             .comment("Mana per use.")
             .defineInRange("seekerCost", 30.0, 0.0, 100000.0);
@@ -81,7 +81,7 @@ public final class Config {
             .define("seekerContainers", true);
     static { B.pop(); }
 
-    static { B.comment("Mending Charm: slowly repairs the item in your main hand, using mana").push("mending"); }
+    static { B.comment("Mending Ring: slowly repairs the item in your main hand, using mana").push("mending"); }
     public static final ForgeConfigSpec.IntValue MENDING_RATE = B
             .comment("Durability repaired per second.")
             .defineInRange("mendingPointsPerSecond", 2, 1, 1000);

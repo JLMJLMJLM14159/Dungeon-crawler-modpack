@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "manacharms:item/shockwave_charm"
+    "layer0": "manacharms:item/bloodthirst_ring"
   }
 }

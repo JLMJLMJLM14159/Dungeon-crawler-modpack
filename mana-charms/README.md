@@ -1,36 +1,37 @@
 # Mana Charms (Forge 1.20.1)
 
-Charms you wear in a **Curios charm slot** that do things for **mana**.
+Rings and charms you wear in **Curios** slots that use **mana**: the **rings** are the active ones (keys and on-kill effects), the **charms** are passive (they raise your mana or change your health).
 
 Needs [Curios](https://modrinth.com/mod/curios) (5.4 or newer) and [Mana Bar](../mana-bar).
 
-- All charms are in the **Mana Charms** creative tab.
-- Players get **3 charm slots** (`data/manacharms/curios/slots/charm.json`; a datapack can change the size).
-- You can only wear **one of each** charm.
-- Keys can be changed in Options > Controls > Key Binds > Mana Charms. A charm's tooltip shows the key it's bound to.
+- Everything is in the **Mana Charms** creative tab.
+- Players get **5 ring slots** and **2 charm slots** (`data/manacharms/curios/slots/ring.json` and `charm.json`; a
+  datapack can change the sizes). Rings only go in ring slots, charms only in charm slots.
+- You can only wear **one of each**.
+- Keys can be changed in Options > Controls > Key Binds > Mana Charms. A ring's tooltip shows the key it's bound to.
 - With too little mana you get "Not enough mana" and nothing happens.
 
-## Charms
+## Rings and charms
 
-| Charm | Id | What it does | Default cost |
-|---|---|---|---|
-| Dash Charm | `dash_charm` | Press **C** to dash where you're moving (WASD), about 5-6 blocks. 0.5 s cooldown. | 25 |
-| Leap Charm | `leap_charm` | Press **Jump** (Space) in mid-air to jump again, to about 2.3 blocks. Once per jump. | 15 |
-| Shockwave Charm | `shockwave_charm` | Press **V** to knock back and hurt (2 hearts) every mob within 5 blocks. 3 s cooldown. | 40 |
-| Seeker Charm | `seeker_charm` | Press **Z**: mobs and chests/barrels within 12 blocks are outlined through walls for 8 s. 10 s cooldown. | 30 |
-| Bloodthirst Charm | `bloodthirst_charm` | Each kill gives you 10 mana. | - |
-| Mending Charm | `mending_charm` | Repairs the item in your main hand by 2 durability a second, for 1 mana a point, only while your mana is above half. | - |
-| Mana Crystal | `mana_crystal` | +50 max mana. | - |
-| Flowing Charm | `flowing_charm` | +50% mana regeneration. | - |
-| Glass Charm | `glass_charm` | Doubles max mana, halves max health. | - |
+| Item | Id | Slot | What it does | Default cost |
+|---|---|---|---|---|
+| Dash Ring | `dash_ring` | ring | Press **C** to dash where you're moving (WASD), about 5-6 blocks. 0.5 s cooldown. | 25 |
+| Leap Ring | `leap_ring` | ring | Press **Jump** (Space) in mid-air to jump again, to about 2.3 blocks. Once per jump. | 15 |
+| Shockwave Ring | `shockwave_ring` | ring | Press **V** to knock back and hurt (2 hearts) every mob within 5 blocks. 3 s cooldown. | 40 |
+| Seeker Ring | `seeker_ring` | ring | Press **Z**: mobs and chests/barrels within 12 blocks are outlined through walls for 8 s. 10 s cooldown. | 30 |
+| Bloodthirst Ring | `bloodthirst_ring` | ring | Each kill gives you 10 mana. | - |
+| Mending Ring | `mending_ring` | ring | Repairs the item in your main hand by 2 durability a second, for 1 mana a point, only while your mana is above half. | - |
+| Mana Crystal | `mana_crystal` | charm | +50 max mana. | - |
+| Flowing Charm | `flowing_charm` | charm | +50% mana regeneration. | - |
+| Glass Charm | `glass_charm` | charm | Doubles max mana, halves max health. | - |
 
-Ids are `manacharms:<id>`. Give one with Starter Kit (`{Count:1b,id:"manacharms:dash_charm"}`), or put it straight
-in a slot with `/curios replace charm 0 <player> with manacharms:dash_charm`.
+Ids are `manacharms:<id>`. Give one with Starter Kit (`{Count:1b,id:"manacharms:dash_ring"}`), or put it straight
+in a slot with `/curios replace ring 0 <player> with manacharms:dash_ring`.
 
 The passive charms use Mana Bar's attributes (`manabar:max_mana`, `manabar:mana_regen`) and `generic.max_health`,
 and stack: Mana Crystal + Glass Charm is (100 + 50) x 2 = 300 max mana.
 
-The Seeker Charm outlines containers with a small glowing glass block inside each one (a chest's own model can't be
+The Seeker Ring outlines containers with a small glowing glass block inside each one (a chest's own model can't be
 outlined). They are removed when the time runs out, and any left over after a crash are removed when the world loads.
 
 ## Server config
@@ -50,9 +51,10 @@ Mana itself (base max, regen) is set in Mana Bar's config. Passive charm changes
 
 ## Adding a charm
 
-1. Register it in `ManaCharms` with `charm(...)`: its cost (shown in the tooltip), tooltip arguments (`CharmItem.key`
+1. Register it in `ManaCharms`: its cost (shown in the tooltip), tooltip arguments (`CharmItem.key`
    for a key, `CharmItem.values` for config numbers) and, for a passive charm, its attribute modifiers.
-2. Add its id to `data/manacharms/tags/items/charms.json` (that puts it in the Curios charm slot).
+   Use `ring(...)` for an active one, `charm(...)` for a passive one.
+2. Add its id to `data/manacharms/tags/items/rings.json` or `charms.json` (that puts it in the Curios ring or charm slot).
 3. Add a model, a texture and lang lines (`item.manacharms.<id>` and `item.manacharms.<id>.tooltip`).
 4. For an active charm, add a key in `client/CharmKeys` that sends an `AbilityPacket`, and handle it in `Abilities`
    (check `Charms.wears(player, item)`, spend mana with `Mana.tryUse(player, cost)`).

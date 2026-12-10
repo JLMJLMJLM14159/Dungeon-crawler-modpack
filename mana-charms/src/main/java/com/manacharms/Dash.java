@@ -11,7 +11,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
-/** The Dash Charm's dash (server side). */
+/** The Dash Ring's dash (server side). */
 public final class Dash {
     private static final String LAST = "manacharms_last_dash";
 
@@ -19,7 +19,7 @@ public final class Dash {
 
     static void tryDash(ServerPlayer player, float forward, float strafe) {
         if (player.isSpectator() || player.isPassenger() || player.isFallFlying() || player.isSleeping()
-                || !player.isAlive() || !Charms.wears(player, ManaCharms.DASH_CHARM.get())) return;
+                || !player.isAlive() || !Charms.wears(player, ManaCharms.DASH_RING.get())) return;
         if (!Config.DASH_IN_AIR.get() && !player.onGround()) return;
         long now = player.level().getGameTime();
         if (now - player.getPersistentData().getLong(LAST) < Config.DASH_COOLDOWN.get()) return;

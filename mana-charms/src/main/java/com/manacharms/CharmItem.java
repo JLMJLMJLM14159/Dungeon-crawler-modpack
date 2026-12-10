@@ -28,15 +28,18 @@ import java.util.function.Supplier;
  * give attribute modifiers while worn ({@code attributes}).
  */
 public class CharmItem extends Item implements ICurioItem {
+    /** "ring" or "charm": the Curios slot it goes in (for the tooltip). */
+    private final String slot;
     @Nullable
     private final ForgeConfigSpec.DoubleValue cost;
     private final Supplier<Object[]> args;
     @Nullable
     private final BiConsumer<UUID, ImmutableMultimap.Builder<Attribute, AttributeModifier>> attributes;
 
-    public CharmItem(Properties properties, @Nullable ForgeConfigSpec.DoubleValue cost, Supplier<Object[]> args,
+    public CharmItem(Properties properties, String slot, @Nullable ForgeConfigSpec.DoubleValue cost, Supplier<Object[]> args,
                      @Nullable BiConsumer<UUID, ImmutableMultimap.Builder<Attribute, AttributeModifier>> attributes) {
         super(properties);
+        this.slot = slot;
         this.cost = cost;
         this.args = args;
         this.attributes = attributes;
@@ -68,7 +71,7 @@ public class CharmItem extends Item implements ICurioItem {
         tooltip.add(Component.translatable(getDescriptionId() + ".tooltip", args.get()).withStyle(ChatFormatting.GRAY));
         if (cost != null)
             tooltip.add(Component.translatable("manacharms.cost", fmt(Config.v(cost))).withStyle(ChatFormatting.BLUE));
-        tooltip.add(Component.translatable("manacharms.wear").withStyle(ChatFormatting.DARK_GRAY));
+        tooltip.add(Component.translatable("manacharms.wear." + slot).withStyle(ChatFormatting.DARK_GRAY));
     }
 
     @Override
@@ -79,7 +82,7 @@ public class CharmItem extends Item implements ICurioItem {
         return b.build();
     }
 
-    /** Only one of each charm: wearing two Mana Crystals doesn't stack. */
+    /** Only one of each: wearing two Mana Crystals doesn't stack. */
     @Override
     public boolean canEquip(SlotContext slot, ItemStack stack) {
         return CuriosApi.getCuriosInventory(slot.entity()).map(h -> h.findCurios(this).stream().allMatch(r ->

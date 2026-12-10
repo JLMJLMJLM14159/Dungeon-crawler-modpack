@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "manacharms:dash_ring",
+    "manacharms:leap_ring",
+    "manacharms:shockwave_ring",
+    "manacharms:seeker_ring",
+    "manacharms:bloodthirst_ring",
+    "manacharms:mending_ring"
+  ]
+}

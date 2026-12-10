@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "manacharms:item/dash_charm"
+    "layer0": "manacharms:item/seeker_ring"
   }
 }

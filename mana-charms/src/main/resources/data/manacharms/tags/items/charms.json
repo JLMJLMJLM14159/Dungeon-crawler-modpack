@@ -1,12 +1,6 @@
 {
   "replace": false,
   "values": [
-    "manacharms:dash_charm",
-    "manacharms:leap_charm",
-    "manacharms:shockwave_charm",
-    "manacharms:seeker_charm",
-    "manacharms:bloodthirst_charm",
-    "manacharms:mending_charm",
     "manacharms:mana_crystal",
     "manacharms:flowing_charm",
     "manacharms:glass_charm"

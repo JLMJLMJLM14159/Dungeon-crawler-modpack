@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "manacharms:item/leap_charm"
+    "layer0": "manacharms:item/mending_ring"
   }
 }

@@ -1,4 +1,9 @@
 {
-  "entities": ["player"],
-  "slots": ["charm"]
+  "entities": [
+    "player"
+  ],
+  "slots": [
+    "charm",
+    "ring"
+  ]
 }

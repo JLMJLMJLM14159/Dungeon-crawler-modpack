@@ -16,7 +16,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import org.lwjgl.glfw.GLFW;
 
-/** The charms' keys (Options > Controls > Key Binds > Mana Charms). The Leap Charm uses the normal Jump key. */
+/** The rings' keys (Options > Controls > Key Binds > Mana Charms). The Leap Ring uses the normal Jump key. */
 public final class CharmKeys {
     public static final KeyMapping DASH = key(ManaCharms.DASH_KEY, GLFW.GLFW_KEY_C);
     public static final KeyMapping SHOCKWAVE = key(ManaCharms.SHOCKWAVE_KEY, GLFW.GLFW_KEY_V);
@@ -60,12 +60,12 @@ public final class CharmKeys {
             while (SEEK.consumeClick())
                 if (playing) Network.CHANNEL.sendToServer(new Network.AbilityPacket(Abilities.SEEK));
 
-            // Leap Charm: a fresh press of Jump while in the air.
+            // Leap Ring: a fresh press of Jump while in the air.
             boolean jumpDown = playing && mc.options.keyJump.isDown();
             if (p != null && (p.onGround() || p.isInWater() || p.onClimbable())) airJumps = 0;
             if (jumpDown && !jumpWasDown && wasAirborne && p != null && !p.onGround() && !p.isInWater() && !p.isInLava()
                     && !p.onClimbable() && !p.getAbilities().flying && !p.isPassenger() && !p.isFallFlying()
-                    && airJumps < 10 && Charms.wears(p, ManaCharms.LEAP_CHARM.get())) {
+                    && airJumps < 10 && Charms.wears(p, ManaCharms.LEAP_RING.get())) {
                 airJumps++;
                 Network.CHANNEL.sendToServer(new Network.AbilityPacket(Abilities.LEAP));
             }

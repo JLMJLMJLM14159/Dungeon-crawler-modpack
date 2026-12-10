@@ -34,7 +34,7 @@ import java.util.UUID;
 public final class Abilities {
     public static final int LEAP = 0, SHOCKWAVE = 1, SEEK = 2;
 
-    /** Tag on the outline entities the Seeker Charm puts on containers (removed when they expire or the world loads). */
+    /** Tag on the outline entities the Seeker Ring puts on containers (removed when they expire or the world loads). */
     static final String SEEKER_TAG = "manacharms_seeker";
     /** Seeker outlines still showing: entity id, level, the game time to remove it at. */
     static final List<Outline> OUTLINES = new ArrayList<>();
@@ -64,12 +64,12 @@ public final class Abilities {
         return false;
     }
 
-    // ---- Leap Charm: a jump in mid-air ----
+    // ---- Leap Ring: a jump in mid-air ----
 
     static final String AIR_JUMPS = "manacharms_air_jumps";
 
     private static void leap(ServerPlayer player) {
-        if (player.isSpectator() || !player.isAlive() || !Charms.wears(player, ManaCharms.LEAP_CHARM.get())) return;
+        if (player.isSpectator() || !player.isAlive() || !Charms.wears(player, ManaCharms.LEAP_RING.get())) return;
         if (player.onGround() || player.isPassenger() || player.isFallFlying() || player.getAbilities().flying
                 || player.isInWater() || player.isInLava() || player.onClimbable()) return;
         int used = player.getPersistentData().getInt(AIR_JUMPS);
@@ -87,12 +87,12 @@ public final class Abilities {
         level.sendParticles(ParticleTypes.CLOUD, player.getX(), player.getY(), player.getZ(), 10, 0.3, 0.05, 0.3, 0.01);
     }
 
-    // ---- Shockwave Charm: knock back everything around you ----
+    // ---- Shockwave Ring: knock back everything around you ----
 
     private static final String SHOCKWAVE_LAST = "manacharms_last_shockwave";
 
     private static void shockwave(ServerPlayer player) {
-        if (!ready(player, ManaCharms.SHOCKWAVE_CHARM.get(), SHOCKWAVE_LAST, Config.SHOCKWAVE_COOLDOWN.get())) return;
+        if (!ready(player, ManaCharms.SHOCKWAVE_RING.get(), SHOCKWAVE_LAST, Config.SHOCKWAVE_COOLDOWN.get())) return;
         if (!pay(player, Config.SHOCKWAVE_COST.get())) return;
         ServerLevel level = player.serverLevel();
         player.getPersistentData().putLong(SHOCKWAVE_LAST, level.getGameTime());
@@ -121,12 +121,12 @@ public final class Abilities {
         level.sendParticles(ParticleTypes.EXPLOSION, player.getX(), player.getY() + 0.5, player.getZ(), 1, 0, 0, 0, 0);
     }
 
-    // ---- Seeker Charm: outline nearby mobs and containers through walls ----
+    // ---- Seeker Ring: outline nearby mobs and containers through walls ----
 
     private static final String SEEK_LAST = "manacharms_last_seek";
 
     private static void seek(ServerPlayer player) {
-        if (!ready(player, ManaCharms.SEEKER_CHARM.get(), SEEK_LAST, Config.SEEKER_COOLDOWN.get())) return;
+        if (!ready(player, ManaCharms.SEEKER_RING.get(), SEEK_LAST, Config.SEEKER_COOLDOWN.get())) return;
         if (!pay(player, Config.SEEKER_COST.get())) return;
         ServerLevel level = player.serverLevel();
         player.getPersistentData().putLong(SEEK_LAST, level.getGameTime());
