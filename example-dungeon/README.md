@@ -86,3 +86,26 @@ Add **Endless Generation Mob Info** too and dungeon mobs get a line under their 
 Copy the file into your instance's `config` folder, replacing the one TES made. The settings are under
 `["In-World Bars Settings"]` (`inWorldHudActivation`, `inWorldHUDActivationDistance`, `inWorldBarsRenderType`,
 `inWorldHudEntityName`) and `hudRenderPosition`.
+
+## Iron's Spells: no dash or dodge spells
+
+`config/irons_spellbooks_spell_config/irons_spellbooks/` turns off the movement and dodge spells of
+[Iron's Spells 'n Spellbooks](https://modrinth.com/mod/irons-spells-n-spellbooks), so dashing and dodging come from
+the stamina system instead (e.g. Feathers + Elenai Dodge 2):
+
+| File | Spell |
+|---|---|
+| `burning_dash.json` | Burning Dash |
+| `teleport.json` | Teleport |
+| `blood_step.json` | Blood Step |
+| `frost_step.json` | Frost Step |
+| `evasion.json` | Evasion |
+| `abyssal_shroud.json` | Abyssal Shroud |
+
+Each file is just `{ "enabled": false }`. A disabled spell can't be found in loot or chests, isn't in the creative
+menu, the Scroll Forge or JEI, and can't be learned. A scroll of it that already exists (from before the change, or
+given by command) can still be cast.
+
+Copy the whole `irons_spellbooks_spell_config` folder into your instance's `config` folder. To turn a spell back on,
+delete its file. Other spells can be turned off the same way: name the file after the spell's id (for example
+`recall.json`).
