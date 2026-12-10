@@ -21,7 +21,9 @@ Rooms replace Endless Generation's built-in placeholder rooms (same file names) 
 | `boss_arena` (2×2 chunks, 14 tall) | the floor's boss (a wither), spawned when you walk in | none; crying obsidian appears in the middle once the boss is dead |
 
 - **Mobs**: most mobs only turn up some of the time, and none appear in the rooms next to the start room. Each one rolls its equipment from a loot table when the room is built, so some carry a weapon and some don't. A weapon or armour piece has a 30% chance to drop (50% from vault guards) when you kill the mob, and it comes out damaged, so you can repair it in an anvil.
+- **Mob drops**: on top of their normal drops, zombies, husks, skeletons and vindicators killed by a player have a 5% chance to drop a random **enchanted book** and a 3% chance to drop an **armour trim smithing template** (each +1% per Looting level). Common trims (coast, dune, wild, sentry) are likelier than rare ones (eye, silence). These four mob loot tables replace the vanilla ones (`data/minecraft/loot_tables/entities/`), so it applies to those mobs everywhere in the world.
 - **Chest loot** is mostly weapon materials: raw ores, ingots, sticks, leather, string, with diamonds and netherite scrap in the vault. All vanilla items, so they work with Truly Modular, Tetra or plain crafting.
+- **Enchanted books in chests**: armoury chests have a 25% chance of one, supply and rest chests 10%. The vault always has one enchanted at level 15-30 (treasure enchantments like Mending included), and sometimes a second at level 25-30.
 - **The mine** uses a room processor list (`worldgen/processor_list/rooms/room_mine.json`) that turns the placeholder purple wool into stone or ore: coal, iron, copper, gold, redstone, lapis, sometimes diamond. About 4 in 10 blocks are ore.
 - **With Locked Blocks**, the datapack makes plain stone breakable (`data/lockedblocks/tags/blocks/breakable.json`; ores are breakable already). Players can dig through the mine walls to find ores, but the mine's walls and ceiling are deepslate, which stays locked, so they can't dig out. No other room uses plain stone.
 
@@ -31,6 +33,7 @@ datapack/data/
 │   ├── structures/rooms/*.nbt                 rooms
 │   └── worldgen/processor_list/rooms/room_mine.json
 ├── lockedblocks/tags/blocks/breakable.json  stone (for Locked Blocks)
+├── minecraft/loot_tables/entities/          zombie, husk, skeleton, vindicator (book and trim drops)
 └── exampledungeon/loot_tables/
     ├── chests/     start, supplies, ores, armory, vault, rest
     └── equipment/  melee, miner, ranged, axe, guard   (what mobs hold)
