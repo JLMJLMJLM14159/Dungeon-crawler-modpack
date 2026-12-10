@@ -65,6 +65,8 @@ After changing the datapack, copy it into the world's `datapacks` folder (and in
 - leather boots, and a shield in the off hand
 - stone sword, 16 bread, 8 steak
 - 16 oak planks, 16 sticks, 4 iron ingots (for the work benches)
+- a **Dash Charm** (from the Mana Dash mod; without that mod this slot stays empty). Put it in the charm slot of
+  the Curios inventory, then press Left Alt to dash.
 
 Copy the `serilum` folder into your instance's `config` folder (replace Starter Kit's own
 `Default.txt` if it already made one). Each line is a slot: `head`, `chest`, `legs`, `feet`,

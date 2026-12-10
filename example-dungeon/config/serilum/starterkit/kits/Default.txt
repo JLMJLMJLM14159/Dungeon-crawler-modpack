@@ -9,7 +9,7 @@
 3 : '{Count:16b,id:"minecraft:oak_planks"}',
 4 : '{Count:16b,id:"minecraft:stick"}',
 5 : '{Count:4b,id:"minecraft:iron_ingot"}',
-6 : '',
+6 : '{Count:1b,id:"manadash:dash_charm"}',
 7 : '',
 8 : '',
 9 : '',

@@ -1,0 +1,14 @@
+{
+  "item.manadash.dash_charm": "Dash Charm",
+  "item.manadash.dash_charm.tooltip": "Wear it in a charm slot, then press Dash to dash where you're moving.",
+  "item.manadash.dash_charm.cost": "Costs %s mana",
+  "attribute.manadash.max_mana": "Max Mana",
+  "attribute.manadash.mana_regen": "Mana Regeneration",
+  "key.manadash.dash": "Dash",
+  "key.categories.manadash": "Mana Dash",
+  "manadash.dash.no_mana": "Not enough mana",
+  "manadash.command.get": "%s has %s/%s mana",
+  "manadash.command.set": "Set the mana of %s players to %s",
+  "manadash.command.add": "Gave %s mana to %s players",
+  "manadash.command.use.fail": "Not enough mana"
+}
