@@ -1,0 +1,8 @@
+{
+  "attribute.manabar.max_mana": "Max Mana",
+  "attribute.manabar.mana_regen": "Mana Regeneration",
+  "manabar.command.get": "%s has %s/%s mana",
+  "manabar.command.set": "Set the mana of %s players to %s",
+  "manabar.command.add": "Gave %s mana to %s players",
+  "manabar.command.use.fail": "Not enough mana"
+}
