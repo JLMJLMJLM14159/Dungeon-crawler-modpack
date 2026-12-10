@@ -1,4 +1,6 @@
 {
   "parent": "minecraft:item/generated",
-  "textures": { "layer0": "manacharms:item/dash_charm" }
+  "textures": {
+    "layer0": "manacharms:item/dash_charm"
+  }
 }

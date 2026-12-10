@@ -1,5 +1,7 @@
 package com.manacharms.client;
 
+import com.manacharms.Abilities;
+import com.manacharms.Charms;
 import com.manacharms.ManaCharms;
 import com.manacharms.Network;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -14,18 +16,32 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import org.lwjgl.glfw.GLFW;
 
-/** The charms' keys (Options > Controls > Key Binds > Mana Charms). */
+/** The charms' keys (Options > Controls > Key Binds > Mana Charms). The Leap Charm uses the normal Jump key. */
 public final class CharmKeys {
-    public static final KeyMapping DASH = new KeyMapping("key.manacharms.dash_key", KeyConflictContext.IN_GAME,
-            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_C, "key.categories.manacharms");
+    public static final KeyMapping DASH = key(ManaCharms.DASH_KEY, GLFW.GLFW_KEY_C);
+    public static final KeyMapping SHOCKWAVE = key(ManaCharms.SHOCKWAVE_KEY, GLFW.GLFW_KEY_V);
+    public static final KeyMapping SEEK = key(ManaCharms.SEEK_KEY, GLFW.GLFW_KEY_Z);
+
+    /** Was Jump held last tick (so holding it doesn't fire a leap the moment you leave the ground)? */
+    private static boolean jumpWasDown;
+    /** Mid-air jumps used since last on the ground (the server checks too; this just avoids sending useless packets). */
+    private static int airJumps;
+    /** Was the player in the air at the end of last tick? (A ground jump has already lifted you off by now.) */
+    private static boolean wasAirborne;
 
     private CharmKeys() {}
+
+    private static KeyMapping key(String name, int key) {
+        return new KeyMapping(name, KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, key, "key.categories.manacharms");
+    }
 
     @Mod.EventBusSubscriber(modid = ManaCharms.MOD_ID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD)
     public static final class ModEvents {
         @SubscribeEvent
         public static void keys(RegisterKeyMappingsEvent event) {
             event.register(DASH);
+            event.register(SHOCKWAVE);
+            event.register(SEEK);
         }
     }
 
@@ -36,10 +52,25 @@ public final class CharmKeys {
             if (event.phase != TickEvent.Phase.END) return;
             Minecraft mc = Minecraft.getInstance();
             LocalPlayer p = mc.player;
-            while (DASH.consumeClick()) {
-                if (p == null || mc.screen != null) continue;
-                Network.CHANNEL.sendToServer(new Network.DashPacket(p.input.forwardImpulse, p.input.leftImpulse));
+            boolean playing = p != null && mc.screen == null;
+            while (DASH.consumeClick())
+                if (playing) Network.CHANNEL.sendToServer(new Network.DashPacket(p.input.forwardImpulse, p.input.leftImpulse));
+            while (SHOCKWAVE.consumeClick())
+                if (playing) Network.CHANNEL.sendToServer(new Network.AbilityPacket(Abilities.SHOCKWAVE));
+            while (SEEK.consumeClick())
+                if (playing) Network.CHANNEL.sendToServer(new Network.AbilityPacket(Abilities.SEEK));
+
+            // Leap Charm: a fresh press of Jump while in the air.
+            boolean jumpDown = playing && mc.options.keyJump.isDown();
+            if (p != null && (p.onGround() || p.isInWater() || p.onClimbable())) airJumps = 0;
+            if (jumpDown && !jumpWasDown && wasAirborne && p != null && !p.onGround() && !p.isInWater() && !p.isInLava()
+                    && !p.onClimbable() && !p.getAbilities().flying && !p.isPassenger() && !p.isFallFlying()
+                    && airJumps < 10 && Charms.wears(p, ManaCharms.LEAP_CHARM.get())) {
+                airJumps++;
+                Network.CHANNEL.sendToServer(new Network.AbilityPacket(Abilities.LEAP));
             }
+            jumpWasDown = jumpDown;
+            wasAirborne = p != null && !p.onGround();
         }
     }
 }

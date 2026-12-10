@@ -1,6 +1,17 @@
 package com.manacharms;
 
+import com.google.common.collect.ImmutableMultimap;
+import com.manabar.ManaBar;
 import com.mojang.logging.LogUtils;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraftforge.common.ForgeConfigSpec;
+import net.minecraftforge.common.MinecraftForge;
+import org.jetbrains.annotations.Nullable;
+import java.util.UUID;
+import java.util.function.BiConsumer;
+import java.util.function.Supplier;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
@@ -33,8 +44,40 @@ public class ManaCharms {
     public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, MOD_ID);
     public static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MOD_ID);
 
-    public static final RegistryObject<Item> DASH_CHARM = ITEMS.register("dash_charm",
-            () -> new CharmItem(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON), Config.DASH_COST, "key.manacharms.dash_key"));
+    public static final String DASH_KEY = "key.manacharms.dash_key";
+    public static final String SHOCKWAVE_KEY = "key.manacharms.shockwave_key";
+    public static final String SEEK_KEY = "key.manacharms.seek_key";
+
+    public static final RegistryObject<Item> DASH_CHARM = charm("dash_charm", Rarity.UNCOMMON, Config.DASH_COST,
+            CharmItem.key(DASH_KEY), null);
+    public static final RegistryObject<Item> LEAP_CHARM = charm("leap_charm", Rarity.UNCOMMON, Config.LEAP_COST,
+            CharmItem.key("key.jump"), null);
+    public static final RegistryObject<Item> SHOCKWAVE_CHARM = charm("shockwave_charm", Rarity.RARE, Config.SHOCKWAVE_COST,
+            CharmItem.key(SHOCKWAVE_KEY), null);
+    public static final RegistryObject<Item> SEEKER_CHARM = charm("seeker_charm", Rarity.UNCOMMON, Config.SEEKER_COST,
+            CharmItem.key(SEEK_KEY), null);
+    public static final RegistryObject<Item> BLOODTHIRST_CHARM = charm("bloodthirst_charm", Rarity.RARE, null,
+            CharmItem.values(() -> Config.v(Config.BLOODTHIRST_MANA)), null);
+    public static final RegistryObject<Item> MENDING_CHARM = charm("mending_charm", Rarity.RARE, null,
+            CharmItem.values(() -> Config.v(Config.MENDING_COST)), null);
+    public static final RegistryObject<Item> MANA_CRYSTAL = charm("mana_crystal", Rarity.UNCOMMON, null, CharmItem.none(),
+            (uuid, b) -> b.put(ManaBar.MAX_MANA.get(), new AttributeModifier(uuid, "Mana Crystal",
+                    Config.v(Config.CRYSTAL_MANA), AttributeModifier.Operation.ADDITION)));
+    public static final RegistryObject<Item> FLOWING_CHARM = charm("flowing_charm", Rarity.UNCOMMON, null, CharmItem.none(),
+            (uuid, b) -> b.put(ManaBar.MANA_REGEN.get(), new AttributeModifier(uuid, "Flowing Charm",
+                    Config.v(Config.FLOWING_REGEN), AttributeModifier.Operation.MULTIPLY_BASE)));
+    public static final RegistryObject<Item> GLASS_CHARM = charm("glass_charm", Rarity.EPIC, null, CharmItem.none(),
+            (uuid, b) -> {
+                b.put(ManaBar.MAX_MANA.get(), new AttributeModifier(uuid, "Glass Charm",
+                        Config.v(Config.GLASS_MANA) - 1, AttributeModifier.Operation.MULTIPLY_TOTAL));
+                b.put(Attributes.MAX_HEALTH, new AttributeModifier(uuid, "Glass Charm",
+                        Config.v(Config.GLASS_HEALTH) - 1, AttributeModifier.Operation.MULTIPLY_TOTAL));
+            });
+
+    private static RegistryObject<Item> charm(String name, Rarity rarity, @Nullable ForgeConfigSpec.DoubleValue cost,
+            Supplier<Object[]> args, @Nullable BiConsumer<UUID, ImmutableMultimap.Builder<Attribute, AttributeModifier>> attributes) {
+        return ITEMS.register(name, () -> new CharmItem(new Item.Properties().stacksTo(1).rarity(rarity), cost, args, attributes));
+    }
 
     public static final RegistryObject<CreativeModeTab> TAB = TABS.register("charms", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.manacharms"))
@@ -48,5 +91,6 @@ public class ManaCharms {
         TABS.register(modBus);
         modBus.addListener((FMLCommonSetupEvent e) -> e.enqueueWork(Network::register));
         ModLoadingContext.get().registerConfig(ModConfig.Type.SERVER, Config.SPEC);
+        MinecraftForge.EVENT_BUS.register(CharmEvents.class);
     }
 }
