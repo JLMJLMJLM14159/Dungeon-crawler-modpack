@@ -24,6 +24,7 @@ at a time, with a boss at the end of each floor.
 | [`mana-charms`](mana-charms) | Curios rings (dash, double jump, shockwave, seeker, bloodthirst, mending) and passive charms (max mana, regen, glass) that use mana. Needs Mana Bar and Curios. |
 | [`max-enchanting`](max-enchanting) | Enchanting tables always go up to level 30, no bookshelves needed. |
 | [`quick-loot`](quick-loot) | Shift + right-click a container to take everything in it (works with Lootr). |
+| [`workbench-steps`](workbench-steps) | A step-by-step screen for Truly Modular's Modular Workbench (client-only). |
 
 Every folder has its own README with the details. All of them are Forge 1.20.1 mods (or data for them).
 
