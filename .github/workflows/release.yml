@@ -6,8 +6,9 @@
 #
 # The name is <folder>-<version>. The folder's mod is built and its jar attached (the version must match
 # mod_version in that folder's gradle.properties). For "example-dungeon-<version>", the datapack, template world
-# and configs are zipped and attached instead. For "updater-<version>", the mod updater (updater/) is built into a
-# Windows exe on a Windows runner (the version must match __version__ in the script) and attached with the script.
+# and configs are zipped and attached instead. For the Python tools ("updater-<version>", "mrpack-maker-<version>"),
+# the tool is built into a Windows exe on a Windows runner and a Linux program on Ubuntu 24.04 (the version must
+# match __version__ in the script; see .github/scripts/build-tool.sh), and both are attached with the script.
 # The notes file's first line ("# Title") is the release title; the rest is the release text.
 #
 # It can also be run by hand from the Actions tab (Release > Run workflow).
@@ -49,10 +50,44 @@ jobs:
           echo "To release: $JSON"
           echo "tags=$JSON" >> "$GITHUB_OUTPUT"
 
-  release:
+  # The Linux build of each Python tool. The release job below picks it up.
+  linux-tools:
     needs: find
     if: needs.find.outputs.tags != '[]'
-    runs-on: ${{ startsWith(matrix.tag, 'updater-') && 'windows-latest' || 'ubuntu-latest' }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        tag: ${{ fromJson(needs.find.outputs.tags) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Work out the folder and version
+        id: tag
+        run: .github/scripts/tag-info.sh "${{ matrix.tag }}" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Python
+        if: steps.tag.outputs.kind == 'tool'
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Build the Linux program
+        if: steps.tag.outputs.kind == 'tool'
+        run: .github/scripts/build-tool.sh "${{ steps.tag.outputs.folder }}" "${{ steps.tag.outputs.version }}" linux-dist
+
+      - name: Keep it for the release job
+        if: steps.tag.outputs.kind == 'tool'
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-${{ matrix.tag }}
+          path: linux-dist/*
+          if-no-files-found: error
+
+  release:
+    needs: [find, linux-tools]
+    if: needs.find.outputs.tags != '[]'
+    runs-on: ${{ (startsWith(matrix.tag, 'updater-') || startsWith(matrix.tag, 'mrpack-maker-')) && 'windows-latest' || 'ubuntu-latest' }}
     defaults:
       run:
         shell: bash
@@ -66,23 +101,17 @@ jobs:
 
       - name: Work out the folder and version
         id: tag
-        run: |
-          TAG="${{ matrix.tag }}"
-          VERSION="${TAG##*-}"
-          FOLDER="${TAG%-*}"
-          if [ ! -d "$FOLDER" ]; then echo "No folder '$FOLDER' for $TAG"; exit 1; fi
-          echo "folder=$FOLDER" >> "$GITHUB_OUTPUT"
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+        run: .github/scripts/tag-info.sh "${{ matrix.tag }}" >> "$GITHUB_OUTPUT"
 
       - name: Set up Java 17
-        if: steps.tag.outputs.folder != 'example-dungeon' && steps.tag.outputs.folder != 'updater'
+        if: steps.tag.outputs.kind == 'mod'
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
       - name: Build the mod
-        if: steps.tag.outputs.folder != 'example-dungeon' && steps.tag.outputs.folder != 'updater'
+        if: steps.tag.outputs.kind == 'mod'
         working-directory: ${{ steps.tag.outputs.folder }}
         run: |
           MOD_VERSION=$(grep '^mod_version=' gradle.properties | cut -d= -f2)
@@ -104,29 +133,23 @@ jobs:
           (cd config && zip -qr ../../dist/example-dungeon-configs.zip .)
 
       - name: Set up Python
-        if: steps.tag.outputs.folder == 'updater'
+        if: steps.tag.outputs.kind == 'tool'
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
 
-      - name: Build the updater exe
-        if: steps.tag.outputs.folder == 'updater'
-        working-directory: updater
+      - name: Build the Windows exe
+        if: steps.tag.outputs.kind == 'tool'
         run: |
-          SCRIPT_VERSION=$(python -c "import ast,sys; t=ast.parse(open('update_custom_mods.py').read()); print(next(n.value.value for n in t.body if isinstance(n, ast.Assign) and n.targets[0].id == '__version__'))")
-          if [ "$SCRIPT_VERSION" != "${{ steps.tag.outputs.version }}" ]; then
-            echo "Version ${{ steps.tag.outputs.version }} doesn't match __version__ $SCRIPT_VERSION"; exit 1
-          fi
-          python -m pip install --quiet pyinstaller
-          # --console: double-clicking it opens a terminal window; run from a terminal, it uses that one.
-          python -m PyInstaller --onefile --console --name update_custom_mods --distpath ../dist --workpath "$RUNNER_TEMP/pyi" --specpath "$RUNNER_TEMP/pyi" update_custom_mods.py
-          cp update_custom_mods.py ../dist/
-          # Smoke test: run it in a fake modpack folder, check-only.
-          TEST="$RUNNER_TEMP/pack"
-          mkdir -p "$TEST/mods"
-          cp ../dist/update_custom_mods.exe "$TEST/"
-          "$TEST/update_custom_mods.exe" --check | tee "$RUNNER_TEMP/out.txt"
-          grep -q "Mods folder:" "$RUNNER_TEMP/out.txt"
+          .github/scripts/build-tool.sh "${{ steps.tag.outputs.folder }}" "${{ steps.tag.outputs.version }}" dist
+          cp $(ls "${{ steps.tag.outputs.folder }}"/*.py | grep -v '/test_') dist/
+
+      - name: Get the Linux program
+        if: steps.tag.outputs.kind == 'tool'
+        uses: actions/download-artifact@v4
+        with:
+          name: linux-${{ matrix.tag }}
+          path: dist
 
       - name: Publish the release
         env:

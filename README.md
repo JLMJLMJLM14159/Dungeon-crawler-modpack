@@ -56,3 +56,20 @@ Double-clicking the exe opens a terminal window and runs it; it waits for Enter 
 - It never touches other mods. `--check` only lists what's out of date or missing, and changes nothing.
 - Releases named `updater-<version>` build the exe on a Windows runner; the version must match `__version__` in the
   script.
+
+## Turning the modpack into a .mrpack (Modrinth)
+
+The mrpack maker ([`mrpack-maker/mrpack_maker.py`](mrpack-maker/mrpack_maker.py)) turns a zip of the modpack's game
+folder (the folder with `mods/` and `config/` in it) into a Modrinth `.mrpack`, for the Modrinth App or for
+publishing on modrinth.com. Get it from the latest **mrpack maker** release:
+
+- Linux: `mrpack_maker` (built on Ubuntu 24.04, so it runs on Linux Mint 22 and similar). Mark it runnable once with
+  `chmod +x mrpack_maker`, then run `./mrpack_maker MyPack.zip`.
+- Windows: `mrpack_maker.exe MyPack.zip`, or double-click it and paste the zip's path.
+- Anywhere with Python 3: `python mrpack_maker.py MyPack.zip`.
+
+It lists every file that will go into the pack (logs, crash reports and launcher caches are skipped automatically)
+and asks for the paths of anything to leave out: one per line, a folder leaves out everything in it,
+`more <folder>` shows a whole folder, and Enter finishes. Then it asks for the pack's name and version and writes
+`<name>-<version>.mrpack` next to the zip. Mods that are on Modrinth become downloads (keeping the pack small);
+everything else is packed inside. `--yes` skips the questions.
