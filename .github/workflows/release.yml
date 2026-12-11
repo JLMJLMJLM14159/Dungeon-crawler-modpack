@@ -38,7 +38,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           # Drafts don't count: one left behind by a failed upload is replaced below.
-          EXISTING=$(gh release list --limit 1000 --json tagName,isDraft --jq '.[] | select(.isDraft | not) | .tagName')
+          EXISTING=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --paginate --jq '.[] | select(.draft | not) | .tag_name')
           NEW=()
           for f in release-notes/*.md; do
             TAG=$(basename "$f" .md)
