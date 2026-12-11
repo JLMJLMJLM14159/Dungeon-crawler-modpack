@@ -25,6 +25,7 @@ at a time, with a boss at the end of each floor.
 | [`max-enchanting`](max-enchanting) | Enchanting tables always go up to level 30, no bookshelves needed. |
 | [`quick-loot`](quick-loot) | Shift + right-click a container to take everything in it (works with Lootr). |
 | [`workbench-steps`](workbench-steps) | A step-by-step screen for Truly Modular's Modular Workbench (client-only). |
+| [`dungeon-theme`](dungeon-theme) | Every menu in the game gets the dark dungeon look (client-only). |
 
 Every folder has its own README with the details. All of them are Forge 1.20.1 mods (or data for them).
 
