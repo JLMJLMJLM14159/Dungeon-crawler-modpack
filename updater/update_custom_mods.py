@@ -21,7 +21,7 @@ import re
 import sys
 import urllib.request
 
-__version__ = "1.1.0"  # the release workflow checks this against the updater-<version> tag
+__version__ = "1.1.1"  # the release workflow checks this against the updater-<version> tag
 
 REPO = "JLMJLMJLM14159/Dungeon-crawler-modpack"
 API = f"https://api.github.com/repos/{REPO}/releases?per_page=100"
