@@ -3,10 +3,12 @@
 Updates the Dungeon Crawler modpack's own mods (Endless Generation, Mana Charms, Quick Loot, ...) from the GitHub
 releases of JLMJLMJLM14159/Dungeon-crawler-modpack.
 
-Put this file in your instance's root folder (the one with the `mods` folder in it) and run it with the game closed:
+Put this file (or update_custom_mods.exe, the Windows build from the "Mod Updater" release) in your instance's root
+folder (the one with the `mods` folder in it) and run it with the game closed:
 
-    python update_custom_mods.py            (or double-click it on Windows)
+    python update_custom_mods.py            (or double-click it / the exe on Windows)
     python update_custom_mods.py --check    (only say what's out of date or missing, change nothing)
+    update_custom_mods.exe [--check]        (the exe, from a terminal)
 
 For every custom mod jar in mods/ (e.g. mods/manacharms-1.20.1-1.1.0.jar) it looks for a newer release. If there is
 one, it downloads the new jar first and only then deletes the old one. Custom mods that have a release but aren't
@@ -18,6 +20,8 @@ import os
 import re
 import sys
 import urllib.request
+
+__version__ = "1.1.0"  # the release workflow checks this against the updater-<version> tag
 
 REPO = "JLMJLMJLM14159/Dungeon-crawler-modpack"
 API = f"https://api.github.com/repos/{REPO}/releases?per_page=100"
@@ -77,7 +81,10 @@ def download(url, dest):
 
 def main():
     check_only = "--check" in sys.argv
-    here = os.path.dirname(os.path.abspath(__file__))
+    if getattr(sys, "frozen", False):
+        here = os.path.dirname(os.path.abspath(sys.executable))  # the exe: its own folder, not the unpack folder
+    else:
+        here = os.path.dirname(os.path.abspath(__file__))
     folder = os.path.join(here, "mods")
     if not os.path.isdir(folder):
         if os.path.basename(here).lower() == "mods" or any(JAR.match(n) for n in os.listdir(here)):
@@ -85,6 +92,7 @@ def main():
         else:
             print(f"No mods folder next to this script ({here}). Put it in the modpack's root folder.")
             return 1
+    print(f"Dungeon Crawler mod updater {__version__}")
     print("Mods folder:", folder)
     try:
         latest = latest_releases()
@@ -164,8 +172,30 @@ def main():
     return 1 if failed else 0
 
 
+def own_window():
+    """True when double-clicked on Windows: the console window was opened just for us and closes when we exit.
+    Run from a terminal, the terminal shares the console, so there are more processes attached to it."""
+    if os.name != "nt":
+        return False
+    try:
+        import ctypes
+        ids = (ctypes.c_uint * 16)()
+        count = ctypes.windll.kernel32.GetConsoleProcessList(ids, 16)
+    except Exception:
+        return False
+    # The exe is a small launcher plus the real program: two processes of our own.
+    return 0 < count <= (2 if getattr(sys, "frozen", False) else 1)
+
+
 if __name__ == "__main__":
-    code = main()
-    if os.name == "nt" and sys.stdin and sys.stdin.isatty():
-        input("Press Enter to close...")  # keep the window open when double-clicked
+    try:
+        code = main()
+    except KeyboardInterrupt:
+        print("\nCancelled.")
+        code = 1
+    if own_window() and sys.stdin and sys.stdin.isatty():
+        try:
+            input("Press Enter to close...")  # keep the window open so the output can be read
+        except (EOFError, KeyboardInterrupt):
+            pass
     sys.exit(code)

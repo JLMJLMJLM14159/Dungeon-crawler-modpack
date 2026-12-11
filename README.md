@@ -43,11 +43,15 @@ MIT, see [LICENSE](LICENSE).
 
 ## Updating the custom mods
 
-[`tools/update_custom_mods.py`](tools/update_custom_mods.py) updates this repo's mods in a modpack. Put it in the
-instance's root folder (next to `mods`) and run it with the game closed (`python update_custom_mods.py`, or
-double-click it on Windows).
+The mod updater ([`updater/update_custom_mods.py`](updater/update_custom_mods.py)) updates this repo's mods in a
+modpack. Get `update_custom_mods.exe` (Windows) or `update_custom_mods.py` (any system with Python 3) from the latest
+**Mod Updater** release, put it in the instance's root folder (next to `mods`) and run it with the game closed.
+Double-clicking the exe opens a terminal window and runs it; it waits for Enter before closing. From a terminal, run
+`update_custom_mods.exe` (or `python update_custom_mods.py`) and it prints there.
 
 - For each custom mod jar in `mods/` with a newer release, it downloads the new jar, then deletes the old one.
 - Custom mods that have a release but aren't installed are listed, and it asks before installing each one
   ("Mod Exact Spawn is not installed, do you want to install it? (y/N)"; Enter means no).
 - It never touches other mods. `--check` only lists what's out of date or missing, and changes nothing.
+- Releases named `updater-<version>` build the exe on a Windows runner; the version must match `__version__` in the
+  script.

@@ -6,7 +6,8 @@
 #
 # The name is <folder>-<version>. The folder's mod is built and its jar attached (the version must match
 # mod_version in that folder's gradle.properties). For "example-dungeon-<version>", the datapack, template world
-# and configs are zipped and attached instead.
+# and configs are zipped and attached instead. For "updater-<version>", the mod updater (updater/) is built into a
+# Windows exe on a Windows runner (the version must match __version__ in the script) and attached with the script.
 # The notes file's first line ("# Title") is the release title; the rest is the release text.
 #
 # It can also be run by hand from the Actions tab (Release > Run workflow).
@@ -51,7 +52,10 @@ jobs:
   release:
     needs: find
     if: needs.find.outputs.tags != '[]'
-    runs-on: ubuntu-latest
+    runs-on: ${{ startsWith(matrix.tag, 'updater-') && 'windows-latest' || 'ubuntu-latest' }}
+    defaults:
+      run:
+        shell: bash
     strategy:
       fail-fast: false
       max-parallel: 1
@@ -71,14 +75,14 @@ jobs:
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
       - name: Set up Java 17
-        if: steps.tag.outputs.folder != 'example-dungeon'
+        if: steps.tag.outputs.folder != 'example-dungeon' && steps.tag.outputs.folder != 'updater'
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
       - name: Build the mod
-        if: steps.tag.outputs.folder != 'example-dungeon'
+        if: steps.tag.outputs.folder != 'example-dungeon' && steps.tag.outputs.folder != 'updater'
         working-directory: ${{ steps.tag.outputs.folder }}
         run: |
           MOD_VERSION=$(grep '^mod_version=' gradle.properties | cut -d= -f2)
@@ -98,6 +102,31 @@ jobs:
           (cd datapack && zip -qr ../../dist/eg_example_dungeon.zip pack.mcmeta data)
           cp template/forcedtemplateworld.zip ../dist/
           (cd config && zip -qr ../../dist/example-dungeon-configs.zip .)
+
+      - name: Set up Python
+        if: steps.tag.outputs.folder == 'updater'
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Build the updater exe
+        if: steps.tag.outputs.folder == 'updater'
+        working-directory: updater
+        run: |
+          SCRIPT_VERSION=$(python -c "import ast,sys; t=ast.parse(open('update_custom_mods.py').read()); print(next(n.value.value for n in t.body if isinstance(n, ast.Assign) and n.targets[0].id == '__version__'))")
+          if [ "$SCRIPT_VERSION" != "${{ steps.tag.outputs.version }}" ]; then
+            echo "Version ${{ steps.tag.outputs.version }} doesn't match __version__ $SCRIPT_VERSION"; exit 1
+          fi
+          python -m pip install --quiet pyinstaller
+          # --console: double-clicking it opens a terminal window; run from a terminal, it uses that one.
+          python -m PyInstaller --onefile --console --name update_custom_mods --distpath ../dist --workpath "$RUNNER_TEMP/pyi" --specpath "$RUNNER_TEMP/pyi" update_custom_mods.py
+          cp update_custom_mods.py ../dist/
+          # Smoke test: run it in a fake modpack folder, check-only.
+          TEST="$RUNNER_TEMP/pack"
+          mkdir -p "$TEST/mods"
+          cp ../dist/update_custom_mods.exe "$TEST/"
+          "$TEST/update_custom_mods.exe" --check | tee "$RUNNER_TEMP/out.txt"
+          grep -q "Mods folder:" "$RUNNER_TEMP/out.txt"
 
       - name: Publish the release
         env:
