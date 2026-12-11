@@ -40,3 +40,10 @@ The jar is written to `build/libs/`. Java 17 is needed.
 ## License
 
 MIT, see [LICENSE](LICENSE).
+
+## Updating the custom mods
+
+[`tools/update_custom_mods.py`](tools/update_custom_mods.py) updates this repo's mods in a modpack. Put it in the
+instance's `mods` folder and run it with the game closed (`python update_custom_mods.py`, or double-click it on
+Windows). For each custom mod jar it finds a newer release of, it downloads the new jar and then deletes the old one.
+It never touches other mods and doesn't add mods you don't have. `--check` only lists what's out of date.
