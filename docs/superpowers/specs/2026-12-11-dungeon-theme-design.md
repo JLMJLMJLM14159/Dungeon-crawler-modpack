@@ -5,6 +5,8 @@ Two pieces of work, in this order:
 1. **Dungeon Theme**, a new client-only Forge 1.20.1 mod that gives every menu in the game the Workbench Steps look.
 2. **A Linux build of the mod updater**, alongside the Windows exe.
 
+Approved by the user on 2026-12-11.
+
 ## 1. Dungeon Theme
 
 ### Why
@@ -112,8 +114,8 @@ The user wants the auto-update checker as a Linux program too, not just a Window
 
 - **New version 1.1.1.** The `updater-<version>` release gets a Linux executable `update_custom_mods` next to the
   Windows `.exe` and the `.py`.
-- **Built on Linux.** PyInstaller can't build for another OS, so the Linux binary needs its own job on an older Ubuntu
-  runner (22.04), so it runs on most distros. It then uploads to the same release.
+- **Built on Linux.** PyInstaller can't build for another OS, so the Linux binary needs its own job on an Ubuntu 24.04 runner
+  (the user runs Linux Mint based on 24.04). It then uploads to the same release.
 - **Smoke test** the same way as the exe: in a fake pack folder, `--check` must print "Mods folder:".
 - **The script already works on Linux.** When frozen it uses the executable's folder, and it never waits for Enter
   outside Windows. A file manager may need the file marked executable (`chmod +x`); the release notes and README say so.
