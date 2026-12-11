@@ -44,6 +44,10 @@ MIT, see [LICENSE](LICENSE).
 ## Updating the custom mods
 
 [`tools/update_custom_mods.py`](tools/update_custom_mods.py) updates this repo's mods in a modpack. Put it in the
-instance's `mods` folder and run it with the game closed (`python update_custom_mods.py`, or double-click it on
-Windows). For each custom mod jar it finds a newer release of, it downloads the new jar and then deletes the old one.
-It never touches other mods and doesn't add mods you don't have. `--check` only lists what's out of date.
+instance's root folder (next to `mods`) and run it with the game closed (`python update_custom_mods.py`, or
+double-click it on Windows).
+
+- For each custom mod jar in `mods/` with a newer release, it downloads the new jar, then deletes the old one.
+- Custom mods that have a release but aren't installed are listed, and it asks before installing each one
+  ("Mod Exact Spawn is not installed, do you want to install it? (y/N)"; Enter means no).
+- It never touches other mods. `--check` only lists what's out of date or missing, and changes nothing.
