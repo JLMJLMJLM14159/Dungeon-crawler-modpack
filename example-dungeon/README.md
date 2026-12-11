@@ -68,8 +68,9 @@ After changing the datapack, copy it into the world's `datapacks` folder (and in
 - leather boots, and a shield in the off hand
 - stone sword, 16 bread, 8 steak
 - 16 oak planks, 16 sticks, 4 iron ingots (for the work benches)
-- a **Dash Ring** (from the Mana Charms mod, which needs Mana Bar and Curios; without it this slot stays empty). Put it in a ring slot of
-  the Curios inventory, then press C to dash.
+- a **Dash Ring** (from the Mana Charms mod, which needs Mana Bar and Curios), already worn in the first ring slot.
+  Press C to dash. Starter Kit fills Curios slots with lines like `'curios:ring:0' : '{Count:1b,id:"manacharms:dash_ring"}',`
+  in the kit file (`curios:<slot>:<index>`).
 
 Copy the `serilum` folder into your instance's `config` folder (replace Starter Kit's own
 `Default.txt` if it already made one). Each line is a slot: `head`, `chest`, `legs`, `feet`,
