@@ -22,11 +22,11 @@ Swap `minecraft:crying_obsidian` for the block you want as the pad. Don't put th
 `/give-up` sends players (their bed, or world spawn), or they'd be sent straight back in.
 On a dedicated server, set `enable-command-block=true` in `server.properties`.
 
-- **A run ends** when you die, use `/give-up`, or leave the dungeon dimension (e.g. by `/tp` or a portal). Your next run starts fresh.
+- **A run ends** when you die, use `/give-up`, or leave the dungeon dimension (e.g. by `/tp` or a portal). Your next run starts fresh. (In a party it's per player: see Parties.)
 - **Leaving the game doesn't end a run**, and neither does a crash. The rooms are kept and you carry on where you were next time you join.
 - **You keep your items and XP** when you die in the dungeon. Set `keepInventoryOnDeath = false` in the server config to turn this off.
 - **Beds and respawn anchors** don't work in the dungeon. They show "You can't rest here." and don't explode.
-- **Each player gets their own run** in their own area of the dimension, so runs never overlap.
+- **Each player gets their own run** (or each party, see below) in their own area of the dimension, so runs never overlap.
 - **Old runs are cleared**, not deleted. When a run ends, its rooms are turned back into air a few rooms per tick (`clearRoomsPerTick` in the config). The next run reuses the same space. The dimension folder is never wiped.
 
 ### Floors
@@ -61,6 +61,40 @@ up) on floor 1, outside a run, or on a floor no deeper than your checkpoint.
   with TES.
 - **Blocks are protected**: explosions and mobs (like the wither) can't break blocks in the dungeon. Turn this off
   with `protectRooms = false`.
+
+### Parties (co-op)
+
+Play a run together, on a server or a world opened to LAN (the modpack includes **e4mc**, which gives a LAN world a
+public address your friends can join from anywhere). Nobody needs cheats for these:
+
+| Command | What it does |
+|---|---|
+| `/party invite <player>` | Invites a player (they get a clickable **[Accept]**). Makes you the leader of a new party if you aren't in one. Only the leader can invite. |
+| `/party accept` | Joins the party you were invited to. |
+| `/party leave` | Leaves the party (and its run, if you're in it with others). If the leader leaves, the next member becomes leader. |
+| `/party list` (or `/party`) | Shows the members: leader, online or not, on which floor, dead and watching. |
+| `/party kick <player>` | Leader only. Takes them out of the party and its run. |
+| `/party disband` | Leader only. Ends the party. A run that's going on carries on. |
+
+- **The leader starts the run** (start pad or `/start-dungeon`) and **brings in every member** who is online and not
+  in a run of their own. Other members can't start one while they're in the party. The run starts on the
+  **leader's checkpoint** floor.
+- **The party shares one dungeon**: the same rooms, the same boss and the same way down. Walking into the boss room
+  brings the other members in with you before the doors close. Whoever steps on the crying obsidian takes the whole
+  party down.
+- **When you die** and someone in the party is still playing, you **watch** (spectator mode) until they beat the
+  boss. When they go down, you come back on the new floor (with what you were carrying, unless an inventory add-on
+  takes some of it away), in your old game mode and refilled.
+- **The run ends** when everyone in it is dead, has used `/give-up` or has left. `/give-up` only takes *you* out.
+- **A Waystone** used in a party run sets the checkpoint of everyone in the run.
+- Leaving the game mid-run is fine: when you come back you rejoin the party on the floor it's on now.
+
+### For add-on makers
+
+Endless Generation posts `com.endlessgeneration.api.DungeonRunEvent`s on the Forge event bus (server side):
+`Entered` (a run started for this player), `FloorCleared` (they reached a new floor after its boss died; for dead
+party members, when they come back), `Died` (died in a run) and `Left` (out of the run alive, with a reason:
+`GAVE_UP`, `KICKED`, `LEFT_PARTY`, `LEFT_DUNGEON`, `RUN_OVER`).
 
 ### Map
 

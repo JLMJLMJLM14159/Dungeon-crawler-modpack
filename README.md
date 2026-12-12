@@ -30,6 +30,14 @@ at a time, with a boss at the end of each floor.
 
 Every folder has its own README with the details. All of them are Forge 1.20.1 mods (or data for them).
 
+## Playing together
+
+Endless Generation has **parties**: `/party invite <player>`, and the leader's start pad takes the whole party into
+one shared dungeon (details in the [Endless Generation README](endless-generation/README.md#parties-co-op)). To play
+with friends without a server, add **[e4mc](https://modrinth.com/mod/e4mc)** (Forge 1.20.1) to the modpack: open your
+world to LAN (Esc, Open to LAN) and e4mc gives it an address your friends can paste into Multiplayer, Direct
+Connection, from anywhere. Everyone needs the same modpack.
+
 ## Building a mod
 
 Each mod folder is its own Gradle project. In that folder:

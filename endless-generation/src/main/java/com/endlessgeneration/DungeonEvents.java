@@ -29,6 +29,9 @@ import net.minecraftforge.event.entity.living.LivingExperienceDropEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraft.world.level.GameType;
+import com.endlessgeneration.api.DungeonRunEvent;
 
 import java.util.HashMap;
 import java.util.List;
@@ -55,6 +58,7 @@ public final class DungeonEvents {
                 .requires(source -> source.hasPermission(2))
                 .executes(DungeonEvents::start));
         d.register(Commands.literal("give-up").executes(DungeonEvents::giveUp));
+        PartyCommands.register(d);
     }
 
     private static int start(CommandContext<CommandSourceStack> ctx) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
@@ -65,6 +69,24 @@ public final class DungeonEvents {
         if (data.runs.containsKey(player.getUUID())) {
             ctx.getSource().sendFailure(Component.translatable("endlessgeneration.start.already"));
             return 0;
+        }
+        PartyBook.Party party = data.parties.partyOf(player.getUUID());
+        if (party != null && !party.leader().equals(player.getUUID())) {
+            ctx.getSource().sendFailure(Component.translatable("endlessgeneration.start.not_leader",
+                    PartyCommands.nameOf(server, party.leader())));
+            return 0;
+        }
+        // The party members who come along: online and not in a run of their own.
+        List<ServerPlayer> others = new java.util.ArrayList<>();
+        if (party != null) for (UUID m : party.members()) {
+            if (m.equals(player.getUUID())) continue;
+            ServerPlayer mp = server.getPlayerList().getPlayer(m);
+            if (mp == null) continue;
+            if (data.runs.containsKey(m) || mp.isDeadOrDying()) {
+                player.sendSystemMessage(Component.translatable("endlessgeneration.start.member_busy", mp.getDisplayName()));
+                continue;
+            }
+            others.add(mp);
         }
         ServerLevel dungeon = server.getLevel(EndlessGeneration.DUNGEON);
         List<RoomLibrary.RoomTemplate> library = RoomLibrary.load(server);
@@ -90,9 +112,17 @@ public final class DungeonEvents {
             ctx.getSource().sendFailure(Component.translatable("endlessgeneration.start.no_start"));
             return 0;
         }
-        data.runs.put(player.getUUID(), run);
-        data.returnPoints.put(player.getUUID(), new DungeonData.ReturnPoint(
-                player.level().dimension(), player.position(), player.getYRot(), player.getXRot()));
+        run.spawn = spawn;
+        List<ServerPlayer> everyone = new java.util.ArrayList<>();
+        everyone.add(player);
+        everyone.addAll(others);
+        for (ServerPlayer p : everyone) {
+            run.members.add(p.getUUID());
+            run.seenFloor.put(p.getUUID(), run.floor);
+            data.runs.put(p.getUUID(), run);
+            data.returnPoints.put(p.getUUID(), new DungeonData.ReturnPoint(
+                    p.level().dimension(), p.position(), p.getYRot(), p.getXRot()));
+        }
         data.setDirty();
 
         // Build the rooms behind the start room's doors before the player arrives. The rooms past
@@ -100,15 +130,19 @@ public final class DungeonEvents {
         Run.PlacedRoom startRoom = run.rooms.get(0);
         Planner.expand(dungeon, run, startRoom, library);
         long tBuild = System.nanoTime();
-        player.teleportTo(dungeon, spawn.getX() + 0.5, spawn.getY(), spawn.getZ() + 0.5, player.getYRot(), 0);
         startRoom.visited = true;
-        Refill.apply(player);
+        for (ServerPlayer p : everyone) {
+            p.teleportTo(dungeon, spawn.getX() + 0.5, spawn.getY(), spawn.getZ() + 0.5, player.getYRot(), 0);
+            Refill.apply(p);
+            if (p != player) p.sendSystemMessage(Component.translatable("endlessgeneration.start.party", player.getDisplayName()));
+            showFloor(p, run);
+            MinecraftForge.EVENT_BUS.post(new DungeonRunEvent.Entered(p, run.floor));
+        }
         long tEnd = System.nanoTime();
         EndlessGeneration.LOGGER.info("Started a run for {} in {} ms (rooms list {} ms, clearing {} old rooms {} ms, building {} rooms {} ms, teleport {} ms)",
                 player.getGameProfile().getName(), (tEnd - t0) / 1_000_000, (tLib - t0) / 1_000_000, pending,
                 (tClear - tLib) / 1_000_000, run.rooms.size(), (tBuild - tClear) / 1_000_000, (tEnd - tBuild) / 1_000_000);
         ctx.getSource().sendSuccess(() -> Component.translatable("endlessgeneration.start.ok"), false);
-        showFloor(player, run);
         return 1;
     }
 
@@ -121,20 +155,91 @@ public final class DungeonEvents {
             return 0;
         }
         int deepest = run.deepest, floor = run.floor;
-        endRun(data, run);
-        sendHome(player, data);
+        leaveRun(data, run, player.getUUID(), DungeonRunEvent.Left.Reason.GAVE_UP, true);
         ctx.getSource().sendSuccess(() -> Component.translatable("endlessgeneration.giveup.ok", floor, deepest), false);
         return 1;
     }
 
     // ------------------------------------------------------------------ run lifecycle
 
-    /** Ends a run: its rooms are queued to be cleared back to air. */
-    private static void endRun(DungeonData data, Run run) {
-        data.runs.remove(run.player);
+    /**
+     * Ends a run: its rooms are queued to be cleared back to air. Members still in it (spectators: dead party members)
+     * are sent home, with their game mode back.
+     */
+    private static void endRun(MinecraftServer server, DungeonData data, Run run) {
+        List<UUID> left = List.copyOf(run.members);
+        run.members.clear();
+        for (UUID m : left) {
+            data.runs.remove(m);
+            String mode = run.spectating.remove(m);
+            ServerPlayer p = server.getPlayerList().getPlayer(m);
+            if (p == null) {
+                if (mode != null) data.restoreModes.put(m, mode);
+                data.endedWhileAway.add(m);
+                continue;
+            }
+            if (mode != null) p.setGameMode(GameType.byName(mode, GameType.SURVIVAL));
+            if (mode != null || p.level().dimension() == EndlessGeneration.DUNGEON) {
+                p.sendSystemMessage(Component.translatable("endlessgeneration.end.party_over", run.floor));
+                if (!p.isDeadOrDying()) sendHome(p, data);   // on the death screen: respawning sends them home
+            }
+            MinecraftForge.EVENT_BUS.post(new DungeonRunEvent.Left(p, run.floor, DungeonRunEvent.Left.Reason.RUN_OVER));
+        }
         for (Run.PlacedRoom room : run.rooms) data.pendingClear.add(room.box);
         data.setDirty();
         EndlessGeneration.LOGGER.info("Run of {} ended on floor {} at depth {}", run.player, run.floor, run.deepest);
+    }
+
+    /**
+     * Takes one member out of their run; the run ends once nobody in it is still playing. {@code reason} null means
+     * they died (respawning sends them home; no Left event, Died was posted). {@code home}: send them home now.
+     */
+    static void leaveRun(DungeonData data, Run run, UUID member, DungeonRunEvent.Left.Reason reason, boolean home) {
+        MinecraftServer server = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
+        String mode = run.spectating.remove(member);
+        run.members.remove(member);
+        run.seenFloor.remove(member);
+        data.runs.remove(member);
+        data.setDirty();
+        ServerPlayer p = server.getPlayerList().getPlayer(member);
+        if (p != null) {
+            if (mode != null) p.setGameMode(GameType.byName(mode, GameType.SURVIVAL));
+            if (home && p.level().dimension() == EndlessGeneration.DUNGEON) sendHome(p, data);
+            if (reason != null) MinecraftForge.EVENT_BUS.post(new DungeonRunEvent.Left(p, run.floor, reason));
+        } else if (mode != null) {
+            data.restoreModes.put(member, mode);
+        }
+        for (UUID m : run.members) {
+            ServerPlayer o = server.getPlayerList().getPlayer(m);
+            if (o != null && p != null && reason != null)
+                o.sendSystemMessage(Component.translatable("endlessgeneration.party.left_run", p.getDisplayName()));
+        }
+        if (run.activeMembers().isEmpty()) endRun(server, data, run);
+        else EndlessGeneration.LOGGER.info("{} left the run of {} ({})", member, run.player, reason == null ? "died" : reason);
+    }
+
+    /** Members of the run who are online, in the dungeon and playing (not spectating). */
+    private static List<ServerPlayer> activeOnline(MinecraftServer server, Run run) {
+        List<ServerPlayer> out = new java.util.ArrayList<>();
+        for (UUID m : run.activeMembers()) {
+            ServerPlayer p = server.getPlayerList().getPlayer(m);
+            if (p != null && p.isAlive() && p.level().dimension() == EndlessGeneration.DUNGEON) out.add(p);
+        }
+        return out;
+    }
+
+    /** Every member of the run who is online. */
+    private static List<ServerPlayer> online(MinecraftServer server, Run run) {
+        List<ServerPlayer> out = new java.util.ArrayList<>();
+        for (UUID m : run.members) {
+            ServerPlayer p = server.getPlayerList().getPlayer(m);
+            if (p != null) out.add(p);
+        }
+        return out;
+    }
+
+    private static void tellRun(MinecraftServer server, Run run, Component message) {
+        for (ServerPlayer p : online(server, run)) p.sendSystemMessage(message);
     }
 
     private static void sendHome(ServerPlayer player, DungeonData data) {
@@ -176,14 +281,25 @@ public final class DungeonEvents {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         DungeonData data = DungeonData.get(player.getServer());
         Run run = data.runs.get(player.getUUID());
-        if (run == null) return;
+        if (run == null || run.spectating.containsKey(player.getUUID())) return;
         if (Config.KEEP_INVENTORY.get()) {
             DEATHS.put(player.getUUID(), new DeathSnapshot(player.getInventory().save(new ListTag()),
                     player.experienceLevel, player.experienceProgress, player.totalExperience));
         }
         REFILL_ON_RESPAWN.add(player.getUUID());
+        MinecraftForge.EVENT_BUS.post(new DungeonRunEvent.Died(player, run.floor));
+        boolean othersPlaying = activeOnline(player.getServer(), run).stream().anyMatch(p -> p != player);
+        if (othersPlaying) {
+            // Co-op: watch until the others beat the boss, then come back on the next floor.
+            run.spectating.put(player.getUUID(), player.gameMode.getGameModeForPlayer().getName());
+            data.setDirty();
+            player.sendSystemMessage(Component.translatable("endlessgeneration.party.died_spectate"));
+            for (ServerPlayer o : online(player.getServer(), run))
+                if (o != player) o.sendSystemMessage(Component.translatable("endlessgeneration.party.member_died", player.getDisplayName()));
+            return;
+        }
         player.sendSystemMessage(Component.translatable("endlessgeneration.end.death", run.floor, run.deepest));
-        endRun(data, run);
+        leaveRun(data, run, player.getUUID(), null, false);
     }
 
     @SubscribeEvent
@@ -200,7 +316,27 @@ public final class DungeonEvents {
 
     @SubscribeEvent
     public static void onRespawn(PlayerEvent.PlayerRespawnEvent event) {
-        if (event.getEntity() instanceof ServerPlayer p && REFILL_ON_RESPAWN.remove(p.getUUID())) Refill.apply(p);
+        if (!(event.getEntity() instanceof ServerPlayer p)) return;
+        if (REFILL_ON_RESPAWN.remove(p.getUUID())) Refill.apply(p);
+        DungeonData data = DungeonData.get(p.getServer());
+        Run run = data.runs.get(p.getUUID());
+        if (run == null || !run.spectating.containsKey(p.getUUID())) return;
+        if (run.seenFloor.getOrDefault(p.getUUID(), run.floor) < run.floor) {   // the others went down meanwhile
+            comeBack(p, run);
+            data.setDirty();
+            return;
+        }
+        List<ServerPlayer> playing = activeOnline(p.getServer(), run);
+        if (playing.isEmpty()) {   // the others gave up or left while this one was on the death screen
+            leaveRun(data, run, p.getUUID(), DungeonRunEvent.Left.Reason.RUN_OVER, true);
+            return;
+        }
+        spectate(p, playing.get(0));
+    }
+
+    private static void spectate(ServerPlayer p, ServerPlayer target) {
+        p.setGameMode(GameType.SPECTATOR);
+        p.teleportTo(target.serverLevel(), target.getX(), target.getY(), target.getZ(), target.getYRot(), target.getXRot());
     }
 
     /** Respawn: give back what they had (only when keepInventoryOnDeath is on). Respawning itself sends them home. */
@@ -230,12 +366,30 @@ public final class DungeonEvents {
         boolean tell = data.endedWhileAway.remove(player.getUUID());
         if (tell) data.setDirty();
 
+        String mode = run == null ? data.restoreModes.remove(player.getUUID()) : null;
+        if (mode != null) {
+            player.setGameMode(GameType.byName(mode, GameType.SURVIVAL));
+            data.setDirty();
+        }
+
         if (run != null && inDungeon) {
             int deepest = run.deepest, floor = run.floor;
-            player.getServer().execute(() -> player.sendSystemMessage(Component.translatable("endlessgeneration.resume", floor, deepest)));
+            player.getServer().execute(() -> {
+                player.sendSystemMessage(Component.translatable("endlessgeneration.resume", floor, deepest));
+                // The party went down while this player was away: bring them to the floor they're on now.
+                if (run.seenFloor.getOrDefault(player.getUUID(), run.floor) < run.floor) {
+                    if (run.spectating.containsKey(player.getUUID())) comeBack(player, run);
+                    else arrive(player, run);
+                    data.setDirty();
+                } else if (run.spectating.containsKey(player.getUUID()) && !COMING_BACK.containsKey(player.getUUID())) {
+                    List<ServerPlayer> playing = activeOnline(player.getServer(), run);
+                    if (!playing.isEmpty()) spectate(player, playing.get(0));
+                }
+            });
             return;
         }
-        if (run != null) endRun(data, run); // has a run but somehow isn't in the dungeon: it can't be carried on
+        // has a run but somehow isn't in the dungeon: it can't be carried on
+        if (run != null) leaveRun(data, run, player.getUUID(), DungeonRunEvent.Left.Reason.LEFT_DUNGEON, false);
         if (inDungeon || tell) {
             player.getServer().execute(() -> {
                 if (player.level().dimension() == EndlessGeneration.DUNGEON) sendHome(player, data);
@@ -250,7 +404,9 @@ public final class DungeonEvents {
         if (event.getFrom() != EndlessGeneration.DUNGEON || !(event.getEntity() instanceof ServerPlayer player)) return;
         DungeonData data = DungeonData.get(player.getServer());
         Run run = data.runs.get(player.getUUID());
-        if (run != null) endRun(data, run);
+        // Spectators (dead party members) come back into the dungeon after respawning; that's not leaving.
+        if (run != null && !run.spectating.containsKey(player.getUUID()))
+            leaveRun(data, run, player.getUUID(), DungeonRunEvent.Left.Reason.LEFT_DUNGEON, false);
     }
 
     // ------------------------------------------------------------------ beds
@@ -282,11 +438,12 @@ public final class DungeonEvents {
         if (dungeon == null) return;
 
         if (!data.pendingClear.isEmpty()) clearPending(server, data, Config.CLEAR_ROOMS_PER_TICK.get());
+        finishComingBack(server, data);
 
         List<RoomLibrary.RoomTemplate> library = null;
         for (ServerPlayer player : dungeon.players()) {
             Run run = data.runs.get(player.getUUID());
-            if (run == null) continue;
+            if (run == null || !run.isActive(player.getUUID())) continue;
             Run.PlacedRoom room = run.roomAt(Math.floorDiv(player.getBlockX(), RoomLibrary.CELL), Math.floorDiv(player.getBlockZ(), RoomLibrary.CELL));
             if (room == null) continue;
             if (!room.visited) {
@@ -329,9 +486,13 @@ public final class DungeonEvents {
         for (Run.PlacedRoom r : run.rooms) if (r.boss) room = r;
         if (room == null) return false;
         if (room.bossState == 0 && room == here && (!Config.LOCK_BOSS_ROOM.get() || clearOfDoors(room, player))) {
+            // The whole party fights the boss: bring the others in before the doors close.
+            for (ServerPlayer o : activeOnline(level.getServer(), run))
+                if (o != player && run.roomAt(Math.floorDiv(o.getBlockX(), RoomLibrary.CELL), Math.floorDiv(o.getBlockZ(), RoomLibrary.CELL)) != room)
+                    o.teleportTo(level, player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot());
             if (Config.LOCK_BOSS_ROOM.get()) {
                 lockRoom(level, room);
-                player.sendSystemMessage(Component.translatable("endlessgeneration.boss.locked"));
+                tellRun(level.getServer(), run, Component.translatable("endlessgeneration.boss.locked"));
             }
             wakeBoss(level, run, room, player);
             data.setDirty();
@@ -345,7 +506,7 @@ public final class DungeonEvents {
             BlockPos centre = roomCentre(room);
             for (int dx = -1; dx <= 1; dx++)
                 for (int dz = -1; dz <= 1; dz++) level.setBlock(centre.offset(dx, 0, dz), exit, Block.UPDATE_ALL);
-            player.sendSystemMessage(Component.translatable("endlessgeneration.boss.dead",
+            tellRun(level.getServer(), run, Component.translatable("endlessgeneration.boss.dead",
                     exit.getBlock().getName().getString().toLowerCase(java.util.Locale.ROOT), run.floor + 1));
             data.setDirty();
         }
@@ -399,7 +560,7 @@ public final class DungeonEvents {
             level.addFreshEntity(e);
             room.bossMobs.add(e.getUUID());
         }
-        player.sendSystemMessage(Component.translatable("endlessgeneration.boss.awake", run.floor));
+        tellRun(level.getServer(), run, Component.translatable("endlessgeneration.boss.awake", run.floor));
     }
 
     /** Builds the next floor in the player's other area, takes them there and queues the old floor to be cleared. */
@@ -413,11 +574,60 @@ public final class DungeonEvents {
         Run.PlacedRoom start = run.rooms.get(0);
         Planner.expand(level, run, start, library);
         start.visited = true;
-        player.teleportTo(level, spawn.getX() + 0.5, spawn.getY(), spawn.getZ() + 0.5, player.getYRot(), 0);
-        Refill.apply(player);
+        run.spawn = spawn;
+        // Everyone online comes along, the dead too (back in their game mode). Offline members follow when they join.
+        for (ServerPlayer p : online(level.getServer(), run)) {
+            if (run.spectating.containsKey(p.getUUID())) {
+                if (!p.isDeadOrDying()) comeBack(p, run);   // on the death screen: respawning brings them here
+                continue;
+            }
+            arrive(p, run);
+        }
         data.setDirty();
         EndlessGeneration.LOGGER.info("{} went down to floor {}", player.getGameProfile().getName(), run.floor);
-        showFloor(player, run);
+    }
+
+    /**
+     * A dead member comes back on the new floor. They're moved there while still spectating and get their game mode
+     * back a second later: switched back straight away, they'd fall through the floor before its blocks reach them.
+     */
+    private static void comeBack(ServerPlayer p, Run run) {
+        if (p.gameMode.getGameModeForPlayer() != GameType.SPECTATOR) p.setGameMode(GameType.SPECTATOR);
+        arrive(p, run);
+        COMING_BACK.put(p.getUUID(), p.getServer().getTickCount() + 20);
+    }
+
+    /** Dead members moved to a new floor, still spectating: when (server tick) to give them their game mode back. */
+    private static final Map<UUID, Integer> COMING_BACK = new HashMap<>();
+
+    private static void finishComingBack(MinecraftServer server, DungeonData data) {
+        if (COMING_BACK.isEmpty()) return;
+        var it = COMING_BACK.entrySet().iterator();
+        while (it.hasNext()) {
+            var e = it.next();
+            ServerPlayer now = server.getPlayerList().getPlayer(e.getKey());
+            if (e.getValue() > server.getTickCount() || now == null) continue;   // offline: when they're back
+            it.remove();
+            Run run = data.runs.get(e.getKey());
+            String mode = run == null ? null : run.spectating.get(e.getKey());
+            if (mode == null) continue;
+            run.spectating.remove(e.getKey());
+            now.setGameMode(GameType.byName(mode, GameType.SURVIVAL));
+            ServerLevel level = server.getLevel(EndlessGeneration.DUNGEON);
+            now.teleportTo(level, run.spawn.getX() + 0.5, run.spawn.getY(), run.spawn.getZ() + 0.5, now.getYRot(), 0);
+            Refill.apply(now);
+            data.setDirty();
+        }
+    }
+
+    /** Brings a member to the start of the run's current floor, refilled, and tells add-ons the floor was cleared. */
+    private static void arrive(ServerPlayer p, Run run) {
+        ServerLevel level = p.getServer().getLevel(EndlessGeneration.DUNGEON);
+        p.teleportTo(level, run.spawn.getX() + 0.5, run.spawn.getY(), run.spawn.getZ() + 0.5, p.getYRot(), 0);
+        Refill.apply(p);
+        showFloor(p, run);
+        run.seenFloor.put(p.getUUID(), run.floor);
+        MinecraftForge.EVENT_BUS.post(new DungeonRunEvent.FloorCleared(p, run.floor));
     }
 
     private static void showFloor(ServerPlayer player, Run run) {

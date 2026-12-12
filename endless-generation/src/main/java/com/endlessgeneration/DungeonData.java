@@ -17,6 +17,7 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -37,6 +38,10 @@ public final class DungeonData extends SavedData {
     public final Set<UUID> endedWhileAway = new HashSet<>();
     /** Each player's checkpoint floor (set with a Waystone). Missing = none: runs start on floor 1. */
     public final Map<UUID, Integer> checkpoints = new HashMap<>();
+    /** Game modes to give back to players who were spectating (dead, in a party run) when the run ended while they were offline. */
+    public final Map<UUID, String> restoreModes = new HashMap<>();
+    /** Parties (see /party). */
+    public PartyBook parties = new PartyBook();
 
     public static DungeonData get(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(
@@ -52,14 +57,23 @@ public final class DungeonData extends SavedData {
         return checkpoints.getOrDefault(player, 0);
     }
 
+    /**
+     * The player's area of the dungeon. If a party run started by this player is still going there without them,
+     * they get a new area.
+     */
     public int slotFor(UUID player) {
-        return slots.computeIfAbsent(player, p -> slots.size());
+        Integer slot = slots.get(player);
+        if (slot != null && runs.values().stream().noneMatch(r -> r.slot == slot)) return slot;
+        int next = slots.values().stream().mapToInt(Integer::intValue).max().orElse(-1) + 1;
+        slots.put(player, next);
+        setDirty();
+        return next;
     }
 
     @Override
     public CompoundTag save(CompoundTag tag) {
         ListTag runList = new ListTag();
-        for (Run run : runs.values()) runList.add(run.save());
+        for (Run run : new java.util.LinkedHashSet<>(runs.values())) runList.add(run.save());   // a party's run once
         tag.put("runs", runList);
 
         CompoundTag slotTag = new CompoundTag();
@@ -97,6 +111,16 @@ public final class DungeonData extends SavedData {
         CompoundTag cps = new CompoundTag();
         checkpoints.forEach((id, floor) -> cps.putInt(id.toString(), floor));
         tag.put("checkpoints", cps);
+        ListTag partyList = new ListTag();
+        for (List<UUID> members : parties.toLists()) {
+            ListTag ms = new ListTag();
+            for (UUID m : members) ms.add(net.minecraft.nbt.NbtUtils.createUUID(m));
+            partyList.add(ms);
+        }
+        tag.put("parties", partyList);
+        CompoundTag modes = new CompoundTag();
+        restoreModes.forEach((id, mode) -> modes.putString(id.toString(), mode));
+        tag.put("restoreModes", modes);
         return tag;
     }
 
@@ -104,7 +128,7 @@ public final class DungeonData extends SavedData {
         DungeonData data = new DungeonData();
         for (Tag t : tag.getList("runs", Tag.TAG_COMPOUND)) {
             Run run = Run.load((CompoundTag) t);
-            data.runs.put(run.player, run);
+            for (UUID m : run.members) data.runs.put(m, run);
         }
         CompoundTag slotTag = tag.getCompound("slots");
         for (String key : slotTag.getAllKeys()) data.slots.put(UUID.fromString(key), slotTag.getInt(key));
@@ -123,6 +147,15 @@ public final class DungeonData extends SavedData {
         }
         CompoundTag cps = tag.getCompound("checkpoints");
         for (String key : cps.getAllKeys()) data.checkpoints.put(UUID.fromString(key), cps.getInt(key));
+        List<List<UUID>> partyLists = new java.util.ArrayList<>();
+        for (Tag p : tag.getList("parties", Tag.TAG_LIST)) {
+            List<UUID> ms = new java.util.ArrayList<>();
+            for (Tag id : (ListTag) p) ms.add(net.minecraft.nbt.NbtUtils.loadUUID(id));
+            partyLists.add(ms);
+        }
+        data.parties = PartyBook.fromLists(partyLists);
+        CompoundTag modes = tag.getCompound("restoreModes");
+        for (String key : modes.getAllKeys()) data.restoreModes.put(UUID.fromString(key), modes.getString(key));
         return data;
     }
 }

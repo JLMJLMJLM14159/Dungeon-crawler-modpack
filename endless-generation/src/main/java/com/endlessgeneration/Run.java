@@ -118,11 +118,30 @@ public final class Run {
     /** How many cells from the start room the boss room is. The other directions go half as far. */
     public int floorSize;
     private final Map<Long, PlacedRoom> byCell = new HashMap<>();
+    /** Everyone in this run (a party shares one run), the player who started it first. */
+    public final java.util.LinkedHashSet<UUID> members = new java.util.LinkedHashSet<>();
+    /** Members who died and are watching until the others go down a floor, with the game mode to give back. */
+    public final Map<UUID, String> spectating = new HashMap<>();
+    /** The last floor each member was told about (DungeonRunEvent.FloorCleared), for members who were offline. */
+    public final Map<UUID, Integer> seenFloor = new HashMap<>();
+    /** Where players arrive on the current floor. */
+    public net.minecraft.core.BlockPos spawn = net.minecraft.core.BlockPos.ZERO;
 
     public Run(UUID player, int slot, long seed) {
         this.player = player;
         this.slot = slot;
         this.seed = seed;
+        members.add(player);
+    }
+
+    /** In the run and not dead (spectating). */
+    public boolean isActive(UUID member) {
+        return members.contains(member) && !spectating.containsKey(member);
+    }
+
+    /** Members still playing (not spectating). The run ends when there are none. */
+    public List<UUID> activeMembers() {
+        return members.stream().filter(m -> !spectating.containsKey(m)).toList();
     }
 
     /** Space between the two floor areas, in cells. */
@@ -256,6 +275,16 @@ public final class Run {
         ListTag list = new ListTag();
         for (PlacedRoom r : rooms) list.add(r.save());
         t.put("rooms", list);
+        ListTag ms = new ListTag();
+        for (UUID m : members) ms.add(net.minecraft.nbt.NbtUtils.createUUID(m));
+        t.put("members", ms);
+        CompoundTag spec = new CompoundTag();
+        spectating.forEach((id, mode) -> spec.putString(id.toString(), mode));
+        t.put("spectating", spec);
+        CompoundTag seen = new CompoundTag();
+        seenFloor.forEach((id, f) -> seen.putInt(id.toString(), f));
+        t.put("seenFloor", seen);
+        t.putLong("spawn", spawn.asLong());
         return t;
     }
 
@@ -275,6 +304,17 @@ public final class Run {
         run.recomputeDepths();
         run.deepest = t.contains("deepest") ? t.getInt("deepest")
                 : run.rooms.stream().filter(r -> r.visited).mapToInt(r -> r.depth).max().orElse(0);
+        for (Tag id : t.getList("members", Tag.TAG_INT_ARRAY)) run.members.add(net.minecraft.nbt.NbtUtils.loadUUID(id));
+        CompoundTag spec = t.getCompound("spectating");
+        for (String key : spec.getAllKeys()) run.spectating.put(UUID.fromString(key), spec.getString(key));
+        CompoundTag seen = t.getCompound("seenFloor");
+        for (String key : seen.getAllKeys()) run.seenFloor.put(UUID.fromString(key), seen.getInt(key));
+        if (t.contains("spawn")) run.spawn = net.minecraft.core.BlockPos.of(t.getLong("spawn"));
+        else if (!run.rooms.isEmpty()) {   // runs saved before 1.9.0: the middle of the start room, a bit up
+            BoundingBox b = run.rooms.get(0).box;
+            run.spawn = new net.minecraft.core.BlockPos((b.minX() + b.maxX()) / 2, b.minY() + 1, (b.minZ() + b.maxZ()) / 2);
+        }
+        if (run.members.isEmpty()) run.members.add(run.player);   // runs saved before parties
         return run;
     }
 

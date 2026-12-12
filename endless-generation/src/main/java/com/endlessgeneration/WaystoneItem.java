@@ -32,16 +32,24 @@ public class WaystoneItem extends Item {
             sp.displayClientMessage(Component.translatable("endlessgeneration.waystone.no_run"), true);
             return InteractionResultHolder.fail(stack);
         }
+        // In a party run it counts for everyone in the run, as long as it moves someone's checkpoint deeper.
         int checkpoint = data.checkpoint(sp.getUUID());
-        if (!Checkpoints.canSet(run.floor, checkpoint)) {
+        if (run.members.stream().noneMatch(m -> Checkpoints.canSet(run.floor, data.checkpoint(m)))) {
             sp.displayClientMessage(Component.translatable("endlessgeneration.waystone.not_deeper", Checkpoints.startFloor(checkpoint)), true);
             return InteractionResultHolder.fail(stack);
         }
-        data.checkpoints.put(sp.getUUID(), run.floor);
+        for (java.util.UUID m : run.members)
+            if (Checkpoints.canSet(run.floor, data.checkpoint(m))) data.checkpoints.put(m, run.floor);
         data.setDirty();
         if (!sp.getAbilities().instabuild) stack.shrink(1);
         level.playSound(null, sp.blockPosition(), SoundEvents.RESPAWN_ANCHOR_SET_SPAWN, SoundSource.PLAYERS, 1.0f, 1.0f);
-        sp.sendSystemMessage(Component.translatable("endlessgeneration.waystone.set", run.floor).withStyle(ChatFormatting.LIGHT_PURPLE));
+        for (java.util.UUID m : run.members) {
+            ServerPlayer mp = sp.getServer().getPlayerList().getPlayer(m);
+            if (mp == null) continue;
+            mp.sendSystemMessage((mp == sp ? Component.translatable("endlessgeneration.waystone.set", run.floor)
+                    : Component.translatable("endlessgeneration.waystone.set_by", sp.getDisplayName(), run.floor))
+                    .withStyle(ChatFormatting.LIGHT_PURPLE));
+        }
         return InteractionResultHolder.consume(stack);
     }
 
