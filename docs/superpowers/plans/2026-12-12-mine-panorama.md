@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Six title-screen panorama pictures taken inside the mine, shipped in the example dungeon's KubeJS files.
+**Goal:** Six title-screen panorama pictures taken inside the mine (with a zombie miner and a skeleton looking at the camera), shipped in the example dungeon's KubeJS files.
 
 **Architecture:** A throwaway Python script builds one test structure (corridor + mine + corridor, ores rolled with the processor list's weights, jigsaws replaced by their final state, no mobs, closed by a deepslate shell). It is placed in the test world with `/place template`, and a throwaway KubeJS client script calls `Minecraft.grabPanoramixScreenshot(gameDirectory, 1024, 1024)`. The six PNGs go into `example-dungeon/kubejs/assets/minecraft/textures/gui/title/background/`.
 
@@ -32,7 +32,8 @@
 
 - [ ] **Step 1:** `make_scene.py` reads `room_mine.nbt` and `corridor_straight.nbt` (nbtlib). Layout along x: corridor (transposed x↔z, so it runs east-west) at x 0–15, mine at 16–31, corridor at 32–47; every non-set position inside 48×7×16 is explicit air; a deepslate_bricks shell one block outside that box. Purple wool → weighted pick from the processor list weights (fixed seed 7); jigsaw → its `final_state`; `entities` empty.
 - [ ] **Step 2:** In game (Dungeon Base test world): `/place template panorama:mine_scene 1000 100 0`.
-- [ ] **Step 3:** `/tp @s 1021.5 101 7.5 90 0` and `… -90 0`: screenshot both directions. Expected: ore walls, beams, lanterns, corridor and deepslate beyond each doorway; no purple wool, no jigsaw, no sky.
+- [ ] **Step 2b (user asked 2026-12-12):** two frozen mobs facing the camera at (1021.5, 101, 7.5), eye height: a zombie with an iron pickaxe ~4 blocks east, just south of the rail; a skeleton with a bow further east on the north side. `/summon` with `NoAI:1b,PersistenceRequired:1b,Silent:1b`, `Rotation` aimed at the camera, `HandItems` set; check their heads face the camera too.
+- [ ] **Step 3:** `/tp @s 1021.5 101 7.5 90 0` and `… -90 0`: screenshot both directions. Expected: ore walls, beams, lanterns, corridor and deepslate beyond each doorway; no purple wool, no jigsaw, no sky; both mobs looking at the camera.
 
 ### Task 2: Capture
 
