@@ -1,0 +1,45 @@
+{
+  "normal": {
+    "bidirectional": [
+      [
+        "fleet_1",
+        "fleet_2"
+      ],
+      [
+        "fleet_2",
+        "fleet_3"
+      ],
+      [
+        "fleet_3",
+        "fleet_4"
+      ],
+      [
+        "quick_hands_1",
+        "quick_hands_2"
+      ],
+      [
+        "quick_hands_2",
+        "quick_hands_3"
+      ],
+      [
+        "sharp_edge_1",
+        "sharp_edge_2"
+      ],
+      [
+        "sharp_edge_2",
+        "sharp_edge_3"
+      ],
+      [
+        "duelist_1",
+        "duelist_2"
+      ],
+      [
+        "evasion_1",
+        "evasion_2"
+      ]
+    ]
+  },
+  "exclusive": {
+    "bidirectional": []
+  }
+}

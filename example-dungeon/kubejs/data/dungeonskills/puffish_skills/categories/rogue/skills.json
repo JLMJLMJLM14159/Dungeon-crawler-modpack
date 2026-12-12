@@ -1,0 +1,83 @@
+{
+  "fleet_1": {
+    "x": -100,
+    "y": 0,
+    "definition": "fleet",
+    "root": true
+  },
+  "fleet_2": {
+    "x": -100,
+    "y": -32,
+    "definition": "fleet"
+  },
+  "fleet_3": {
+    "x": -100,
+    "y": -64,
+    "definition": "fleet"
+  },
+  "fleet_4": {
+    "x": -100,
+    "y": -96,
+    "definition": "fleet"
+  },
+  "quick_hands_1": {
+    "x": -60,
+    "y": 0,
+    "definition": "quick_hands",
+    "root": true
+  },
+  "quick_hands_2": {
+    "x": -60,
+    "y": -32,
+    "definition": "quick_hands"
+  },
+  "quick_hands_3": {
+    "x": -60,
+    "y": -64,
+    "definition": "quick_hands"
+  },
+  "sharp_edge_1": {
+    "x": -20,
+    "y": 0,
+    "definition": "sharp_edge",
+    "root": true
+  },
+  "sharp_edge_2": {
+    "x": -20,
+    "y": -32,
+    "definition": "sharp_edge"
+  },
+  "sharp_edge_3": {
+    "x": -20,
+    "y": -64,
+    "definition": "sharp_edge"
+  },
+  "duelist_1": {
+    "x": 20,
+    "y": 0,
+    "definition": "duelist",
+    "root": true
+  },
+  "duelist_2": {
+    "x": 20,
+    "y": -32,
+    "definition": "duelist"
+  },
+  "evasion_1": {
+    "x": 60,
+    "y": 0,
+    "definition": "evasion",
+    "root": true
+  },
+  "evasion_2": {
+    "x": 60,
+    "y": -32,
+    "definition": "evasion"
+  },
+  "second_wind_1": {
+    "x": 100,
+    "y": 0,
+    "definition": "second_wind",
+    "root": true
+  }
+}

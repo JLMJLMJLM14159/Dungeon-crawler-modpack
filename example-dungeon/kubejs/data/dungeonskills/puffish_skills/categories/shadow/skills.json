@@ -1,0 +1,87 @@
+{
+  "assassin_1": {
+    "x": -80,
+    "y": 0,
+    "definition": "assassin",
+    "root": true
+  },
+  "assassin_2": {
+    "x": -80,
+    "y": -32,
+    "definition": "assassin"
+  },
+  "assassin_3": {
+    "x": -80,
+    "y": -64,
+    "definition": "assassin"
+  },
+  "assassin_4": {
+    "x": -80,
+    "y": -96,
+    "definition": "assassin"
+  },
+  "blur_1": {
+    "x": -40,
+    "y": 0,
+    "definition": "blur",
+    "root": true
+  },
+  "blur_2": {
+    "x": -40,
+    "y": -32,
+    "definition": "blur"
+  },
+  "blur_3": {
+    "x": -40,
+    "y": -64,
+    "definition": "blur"
+  },
+  "blur_4": {
+    "x": -40,
+    "y": -96,
+    "definition": "blur"
+  },
+  "flurry_1": {
+    "x": 0,
+    "y": 0,
+    "definition": "flurry",
+    "root": true
+  },
+  "flurry_2": {
+    "x": 0,
+    "y": -32,
+    "definition": "flurry"
+  },
+  "flurry_3": {
+    "x": 0,
+    "y": -64,
+    "definition": "flurry"
+  },
+  "reaper_1": {
+    "x": 40,
+    "y": 0,
+    "definition": "reaper",
+    "root": true
+  },
+  "reaper_2": {
+    "x": 40,
+    "y": -32,
+    "definition": "reaper"
+  },
+  "slip_away_1": {
+    "x": 80,
+    "y": 0,
+    "definition": "slip_away",
+    "root": true
+  },
+  "slip_away_2": {
+    "x": 80,
+    "y": -32,
+    "definition": "slip_away"
+  },
+  "slip_away_3": {
+    "x": 80,
+    "y": -64,
+    "definition": "slip_away"
+  }
+}

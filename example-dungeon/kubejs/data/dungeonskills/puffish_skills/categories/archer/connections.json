@@ -1,0 +1,53 @@
+{
+  "normal": {
+    "bidirectional": [
+      [
+        "steady_aim_1",
+        "steady_aim_2"
+      ],
+      [
+        "steady_aim_2",
+        "steady_aim_3"
+      ],
+      [
+        "steady_aim_3",
+        "steady_aim_4"
+      ],
+      [
+        "crossbowman_1",
+        "crossbowman_2"
+      ],
+      [
+        "crossbowman_2",
+        "crossbowman_3"
+      ],
+      [
+        "light_feet_1",
+        "light_feet_2"
+      ],
+      [
+        "light_feet_2",
+        "light_feet_3"
+      ],
+      [
+        "light_feet_3",
+        "light_feet_4"
+      ],
+      [
+        "quick_draw_1",
+        "quick_draw_2"
+      ],
+      [
+        "quick_draw_2",
+        "quick_draw_3"
+      ],
+      [
+        "hardy_1",
+        "hardy_2"
+      ]
+    ]
+  },
+  "exclusive": {
+    "bidirectional": []
+  }
+}

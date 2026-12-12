@@ -1,0 +1,87 @@
+{
+  "shield_wall_1": {
+    "x": -80,
+    "y": 0,
+    "definition": "shield_wall",
+    "root": true
+  },
+  "shield_wall_2": {
+    "x": -80,
+    "y": -32,
+    "definition": "shield_wall"
+  },
+  "shield_wall_3": {
+    "x": -80,
+    "y": -64,
+    "definition": "shield_wall"
+  },
+  "shield_wall_4": {
+    "x": -80,
+    "y": -96,
+    "definition": "shield_wall"
+  },
+  "juggernaut_1": {
+    "x": -40,
+    "y": 0,
+    "definition": "juggernaut",
+    "root": true
+  },
+  "juggernaut_2": {
+    "x": -40,
+    "y": -32,
+    "definition": "juggernaut"
+  },
+  "juggernaut_3": {
+    "x": -40,
+    "y": -64,
+    "definition": "juggernaut"
+  },
+  "crusher_1": {
+    "x": 0,
+    "y": 0,
+    "definition": "crusher",
+    "root": true
+  },
+  "crusher_2": {
+    "x": 0,
+    "y": -32,
+    "definition": "crusher"
+  },
+  "crusher_3": {
+    "x": 0,
+    "y": -64,
+    "definition": "crusher"
+  },
+  "crusher_4": {
+    "x": 0,
+    "y": -96,
+    "definition": "crusher"
+  },
+  "polearms_1": {
+    "x": 40,
+    "y": 0,
+    "definition": "polearms",
+    "root": true
+  },
+  "polearms_2": {
+    "x": 40,
+    "y": -32,
+    "definition": "polearms"
+  },
+  "fortress_1": {
+    "x": 80,
+    "y": 0,
+    "definition": "fortress",
+    "root": true
+  },
+  "fortress_2": {
+    "x": 80,
+    "y": -32,
+    "definition": "fortress"
+  },
+  "fortress_3": {
+    "x": 80,
+    "y": -64,
+    "definition": "fortress"
+  }
+}

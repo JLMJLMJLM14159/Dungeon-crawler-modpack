@@ -1,0 +1,53 @@
+{
+  "normal": {
+    "bidirectional": [
+      [
+        "deep_well_1",
+        "deep_well_2"
+      ],
+      [
+        "deep_well_2",
+        "deep_well_3"
+      ],
+      [
+        "deep_well_3",
+        "deep_well_4"
+      ],
+      [
+        "flow_1",
+        "flow_2"
+      ],
+      [
+        "flow_2",
+        "flow_3"
+      ],
+      [
+        "flow_3",
+        "flow_4"
+      ],
+      [
+        "focus_1",
+        "focus_2"
+      ],
+      [
+        "focus_2",
+        "focus_3"
+      ],
+      [
+        "warding_1",
+        "warding_2"
+      ],
+      [
+        "warding_2",
+        "warding_3"
+      ],
+      [
+        "hardy_1",
+        "hardy_2"
+      ]
+    ]
+  },
+  "exclusive": {
+    "bidirectional": []
+  }
+}

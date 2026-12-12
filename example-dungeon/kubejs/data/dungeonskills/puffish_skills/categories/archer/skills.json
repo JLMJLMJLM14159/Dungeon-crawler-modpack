@@ -1,0 +1,87 @@
+{
+  "steady_aim_1": {
+    "x": -80,
+    "y": 0,
+    "definition": "steady_aim",
+    "root": true
+  },
+  "steady_aim_2": {
+    "x": -80,
+    "y": -32,
+    "definition": "steady_aim"
+  },
+  "steady_aim_3": {
+    "x": -80,
+    "y": -64,
+    "definition": "steady_aim"
+  },
+  "steady_aim_4": {
+    "x": -80,
+    "y": -96,
+    "definition": "steady_aim"
+  },
+  "crossbowman_1": {
+    "x": -40,
+    "y": 0,
+    "definition": "crossbowman",
+    "root": true
+  },
+  "crossbowman_2": {
+    "x": -40,
+    "y": -32,
+    "definition": "crossbowman"
+  },
+  "crossbowman_3": {
+    "x": -40,
+    "y": -64,
+    "definition": "crossbowman"
+  },
+  "light_feet_1": {
+    "x": 0,
+    "y": 0,
+    "definition": "light_feet",
+    "root": true
+  },
+  "light_feet_2": {
+    "x": 0,
+    "y": -32,
+    "definition": "light_feet"
+  },
+  "light_feet_3": {
+    "x": 0,
+    "y": -64,
+    "definition": "light_feet"
+  },
+  "light_feet_4": {
+    "x": 0,
+    "y": -96,
+    "definition": "light_feet"
+  },
+  "quick_draw_1": {
+    "x": 40,
+    "y": 0,
+    "definition": "quick_draw",
+    "root": true
+  },
+  "quick_draw_2": {
+    "x": 40,
+    "y": -32,
+    "definition": "quick_draw"
+  },
+  "quick_draw_3": {
+    "x": 40,
+    "y": -64,
+    "definition": "quick_draw"
+  },
+  "hardy_1": {
+    "x": 80,
+    "y": 0,
+    "definition": "hardy",
+    "root": true
+  },
+  "hardy_2": {
+    "x": 80,
+    "y": -32,
+    "definition": "hardy"
+  }
+}

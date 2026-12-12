@@ -1,0 +1,83 @@
+{
+  "toughness_1": {
+    "x": -100,
+    "y": 0,
+    "definition": "toughness",
+    "root": true
+  },
+  "toughness_2": {
+    "x": -100,
+    "y": -32,
+    "definition": "toughness"
+  },
+  "toughness_3": {
+    "x": -100,
+    "y": -64,
+    "definition": "toughness"
+  },
+  "toughness_4": {
+    "x": -100,
+    "y": -96,
+    "definition": "toughness"
+  },
+  "iron_hide_1": {
+    "x": -60,
+    "y": 0,
+    "definition": "iron_hide",
+    "root": true
+  },
+  "iron_hide_2": {
+    "x": -60,
+    "y": -32,
+    "definition": "iron_hide"
+  },
+  "iron_hide_3": {
+    "x": -60,
+    "y": -64,
+    "definition": "iron_hide"
+  },
+  "heavy_hands_1": {
+    "x": -20,
+    "y": 0,
+    "definition": "heavy_hands",
+    "root": true
+  },
+  "heavy_hands_2": {
+    "x": -20,
+    "y": -32,
+    "definition": "heavy_hands"
+  },
+  "heavy_hands_3": {
+    "x": -20,
+    "y": -64,
+    "definition": "heavy_hands"
+  },
+  "big_swings_1": {
+    "x": 20,
+    "y": 0,
+    "definition": "big_swings",
+    "root": true
+  },
+  "big_swings_2": {
+    "x": 20,
+    "y": -32,
+    "definition": "big_swings"
+  },
+  "stand_firm_1": {
+    "x": 60,
+    "y": 0,
+    "definition": "stand_firm",
+    "root": true
+  },
+  "stand_firm_2": {
+    "x": 60,
+    "y": -32,
+    "definition": "stand_firm"
+  },
+  "last_stand_1": {
+    "x": 100,
+    "y": 0,
+    "definition": "last_stand",
+    "root": true
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "title": "Tank",
+  "description": "Heavy and slow: armor, health and big weapons. Resets when your run ends.",
+  "icon": {
+    "type": "item",
+    "data": {
+      "item": "minecraft:iron_chestplate"
+    }
+  },
+  "background": "textures/gui/advancements/backgrounds/stone.png",
+  "unlocked_by_default": false
+}

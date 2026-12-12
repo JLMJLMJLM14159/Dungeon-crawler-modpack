@@ -1,0 +1,12 @@
+{
+  "title": "Wizard",
+  "description": "Levels up from damage your rings and charms deal. Resets when your run ends.",
+  "icon": {
+    "type": "item",
+    "data": {
+      "item": "minecraft:amethyst_shard"
+    }
+  },
+  "background": "textures/gui/advancements/backgrounds/stone.png",
+  "unlocked_by_default": false
+}

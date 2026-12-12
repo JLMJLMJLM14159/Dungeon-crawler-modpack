@@ -1,0 +1,138 @@
+{
+  "steady_aim": {
+    "title": "Steady Aim",
+    "description": "+5% damage with a bow",
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:bow"
+      }
+    },
+    "frame": {
+      "type": "advancement",
+      "data": {
+        "frame": "task"
+      }
+    },
+    "rewards": [
+      {
+        "type": "dungeonskills:weapon_attribute",
+        "data": {
+          "weapons": [
+            "#forge:tools/bows"
+          ],
+          "attribute": "minecraft:generic.attack_damage",
+          "amount": 0.05,
+          "operation": "multiply_base"
+        }
+      }
+    ]
+  },
+  "crossbowman": {
+    "title": "Crossbowman",
+    "description": "+5% damage with a crossbow",
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:crossbow"
+      }
+    },
+    "frame": {
+      "type": "advancement",
+      "data": {
+        "frame": "task"
+      }
+    },
+    "rewards": [
+      {
+        "type": "dungeonskills:weapon_attribute",
+        "data": {
+          "weapons": [
+            "#forge:tools/crossbows"
+          ],
+          "attribute": "minecraft:generic.attack_damage",
+          "amount": 0.05,
+          "operation": "multiply_base"
+        }
+      }
+    ]
+  },
+  "light_feet": {
+    "title": "Light Feet",
+    "description": "+3% movement speed",
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:leather_boots"
+      }
+    },
+    "frame": {
+      "type": "advancement",
+      "data": {
+        "frame": "task"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "minecraft:generic.movement_speed",
+          "value": 0.03,
+          "operation": "multiply_base"
+        }
+      }
+    ]
+  },
+  "quick_draw": {
+    "title": "Quick Draw",
+    "description": "+4% attack speed",
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:arrow"
+      }
+    },
+    "frame": {
+      "type": "advancement",
+      "data": {
+        "frame": "task"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "minecraft:generic.attack_speed",
+          "value": 0.04,
+          "operation": "multiply_base"
+        }
+      }
+    ]
+  },
+  "hardy": {
+    "title": "Hardy",
+    "description": "+1 heart",
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:apple"
+      }
+    },
+    "frame": {
+      "type": "advancement",
+      "data": {
+        "frame": "task"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "minecraft:generic.max_health",
+          "value": 2,
+          "operation": "addition"
+        }
+      }
+    ]
+  }
+}

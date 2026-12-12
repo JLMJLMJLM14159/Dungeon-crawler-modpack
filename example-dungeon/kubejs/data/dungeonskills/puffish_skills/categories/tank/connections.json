@@ -1,0 +1,45 @@
+{
+  "normal": {
+    "bidirectional": [
+      [
+        "toughness_1",
+        "toughness_2"
+      ],
+      [
+        "toughness_2",
+        "toughness_3"
+      ],
+      [
+        "toughness_3",
+        "toughness_4"
+      ],
+      [
+        "iron_hide_1",
+        "iron_hide_2"
+      ],
+      [
+        "iron_hide_2",
+        "iron_hide_3"
+      ],
+      [
+        "heavy_hands_1",
+        "heavy_hands_2"
+      ],
+      [
+        "heavy_hands_2",
+        "heavy_hands_3"
+      ],
+      [
+        "big_swings_1",
+        "big_swings_2"
+      ],
+      [
+        "stand_firm_1",
+        "stand_firm_2"
+      ]
+    ]
+  },
+  "exclusive": {
+    "bidirectional": []
+  }
+}

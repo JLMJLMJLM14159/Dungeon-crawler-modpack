@@ -1,0 +1,12 @@
+{
+  "title": "Bulwark",
+  "description": "Levels up from melee damage you deal. Resets when your run ends.",
+  "icon": {
+    "type": "item",
+    "data": {
+      "item": "minecraft:shield"
+    }
+  },
+  "background": "textures/gui/advancements/backgrounds/stone.png",
+  "unlocked_by_default": false
+}

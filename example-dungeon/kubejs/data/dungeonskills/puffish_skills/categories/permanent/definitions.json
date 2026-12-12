@@ -1,0 +1,212 @@
+{
+  "tank": {
+    "title": "Tank",
+    "description": "Heavy and slow. Opens the Tank tree in runs.",
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:iron_chestplate"
+      }
+    },
+    "frame": {
+      "type": "advancement",
+      "data": {
+        "frame": "task"
+      }
+    },
+    "rewards": []
+  },
+  "rogue": {
+    "title": "Rogue",
+    "description": "Light and fast. Opens the Rogue tree in runs.",
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:leather_boots"
+      }
+    },
+    "frame": {
+      "type": "advancement",
+      "data": {
+        "frame": "task"
+      }
+    },
+    "rewards": []
+  },
+  "tank_bulwark": {
+    "title": "Bulwark",
+    "description": "Tank subclass: levels up from melee damage.",
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:shield"
+      }
+    },
+    "frame": {
+      "type": "advancement",
+      "data": {
+        "frame": "task"
+      }
+    },
+    "rewards": []
+  },
+  "tank_archer": {
+    "title": "Archer",
+    "description": "Tank subclass: levels up from ranged damage.",
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:bow"
+      }
+    },
+    "frame": {
+      "type": "advancement",
+      "data": {
+        "frame": "task"
+      }
+    },
+    "rewards": []
+  },
+  "tank_wizard": {
+    "title": "Wizard",
+    "description": "Tank subclass: levels up from ring and charm damage.",
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:amethyst_shard"
+      }
+    },
+    "frame": {
+      "type": "advancement",
+      "data": {
+        "frame": "task"
+      }
+    },
+    "rewards": []
+  },
+  "rogue_shadow": {
+    "title": "Shadow",
+    "description": "Rogue subclass: levels up from melee damage.",
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:wither_skeleton_skull"
+      }
+    },
+    "frame": {
+      "type": "advancement",
+      "data": {
+        "frame": "task"
+      }
+    },
+    "rewards": []
+  },
+  "rogue_archer": {
+    "title": "Archer",
+    "description": "Rogue subclass: levels up from ranged damage.",
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:bow"
+      }
+    },
+    "frame": {
+      "type": "advancement",
+      "data": {
+        "frame": "task"
+      }
+    },
+    "rewards": []
+  },
+  "rogue_wizard": {
+    "title": "Wizard",
+    "description": "Rogue subclass: levels up from ring and charm damage.",
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:amethyst_shard"
+      }
+    },
+    "frame": {
+      "type": "advancement",
+      "data": {
+        "frame": "task"
+      }
+    },
+    "rewards": []
+  },
+  "vitality": {
+    "title": "Vitality",
+    "description": "+1 heart",
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:golden_apple"
+      }
+    },
+    "frame": {
+      "type": "advancement",
+      "data": {
+        "frame": "task"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "minecraft:generic.max_health",
+          "value": 2,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "quick_study": {
+    "title": "Quick Study",
+    "description": "+10% XP on your run trees",
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:experience_bottle"
+      }
+    },
+    "frame": {
+      "type": "advancement",
+      "data": {
+        "frame": "task"
+      }
+    },
+    "rewards": [
+      {
+        "type": "dungeonskills:xp_bonus",
+        "data": {
+          "percent": 10
+        }
+      }
+    ]
+  },
+  "head_start": {
+    "title": "Head Start",
+    "description": "A free class point at the start of every run",
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:clock"
+      }
+    },
+    "frame": {
+      "type": "advancement",
+      "data": {
+        "frame": "task"
+      }
+    },
+    "rewards": [
+      {
+        "type": "dungeonskills:run_start_points",
+        "data": {
+          "points": 1
+        }
+      }
+    ]
+  }
+}

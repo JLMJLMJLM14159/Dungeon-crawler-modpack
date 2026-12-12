@@ -1,0 +1,12 @@
+{
+  "title": "Rogue",
+  "description": "Light and fast: speed and quick blades. Resets when your run ends.",
+  "icon": {
+    "type": "item",
+    "data": {
+      "item": "minecraft:leather_boots"
+    }
+  },
+  "background": "textures/gui/advancements/backgrounds/stone.png",
+  "unlocked_by_default": false
+}

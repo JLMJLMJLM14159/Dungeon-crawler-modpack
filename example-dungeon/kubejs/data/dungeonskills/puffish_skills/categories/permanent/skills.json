@@ -1,0 +1,94 @@
+{
+  "tank": {
+    "x": -96,
+    "y": 0,
+    "definition": "tank",
+    "root": true
+  },
+  "rogue": {
+    "x": 96,
+    "y": 0,
+    "definition": "rogue",
+    "root": true
+  },
+  "tank_bulwark": {
+    "x": -144,
+    "y": 48,
+    "definition": "tank_bulwark"
+  },
+  "tank_archer": {
+    "x": -96,
+    "y": 48,
+    "definition": "tank_archer"
+  },
+  "tank_wizard": {
+    "x": -48,
+    "y": 48,
+    "definition": "tank_wizard"
+  },
+  "rogue_shadow": {
+    "x": 48,
+    "y": 48,
+    "definition": "rogue_shadow"
+  },
+  "rogue_archer": {
+    "x": 96,
+    "y": 48,
+    "definition": "rogue_archer"
+  },
+  "rogue_wizard": {
+    "x": 144,
+    "y": 48,
+    "definition": "rogue_wizard"
+  },
+  "vitality_1": {
+    "x": -40,
+    "y": -48,
+    "definition": "vitality"
+  },
+  "vitality_2": {
+    "x": -40,
+    "y": -80,
+    "definition": "vitality"
+  },
+  "vitality_3": {
+    "x": -40,
+    "y": -112,
+    "definition": "vitality"
+  },
+  "vitality_4": {
+    "x": -40,
+    "y": -144,
+    "definition": "vitality"
+  },
+  "vitality_5": {
+    "x": -40,
+    "y": -176,
+    "definition": "vitality"
+  },
+  "quick_study_1": {
+    "x": 0,
+    "y": -48,
+    "definition": "quick_study"
+  },
+  "quick_study_2": {
+    "x": 0,
+    "y": -80,
+    "definition": "quick_study"
+  },
+  "quick_study_3": {
+    "x": 0,
+    "y": -112,
+    "definition": "quick_study"
+  },
+  "head_start_1": {
+    "x": 40,
+    "y": -48,
+    "definition": "head_start"
+  },
+  "head_start_2": {
+    "x": 40,
+    "y": -80,
+    "definition": "head_start"
+  }
+}

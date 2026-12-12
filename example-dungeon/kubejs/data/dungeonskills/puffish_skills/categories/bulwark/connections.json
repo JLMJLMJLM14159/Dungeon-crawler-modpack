@@ -1,0 +1,53 @@
+{
+  "normal": {
+    "bidirectional": [
+      [
+        "shield_wall_1",
+        "shield_wall_2"
+      ],
+      [
+        "shield_wall_2",
+        "shield_wall_3"
+      ],
+      [
+        "shield_wall_3",
+        "shield_wall_4"
+      ],
+      [
+        "juggernaut_1",
+        "juggernaut_2"
+      ],
+      [
+        "juggernaut_2",
+        "juggernaut_3"
+      ],
+      [
+        "crusher_1",
+        "crusher_2"
+      ],
+      [
+        "crusher_2",
+        "crusher_3"
+      ],
+      [
+        "crusher_3",
+        "crusher_4"
+      ],
+      [
+        "polearms_1",
+        "polearms_2"
+      ],
+      [
+        "fortress_1",
+        "fortress_2"
+      ],
+      [
+        "fortress_2",
+        "fortress_3"
+      ]
+    ]
+  },
+  "exclusive": {
+    "bidirectional": []
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "normal": {
+    "bidirectional": [
+      [
+        "assassin_1",
+        "assassin_2"
+      ],
+      [
+        "assassin_2",
+        "assassin_3"
+      ],
+      [
+        "assassin_3",
+        "assassin_4"
+      ],
+      [
+        "blur_1",
+        "blur_2"
+      ],
+      [
+        "blur_2",
+        "blur_3"
+      ],
+      [
+        "blur_3",
+        "blur_4"
+      ],
+      [
+        "flurry_1",
+        "flurry_2"
+      ],
+      [
+        "flurry_2",
+        "flurry_3"
+      ],
+      [
+        "reaper_1",
+        "reaper_2"
+      ],
+      [
+        "slip_away_1",
+        "slip_away_2"
+      ],
+      [
+        "slip_away_2",
+        "slip_away_3"
+      ]
+    ]
+  },
+  "exclusive": {
+    "bidirectional": []
+  }
+}

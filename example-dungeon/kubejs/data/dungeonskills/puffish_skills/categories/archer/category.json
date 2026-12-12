@@ -1,0 +1,12 @@
+{
+  "title": "Archer",
+  "description": "Levels up from ranged damage you deal. Resets when your run ends.",
+  "icon": {
+    "type": "item",
+    "data": {
+      "item": "minecraft:bow"
+    }
+  },
+  "background": "textures/gui/advancements/backgrounds/stone.png",
+  "unlocked_by_default": false
+}
