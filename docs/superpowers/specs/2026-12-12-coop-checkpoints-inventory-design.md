@@ -25,6 +25,18 @@ run together over e4mc. Deep runs need a way to not restart from floor 1. Broken
    moves Temporary into Safe and clears marks. Outside the dungeon everything is safe (things made at the base are
    always safe). The normal 36 slots keep vanilla stack sizes, so other mods keep working.
 
+   **Changed with the user (after 1.9.0):**
+   - **No separate inventory**: the 27 main inventory slots go away. Only the hotbar (9), the 4 armor slots and the
+     offhand stay as normal slots; everything else lives in Safe or Temporary.
+   - **Stacks of up to 512** per storage slot (not unlimited), so the count fits on the slot. More than 512 of an item
+     fills several slots, and slots of the same item are grouped next to each other.
+   - **What stacks to 512**: every item that is exactly the same (same item and same data), including items that
+     normally stack to 16 (ender pearls, eggs, snowballs, signs, honey bottles...) and items that normally don't stack
+     (potions, enchanted books, totems, buckets, music discs...).
+   - **What never stacks**: anything with durability (tools, weapons, armor, Truly Modular items, broken weapons),
+     because each one wears differently. Each takes its own slot.
+   - Out of storage onto the hotbar, a stack follows the game's normal limit (64, 16 or 1); the rest stays in storage.
+
 ## Approaches (picked first in each)
 - Icons: render the contained item in the GUI (picked) vs. a fixed "broken" texture (loses which weapon it was).
 - Inventory: separate storage panel (picked) vs. raising stack sizes in vanilla slots (breaks Curios, the workbench,
