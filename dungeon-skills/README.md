@@ -24,7 +24,8 @@ Press **K** to open your skills.
   - Vitality: +1 heart a rank
   - Quick Study: +10% XP on your run trees a rank
   - Head Start: a free class point at the start of every run, a rank
-- **`/respec`** at the base costs **16 emeralds** (from your hotbar or offhand; `respecCost` in the server config).
+- **`/respec`** at the base costs **16 emeralds** (from your hotbar or offhand first, then from Deep Pockets Safe storage if you have Deep Pockets 1.2.0 or newer;
+  `respecCost` in the server config).
   It refunds every permanent point, so you can pick again.
 
 ### Run trees (reset when your run ends)

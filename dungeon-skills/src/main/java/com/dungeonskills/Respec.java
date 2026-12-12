@@ -1,5 +1,6 @@
 package com.dungeonskills;
 
+import com.dungeonskills.core.Payment;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.commands.CommandSourceStack;
@@ -30,19 +31,21 @@ public final class Respec {
         }
         int cost = Config.RESPEC_COST.get();
         Inventory inv = p.getInventory();
-        if (inv.countItem(Items.EMERALD) < cost) {
+        long[] pay = Payment.split(inv.countItem(Items.EMERALD), Pockets.count(p, Items.EMERALD), cost);
+        if (pay == null) {
             ctx.getSource().sendFailure(Component.translatable("dungeonskills.respec.cost", cost));
             return 0;
         }
-        int left = cost;
+        long left = pay[0];
         for (int i = 0; i < inv.getContainerSize() && left > 0; i++) {
             ItemStack s = inv.getItem(i);
             if (s.is(Items.EMERALD)) {
-                int take = Math.min(left, s.getCount());
+                int take = (int) Math.min(left, s.getCount());
                 s.shrink(take);
                 left -= take;
             }
         }
+        Pockets.take(p, Items.EMERALD, pay[1]);
         SkillsAPI.getCategory(Trees.PERMANENT).ifPresent(c -> c.resetSkills(p));
         Trees.sync(p);
         ctx.getSource().sendSuccess(() -> Component.translatable("dungeonskills.respec.done"), false);

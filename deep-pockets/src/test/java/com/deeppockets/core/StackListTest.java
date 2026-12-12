@@ -65,4 +65,27 @@ class StackListTest {
         assertEquals(new StackList.SlotView(0, 276), slots.get(2));
         assertEquals(new StackList.SlotView(1, 5), slots.get(3));
     }
+
+    @Test
+    void countAddsUpEveryMatchingEntry() {
+        StackList<String> list = new StackList<>(RULES);
+        list.add("emerald", 10);
+        list.add("dirt", 5);
+        list.add("emerald_named", 3);
+        assertEquals(13, list.count(k -> k.startsWith("emerald")));
+        assertEquals(0, list.count(k -> k.equals("gold")));
+    }
+
+    @Test
+    void takeMatchingTakesAcrossEntriesAndOnlyWhatsThere() {
+        StackList<String> list = new StackList<>(RULES);
+        list.add("emerald", 10);
+        list.add("dirt", 5);
+        list.add("emerald_named", 3);
+        assertEquals(12, list.takeMatching(k -> k.startsWith("emerald"), 12));
+        assertEquals(1, list.count(k -> k.startsWith("emerald")));
+        assertEquals(5, list.count(k -> k.equals("dirt")));
+        assertEquals(1, list.takeMatching(k -> k.startsWith("emerald"), 50));
+        assertEquals(List.of("dirt"), list.entries().stream().map(StackList.Entry::key).toList());
+    }
 }

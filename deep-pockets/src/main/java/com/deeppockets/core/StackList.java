@@ -70,6 +70,27 @@ public final class StackList<K> {
         return taken;
     }
 
+    /** How many items there are in every entry whose key matches. */
+    public long count(java.util.function.Predicate<K> match) {
+        long n = 0;
+        for (Entry<K> e : entries) if (match.test(e.key)) n += e.count;
+        return n;
+    }
+
+    /** Takes up to {@code n} from the entries whose key matches, first entry first. Returns how many were taken. */
+    public long takeMatching(java.util.function.Predicate<K> match, long n) {
+        long taken = 0;
+        for (int i = 0; i < entries.size() && taken < n; ) {
+            if (match.test(entries.get(i).key)) {
+                int before = entries.size();
+                taken += take(i, n - taken);
+                if (entries.size() < before) continue;   // the entry ran out and was removed
+            }
+            i++;
+        }
+        return taken;
+    }
+
     /** Moves every entry of {@code other} into this list. */
     public void addAll(StackList<K> other) {
         for (Entry<K> e : other.entries) add(e.key, e.count);

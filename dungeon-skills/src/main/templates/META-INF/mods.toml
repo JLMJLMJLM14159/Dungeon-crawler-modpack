@@ -36,3 +36,11 @@ mandatory=true
 versionRange="[0.19,)"
 ordering="AFTER"
 side="BOTH"
+
+# Optional: /respec also takes emeralds from Deep Pockets storage
+[[dependencies.${mod_id}]]
+modId="deeppockets"
+mandatory=false
+versionRange="[1.2.0,)"
+ordering="NONE"
+side="BOTH"

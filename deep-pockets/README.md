@@ -44,6 +44,11 @@ Install it on the server **and** on every client.
 Items that go into a player's inventory through `Inventory.add` (pickups, `/give`, most mods) go into storage.
 Endless Generation's run events (`com.endlessgeneration.api.DungeonRunEvent`) decide when Temporary is kept or lost.
 
+Other mods can read and spend what's in a player's Safe storage (server side), with
+`com.deeppockets.api.DeepPocketsApi`: `countSafe(player, stack -> ...)` and `takeSafe(player, stack -> ..., n)`, which
+removes up to `n` matching items and returns how many it took. Temporary is never touched. Dungeon Skills uses it so
+`/respec` can be paid from storage.
+
 A screen can choose where the panel goes with a public method `int[] deepPocketsArea()` returning
 `{x0, y0, x1, y1}` in screen coordinates (or `null` for the default). Deep Pockets finds it by name, so no
 dependency is needed.
