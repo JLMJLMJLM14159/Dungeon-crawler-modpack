@@ -61,6 +61,10 @@ class MakeSkillsTest(unittest.TestCase):
             exp = self.load(t, "experience")
             self.assertEqual(exp["sources"], [])
 
+    def test_curves(self):
+        self.assertEqual(self.load("tank", "experience")["experience_per_level"]["data"]["expression"], "500 + 100 * level ^ 2")
+        self.assertEqual(self.load("archer", "experience")["experience_per_level"]["data"]["expression"], "150 + 23 * level ^ 2")
+
     def test_reward_ids_known(self):
         for t in TREES:
             for d in self.load(t, "definitions").values():

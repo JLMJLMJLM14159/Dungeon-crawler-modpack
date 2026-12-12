@@ -72,7 +72,7 @@
         "data": {
           "attribute": "minecraft:generic.attack_damage",
           "value": 0.04,
-          "operation": "multiply_base"
+          "operation": "multiply_total"
         }
       }
     ]
@@ -102,7 +102,7 @@
           ],
           "attribute": "minecraft:generic.attack_damage",
           "amount": 0.1,
-          "operation": "multiply_base"
+          "operation": "multiply_total"
         }
       }
     ]

@@ -2,7 +2,7 @@
   "experience_per_level": {
     "type": "expression",
     "data": {
-      "expression": "40 + 25 * level"
+      "expression": "500 + 100 * level ^ 2"
     }
   },
   "level_limit": 20,

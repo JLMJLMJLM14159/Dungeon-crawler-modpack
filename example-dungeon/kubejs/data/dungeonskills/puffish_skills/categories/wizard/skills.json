@@ -1,87 +1,87 @@
 {
   "deep_well_1": {
     "x": -80,
-    "y": 0,
+    "y": -48,
     "definition": "deep_well",
     "root": true
   },
   "deep_well_2": {
     "x": -80,
-    "y": -32,
+    "y": -16,
     "definition": "deep_well"
   },
   "deep_well_3": {
     "x": -80,
-    "y": -64,
+    "y": 16,
     "definition": "deep_well"
   },
   "deep_well_4": {
     "x": -80,
-    "y": -96,
+    "y": 48,
     "definition": "deep_well"
   },
   "flow_1": {
     "x": -40,
-    "y": 0,
+    "y": -48,
     "definition": "flow",
     "root": true
   },
   "flow_2": {
     "x": -40,
-    "y": -32,
+    "y": -16,
     "definition": "flow"
   },
   "flow_3": {
     "x": -40,
-    "y": -64,
+    "y": 16,
     "definition": "flow"
   },
   "flow_4": {
     "x": -40,
-    "y": -96,
+    "y": 48,
     "definition": "flow"
   },
   "focus_1": {
     "x": 0,
-    "y": 0,
+    "y": -48,
     "definition": "focus",
     "root": true
   },
   "focus_2": {
     "x": 0,
-    "y": -32,
+    "y": -16,
     "definition": "focus"
   },
   "focus_3": {
     "x": 0,
-    "y": -64,
+    "y": 16,
     "definition": "focus"
   },
   "warding_1": {
     "x": 40,
-    "y": 0,
+    "y": -48,
     "definition": "warding",
     "root": true
   },
   "warding_2": {
     "x": 40,
-    "y": -32,
+    "y": -16,
     "definition": "warding"
   },
   "warding_3": {
     "x": 40,
-    "y": -64,
+    "y": 16,
     "definition": "warding"
   },
   "hardy_1": {
     "x": 80,
-    "y": 0,
+    "y": -48,
     "definition": "hardy",
     "root": true
   },
   "hardy_2": {
     "x": 80,
-    "y": -32,
+    "y": -16,
     "definition": "hardy"
   }
 }
