@@ -1,7 +1,7 @@
 {
   "tank": {
     "title": "Tank",
-    "description": "Heavy and slow. Opens the Tank tree in runs.",
+    "description": "Heavy and slow. Opens the Tank tree in runs. Gives an iron longsword.",
     "icon": {
       "type": "item",
       "data": {
@@ -14,11 +14,51 @@
         "frame": "task"
       }
     },
-    "rewards": []
+    "rewards": [
+      {
+        "type": "dungeonskills:give_item",
+        "data": {
+          "item": "miapi:modular_longsword",
+          "slot": "hotbar.0",
+          "count": 1,
+          "fallback": "minecraft:iron_sword",
+          "miapi_modules": {
+            "module": "handle_long",
+            "moduleData": {
+              "properties": "{\"material\": \"wood\"}"
+            },
+            "subModules": {
+              "0": {
+                "module": "guard_normal",
+                "moduleData": {
+                  "properties": "{\"material\": \"iron\"}"
+                },
+                "subModules": {
+                  "0": {
+                    "module": "blade_longsword",
+                    "moduleData": {
+                      "properties": "{\"material\": \"iron\"}"
+                    },
+                    "subModules": {}
+                  }
+                }
+              },
+              "1": {
+                "module": "pommel_round",
+                "moduleData": {
+                  "properties": "{\"material\": \"iron\"}"
+                },
+                "subModules": {}
+              }
+            }
+          }
+        }
+      }
+    ]
   },
   "rogue": {
     "title": "Rogue",
-    "description": "Light and fast. Opens the Rogue tree in runs.",
+    "description": "Light and fast. Opens the Rogue tree in runs. Gives an iron knife.",
     "icon": {
       "type": "item",
       "data": {
@@ -31,11 +71,43 @@
         "frame": "task"
       }
     },
-    "rewards": []
+    "rewards": [
+      {
+        "type": "dungeonskills:give_item",
+        "data": {
+          "item": "miapi:modular_dagger",
+          "slot": "hotbar.0",
+          "count": 1,
+          "fallback": "minecraft:iron_sword",
+          "miapi_modules": {
+            "module": "handle_short",
+            "moduleData": {
+              "properties": "{\"material\": \"wood\"}"
+            },
+            "subModules": {
+              "0": {
+                "module": "blade_dagger",
+                "moduleData": {
+                  "properties": "{\"material\": \"iron\"}"
+                },
+                "subModules": {}
+              },
+              "1": {
+                "module": "pommel_round",
+                "moduleData": {
+                  "properties": "{\"material\": \"iron\"}"
+                },
+                "subModules": {}
+              }
+            }
+          }
+        }
+      }
+    ]
   },
   "tank_bulwark": {
     "title": "Bulwark",
-    "description": "Tank subclass: levels up from melee damage.",
+    "description": "Tank subclass: levels up from melee damage. Gives a shield.",
     "icon": {
       "type": "item",
       "data": {
@@ -48,11 +120,20 @@
         "frame": "task"
       }
     },
-    "rewards": []
+    "rewards": [
+      {
+        "type": "dungeonskills:give_item",
+        "data": {
+          "item": "minecraft:shield",
+          "slot": "offhand",
+          "count": 1
+        }
+      }
+    ]
   },
   "tank_archer": {
     "title": "Archer",
-    "description": "Tank subclass: levels up from ranged damage.",
+    "description": "Tank subclass: levels up from ranged damage. Gives a bow and arrows.",
     "icon": {
       "type": "item",
       "data": {
@@ -65,11 +146,28 @@
         "frame": "task"
       }
     },
-    "rewards": []
+    "rewards": [
+      {
+        "type": "dungeonskills:give_item",
+        "data": {
+          "item": "minecraft:bow",
+          "slot": "hotbar.1",
+          "count": 1
+        }
+      },
+      {
+        "type": "dungeonskills:give_item",
+        "data": {
+          "item": "minecraft:arrow",
+          "slot": "",
+          "count": 32
+        }
+      }
+    ]
   },
   "tank_wizard": {
     "title": "Wizard",
-    "description": "Tank subclass: levels up from ring and charm damage.",
+    "description": "Tank subclass: levels up from ring and charm damage. Gives a Shockwave Ring.",
     "icon": {
       "type": "item",
       "data": {
@@ -82,11 +180,20 @@
         "frame": "task"
       }
     },
-    "rewards": []
+    "rewards": [
+      {
+        "type": "dungeonskills:give_item",
+        "data": {
+          "item": "manacharms:shockwave_ring",
+          "slot": "curios:ring",
+          "count": 1
+        }
+      }
+    ]
   },
   "rogue_shadow": {
     "title": "Shadow",
-    "description": "Rogue subclass: levels up from melee damage.",
+    "description": "Rogue subclass: levels up from melee damage. Gives a Dash Ring.",
     "icon": {
       "type": "item",
       "data": {
@@ -99,11 +206,20 @@
         "frame": "task"
       }
     },
-    "rewards": []
+    "rewards": [
+      {
+        "type": "dungeonskills:give_item",
+        "data": {
+          "item": "manacharms:dash_ring",
+          "slot": "curios:ring",
+          "count": 1
+        }
+      }
+    ]
   },
   "rogue_archer": {
     "title": "Archer",
-    "description": "Rogue subclass: levels up from ranged damage.",
+    "description": "Rogue subclass: levels up from ranged damage. Gives a bow and arrows.",
     "icon": {
       "type": "item",
       "data": {
@@ -116,11 +232,28 @@
         "frame": "task"
       }
     },
-    "rewards": []
+    "rewards": [
+      {
+        "type": "dungeonskills:give_item",
+        "data": {
+          "item": "minecraft:bow",
+          "slot": "hotbar.1",
+          "count": 1
+        }
+      },
+      {
+        "type": "dungeonskills:give_item",
+        "data": {
+          "item": "minecraft:arrow",
+          "slot": "",
+          "count": 32
+        }
+      }
+    ]
   },
   "rogue_wizard": {
     "title": "Wizard",
-    "description": "Rogue subclass: levels up from ring and charm damage.",
+    "description": "Rogue subclass: levels up from ring and charm damage. Gives a Shockwave Ring.",
     "icon": {
       "type": "item",
       "data": {
@@ -133,7 +266,16 @@
         "frame": "task"
       }
     },
-    "rewards": []
+    "rewards": [
+      {
+        "type": "dungeonskills:give_item",
+        "data": {
+          "item": "manacharms:shockwave_ring",
+          "slot": "curios:ring",
+          "count": 1
+        }
+      }
+    ]
   },
   "vitality": {
     "title": "Vitality",

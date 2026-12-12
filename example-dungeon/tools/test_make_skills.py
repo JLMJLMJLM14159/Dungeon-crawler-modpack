@@ -13,7 +13,7 @@ spec.loader.exec_module(make_skills)
 TREES = ["permanent", "tank", "rogue", "bulwark", "shadow", "archer", "wizard"]
 KNOWN_REWARDS = {"puffish_skills:attribute", "dungeonskills:xp_bonus",
                  "dungeonskills:run_start_points", "dungeonskills:weapon_attribute",
-                 "dungeonskills:projectile_damage"}
+                 "dungeonskills:projectile_damage", "dungeonskills:give_item"}
 
 
 class MakeSkillsTest(unittest.TestCase):
@@ -84,6 +84,29 @@ class MakeSkillsTest(unittest.TestCase):
         defs = self.load("archer", "definitions")
         for d in ("steady_aim", "crossbowman"):
             self.assertEqual(defs[d]["rewards"][0]["type"], "dungeonskills:projectile_damage")
+
+    def gifts(self, pick):
+        return [r["data"] for r in self.load("permanent", "definitions")[pick]["rewards"]
+                if r["type"] == "dungeonskills:give_item"]
+
+    def test_classes_give_an_iron_weapon_in_slot_1(self):
+        for pick, item, blade in (("rogue", "miapi:modular_dagger", "blade_dagger"),
+                                  ("tank", "miapi:modular_longsword", "blade_longsword")):
+            (g,) = self.gifts(pick)
+            self.assertEqual((g["item"], g["slot"], g["fallback"]), (item, "hotbar.0", "minecraft:iron_sword"))
+            text = json.dumps(g["miapi_modules"])
+            self.assertIn('"module": "%s"' % blade, text)
+            self.assertIn('material', text)
+            self.assertIn('iron', text)
+
+    def test_subclasses_give_their_item(self):
+        want = {"tank_bulwark": ("minecraft:shield", "offhand"),
+                "tank_archer": ("minecraft:bow", "hotbar.1"), "rogue_archer": ("minecraft:bow", "hotbar.1"),
+                "rogue_shadow": ("manacharms:dash_ring", "curios:ring"),
+                "tank_wizard": ("manacharms:shockwave_ring", "curios:ring"),
+                "rogue_wizard": ("manacharms:shockwave_ring", "curios:ring")}
+        for pick, (item, slot) in want.items():
+            self.assertEqual((self.gifts(pick)[0]["item"], self.gifts(pick)[0]["slot"]), (item, slot), pick)
 
     def test_reward_ids_known(self):
         for t in TREES:

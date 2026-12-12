@@ -19,6 +19,11 @@ Press **K** to open your skills.
   - Tank: **Bulwark**, **Archer** or **Wizard**.
   - Rogue: **Shadow**, **Archer** or **Wizard**.
   - Archer and Wizard are the same tree whichever class you are.
+- **Starting gear** with the example dungeon's trees: picking a class or subclass hands over its gear.
+  - Tank: an iron longsword, in hotbar slot 1. Rogue: an iron knife (Truly Modular dagger), in slot 1.
+  - Bulwark: a shield in the off hand. Archer: a bow in slot 2 and 32 arrows. Shadow: a Dash Ring.
+    Wizard: a Shockwave Ring. Rings are put straight on, in a free ring slot.
+  - If the slot is taken the item goes into your inventory. Picking again after a `/respec` gives the gear again.
 - **More points:** 1 for each floor boss you beat on a floor deeper than any you'd cleared before.
 - **Perks** to spend them on:
   - Vitality: +1 heart a rank
@@ -78,6 +83,16 @@ These go in `definitions.json`, next to Pufferfish's own (`puffish_skills:attrib
   (arrows ignore attack damage, so bow skills need this one). `weapons` works as above.
   ```json
   {"type": "dungeonskills:projectile_damage", "data": {"weapons": ["#forge:tools/bows"], "percent": 5}}
+  ```
+- **`dungeonskills:give_item`**: hands over an item when the skill is picked (not again on join or `/reload`).
+  `slot` is `hotbar.0`-`hotbar.8`, `offhand` or `curios:<slot>` (worn, like `curios:ring`); a taken slot sends it to
+  the inventory. `miapi_modules` is a Truly Modular module tree (the format of its `modular_converter` files), `nbt`
+  is SNBT for any other item, and `fallback` is given instead when `item` isn't installed.
+  ```json
+  {"type": "dungeonskills:give_item",
+   "data": {"item": "miapi:modular_dagger", "slot": "hotbar.0", "fallback": "minecraft:iron_sword",
+            "miapi_modules": {"module": "handle_short", "moduleData": {"properties": "{\"material\": \"wood\"}"},
+                              "subModules": {"0": {"module": "blade_dagger", "...": "..."}}}}}
   ```
 - **`dungeonskills:xp_bonus`**: `{"percent": 10}`, more XP on the run trees.
 - **`dungeonskills:run_start_points`**: `{"points": 1}`, free points on your class tree at the start of every run.

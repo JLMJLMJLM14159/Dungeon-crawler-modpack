@@ -36,6 +36,8 @@ Rooms replace Endless Generation's built-in placeholder rooms (same file names) 
 - **Spiders and creepers** turn up all over the dungeon, so there's string for bows. A creeper's blast only breaks blocks players can break too (with Locked Blocks: the mine's stone and ore), so it can't blow holes in the dungeon.
 - **Mob drops**: on top of their normal drops, zombies, husks, skeletons and vindicators killed by a player have a 5% chance to drop a random **enchanted book** and a 3% chance to drop an **armour trim smithing template** (each +1% per Looting level). Common trims (coast, dune, wild, sentry) are likelier than rare ones (eye, silence). These four mob loot tables replace the vanilla ones (`data/minecraft/loot_tables/entities/`), so it applies to those mobs everywhere in the world.
 - **Chest loot** is mostly weapon materials: raw ores, ingots, sticks, leather, string, with diamonds and netherite scrap in the vault. **Crying obsidian** (for the Waystone) is rare: 15% of vault chests have 1-2, ore chests and barrels 4%, armory chests 3%. All vanilla items, so they work with Truly Modular, Tetra or plain crafting.
+- **Rings and charms** (Mana Charms): 35% of vault chests and 8% of armory chests have one of the nine, each as likely
+  as the others.
 - **Enchanted books in chests**: armoury chests have a 25% chance of one, supply and rest chests 10%. The vault always has one enchanted at level 15-30 (treasure enchantments like Mending included), and sometimes a second at level 25-30.
 - **The mine** uses a room processor list (`worldgen/processor_list/rooms/room_mine.json`) that turns the placeholder purple wool into stone or ore: coal, iron, copper, gold, redstone, lapis, sometimes diamond. About 4 in 10 blocks are ore.
 - **With Locked Blocks**, the files make plain stone breakable (`data/lockedblocks/tags/blocks/breakable.json`; ores are breakable already). Players can dig through the mine walls to find ores, but the mine's walls and ceiling are deepslate, which stays locked, so they can't dig out. No other room uses plain stone.
@@ -80,11 +82,13 @@ After changing the files, copy the `kubejs` folder into the instance folder. Loo
 [Starter Kit](https://modrinth.com/mod/starter-kit) mod (needs
 [Collective](https://modrinth.com/mod/collective)). Every new player gets, once, on first join:
 
-- leather boots, and a shield in the off hand
-- stone sword, 16 bread, 8 steak
+- leather boots, 16 bread, 8 steak
 - 16 oak planks, 16 sticks, 4 iron ingots (for the work benches)
-- a **Dash Ring** (from the Mana Charms mod, which needs Mana Bar and Curios), already worn in the first ring slot.
-  Press C to dash. Starter Kit fills Curios slots with lines like `'curios:ring:0' : '{Count:1b,id:"manacharms:dash_ring"}',`
+- hotbar slots 1 and 2 are left empty: picking a class and subclass with Dungeon Skills (1.2.0 or newer) fills them.
+  Tank gets an iron longsword, Rogue an iron knife; Bulwark a shield (off hand), Archer a bow and arrows, Shadow a
+  Dash Ring and Wizard a Shockwave Ring (both worn straight away). These are the `dungeonskills:give_item` rewards on
+  the permanent tree, in `tools/make_skills.py` (`PICK_GIFTS`).
+- Starter Kit can also fill Curios slots, with lines like `'curios:ring:0' : '{Count:1b,id:"manacharms:dash_ring"}',`
   in the kit file (`curios:<slot>:<index>`).
 
 Copy the `serilum` folder into your instance's `config` folder (replace Starter Kit's own

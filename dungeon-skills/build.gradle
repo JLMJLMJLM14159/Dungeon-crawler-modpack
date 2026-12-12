@@ -45,6 +45,7 @@ dependencies {
     modImplementation 'maven.modrinth:skills:zfbPzmtb'
     modImplementation 'com.endlessgeneration:endlessgeneration:1.20.1-1.10.0'
     // Truly Modular weapons: read which blade a weapon has. Optional at runtime.
+    modCompileOnly 'maven.modrinth:curios:IPQlZkz1'
     modCompileOnly 'com.deeppockets:deeppockets:1.20.1-1.2.0'
     modCompileOnly 'maven.modrinth:modular-item-api:1.1.49-1.20.1-neoforge'
     testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'

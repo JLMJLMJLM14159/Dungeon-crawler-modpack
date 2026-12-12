@@ -282,6 +282,60 @@
           ]
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:empty",
+          "weight": 828
+        },
+        {
+          "type": "minecraft:item",
+          "name": "manacharms:dash_ring",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
+          "name": "manacharms:leap_ring",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
+          "name": "manacharms:shockwave_ring",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
+          "name": "manacharms:seeker_ring",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
+          "name": "manacharms:bloodthirst_ring",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
+          "name": "manacharms:mending_ring",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
+          "name": "manacharms:mana_crystal",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
+          "name": "manacharms:flowing_charm",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
+          "name": "manacharms:glass_charm",
+          "weight": 8
+        }
+      ]
     }
   ]
 }

@@ -113,15 +113,47 @@ TITLES = {
 # Permanent tree: the class and subclass picks, and perks bought with points from new deepest floors.
 PICKS = [
     # id, title, description, icon, x, y
-    ("tank", "Tank", "Heavy and slow. Opens the Tank tree in runs.", "minecraft:iron_chestplate", -96, 0),
-    ("rogue", "Rogue", "Light and fast. Opens the Rogue tree in runs.", "minecraft:leather_boots", 96, 0),
-    ("tank_bulwark", "Bulwark", "Tank subclass: levels up from melee damage.", "minecraft:shield", -144, 48),
-    ("tank_archer", "Archer", "Tank subclass: levels up from ranged damage.", "minecraft:bow", -96, 48),
-    ("tank_wizard", "Wizard", "Tank subclass: levels up from ring and charm damage.", "minecraft:amethyst_shard", -48, 48),
-    ("rogue_shadow", "Shadow", "Rogue subclass: levels up from melee damage.", "minecraft:wither_skeleton_skull", 48, 48),
-    ("rogue_archer", "Archer", "Rogue subclass: levels up from ranged damage.", "minecraft:bow", 96, 48),
-    ("rogue_wizard", "Wizard", "Rogue subclass: levels up from ring and charm damage.", "minecraft:amethyst_shard", 144, 48),
+    ("tank", "Tank", "Heavy and slow. Opens the Tank tree in runs. Gives an iron longsword.", "minecraft:iron_chestplate", -96, 0),
+    ("rogue", "Rogue", "Light and fast. Opens the Rogue tree in runs. Gives an iron knife.", "minecraft:leather_boots", 96, 0),
+    ("tank_bulwark", "Bulwark", "Tank subclass: levels up from melee damage. Gives a shield.", "minecraft:shield", -144, 48),
+    ("tank_archer", "Archer", "Tank subclass: levels up from ranged damage. Gives a bow and arrows.", "minecraft:bow", -96, 48),
+    ("tank_wizard", "Wizard", "Tank subclass: levels up from ring and charm damage. Gives a Shockwave Ring.", "minecraft:amethyst_shard", -48, 48),
+    ("rogue_shadow", "Shadow", "Rogue subclass: levels up from melee damage. Gives a Dash Ring.", "minecraft:wither_skeleton_skull", 48, 48),
+    ("rogue_archer", "Archer", "Rogue subclass: levels up from ranged damage. Gives a bow and arrows.", "minecraft:bow", 96, 48),
+    ("rogue_wizard", "Wizard", "Rogue subclass: levels up from ring and charm damage. Gives a Shockwave Ring.", "minecraft:amethyst_shard", 144, 48),
 ]
+
+
+def give(item, slot, count=1, fallback=None, miapi_modules=None):
+    """An item handed over when the pick is made (slot: hotbar.0-8, offhand, curios:ring; taken → inventory)."""
+    data = {"item": item, "slot": slot, "count": count}
+    if fallback:
+        data["fallback"] = fallback
+    if miapi_modules:
+        data["miapi_modules"] = miapi_modules
+    return {"type": "dungeonskills:give_item", "data": data}
+
+
+def module(name, material, *subs):
+    """A Truly Modular module (as in its modular_converter files); subs fill its slots 0, 1, ..."""
+    return {"module": name, "moduleData": {"properties": json.dumps({"material": material})},
+            "subModules": {str(i): m for i, m in enumerate(subs)}}
+
+
+# Picking a class or subclass hands over its starting gear (the Starter Kit leaves hotbar slots 1 and 2 free).
+IRON_KNIFE = module("handle_short", "wood", module("blade_dagger", "iron"), module("pommel_round", "iron"))
+IRON_LONGSWORD = module("handle_long", "wood", module("guard_normal", "iron", module("blade_longsword", "iron")),
+                        module("pommel_round", "iron"))
+PICK_GIFTS = {
+    "tank": [give("miapi:modular_longsword", "hotbar.0", fallback="minecraft:iron_sword", miapi_modules=IRON_LONGSWORD)],
+    "rogue": [give("miapi:modular_dagger", "hotbar.0", fallback="minecraft:iron_sword", miapi_modules=IRON_KNIFE)],
+    "tank_bulwark": [give("minecraft:shield", "offhand")],
+    "tank_archer": [give("minecraft:bow", "hotbar.1"), give("minecraft:arrow", "", 32)],
+    "rogue_archer": [give("minecraft:bow", "hotbar.1"), give("minecraft:arrow", "", 32)],
+    "rogue_shadow": [give("manacharms:dash_ring", "curios:ring")],
+    "tank_wizard": [give("manacharms:shockwave_ring", "curios:ring")],
+    "rogue_wizard": [give("manacharms:shockwave_ring", "curios:ring")],
+}
 SUBCLASSES = ("tank_bulwark", "tank_archer", "tank_wizard", "rogue_shadow", "rogue_archer", "rogue_wizard")
 PERKS = [
     ("vitality", "Vitality", "+1 heart", "minecraft:golden_apple", 5, attr(HEALTH, 2)),
@@ -195,7 +227,7 @@ def chains(tree_chains, first_y, roots, attach_to=(), step=-32):
 def permanent():
     defs, skills, pairs, exclusive = {}, {}, [], []
     for sid, title, desc, icon, x, y in PICKS:
-        defs[sid] = definition(title, desc, icon, [])
+        defs[sid] = definition(title, desc, icon, PICK_GIFTS.get(sid, []))
         skill = {"x": x, "y": y, "definition": sid}
         if sid in ("tank", "rogue"):
             skill["root"] = True
