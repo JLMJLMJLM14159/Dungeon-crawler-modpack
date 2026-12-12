@@ -1,4 +1,5 @@
 import os
+import pathlib
 import tempfile
 import unittest
 import zipfile
@@ -77,7 +78,7 @@ class DownloadTest(unittest.TestCase):
             with open(dest, "w") as f:
                 f.write("old")
             with self.assertRaises(Exception):
-                u.download("file://" + os.path.join(d, "missing.zip"), dest)
+                u.download(pathlib.Path(d, "missing.zip").as_uri(), dest)
             self.assertEqual(read(dest), "old")
             self.assertFalse(os.path.exists(dest + ".part"))
 
@@ -88,7 +89,7 @@ class DownloadTest(unittest.TestCase):
                 f.write("<html>")
             dest = os.path.join(d, "x.zip")
             with self.assertRaises(RuntimeError):
-                u.download("file://" + src, dest)
+                u.download(pathlib.Path(src).as_uri(), dest)
             self.assertFalse(os.path.exists(dest))
             self.assertFalse(os.path.exists(dest + ".part"))
 
