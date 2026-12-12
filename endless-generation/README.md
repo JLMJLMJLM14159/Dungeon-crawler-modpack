@@ -96,6 +96,10 @@ Endless Generation posts `com.endlessgeneration.api.DungeonRunEvent`s on the For
 party members, when they come back), `Died` (died in a run) and `Left` (out of the run alive, with a reason:
 `GAVE_UP`, `KICKED`, `LEFT_PARTY`, `LEFT_DUNGEON`, `RUN_OVER`).
 
+Before a run starts it posts `DungeonRunEvent.Starting` (cancellable; `getPlayers()` is everyone coming, the leader
+first). Call `refuse(message)` to stop the run: nothing is built, nobody moves, and the leader sees the message. Dungeon
+Skills uses this to keep players out until they've picked a class.
+
 ### Map
 
 The map is a separate add-on, **Endless Generation Map**. Install it next to this mod to get a chunk-by-chunk map (M) and a minimap of your run. This mod still remembers which rooms you've been in, so the add-on can be added in the middle of a run.

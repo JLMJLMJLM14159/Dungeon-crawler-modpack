@@ -1,0 +1,7 @@
+{
+  "dungeonskills.pick_first": "Pick your class and subclass first: press K",
+  "dungeonskills.pick_first_party": "Not everyone has picked a class and subclass: %s (press K)",
+  "dungeonskills.respec.cost": "Respec costs %s emeralds (from your hotbar)",
+  "dungeonskills.respec.in_dungeon": "You can only respec at the base",
+  "dungeonskills.respec.done": "Your class and perks are reset: press K to pick again"
+}

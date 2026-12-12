@@ -1,6 +1,7 @@
 {
   "endlessgeneration.start.already": "You're already in a run. Use /give-up to leave it.",
   "endlessgeneration.start.no_rooms": "No dungeon rooms found (data/<namespace>/structures/rooms/*.nbt).",
+  "endlessgeneration.start.refused": "The run can't start right now.",
   "endlessgeneration.start.no_start": "Couldn't place a starting room. Check the log for details.",
   "endlessgeneration.start.ok": "Run started. Good luck!",
   "endlessgeneration.giveup.none": "You're not in a run.",

@@ -1,7 +1,12 @@
 package com.endlessgeneration.api;
 
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.network.chat.Component;
+import net.minecraftforge.eventbus.api.Cancelable;
 import net.minecraftforge.eventbus.api.Event;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
 
 /**
  * Posted on MinecraftForge.EVENT_BUS (server side) as players go through a run, for add-ons such as an inventory mod
@@ -20,6 +25,29 @@ public abstract class DungeonRunEvent extends Event {
 
     /** The floor the run is on (for FloorCleared: the new floor). */
     public int getFloor() { return floor; }
+
+    /** A run is about to start for {@code players} (the leader, who started it, first) on {@code floor}. Add-ons can
+     * {@link #refuse} it: nothing is built, nobody moves, and the leader is shown the message. */
+    @Cancelable
+    public static class Starting extends DungeonRunEvent {
+        private final List<ServerPlayer> players;
+        private @Nullable Component message;
+
+        public Starting(ServerPlayer leader, int floor, List<ServerPlayer> players) {
+            super(leader, floor);
+            this.players = List.copyOf(players);
+        }
+
+        public List<ServerPlayer> getPlayers() { return players; }
+
+        /** Stops the run from starting; {@code message} is shown to the leader. */
+        public void refuse(Component message) {
+            this.message = message;
+            setCanceled(true);
+        }
+
+        public @Nullable Component getMessage() { return message; }
+    }
 
     /** The player is now in a run, on {@code floor} (its first floor). */
     public static class Entered extends DungeonRunEvent {

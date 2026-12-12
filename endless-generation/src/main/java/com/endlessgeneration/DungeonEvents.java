@@ -88,6 +88,16 @@ public final class DungeonEvents {
             }
             others.add(mp);
         }
+        List<ServerPlayer> everyone = new java.util.ArrayList<>();
+        everyone.add(player);
+        everyone.addAll(others);
+        DungeonRunEvent.Starting starting = new DungeonRunEvent.Starting(player,
+                Checkpoints.startFloor(data.checkpoint(player.getUUID())), everyone);
+        if (MinecraftForge.EVENT_BUS.post(starting)) {
+            ctx.getSource().sendFailure(starting.getMessage() != null ? starting.getMessage()
+                    : Component.translatable("endlessgeneration.start.refused"));
+            return 0;
+        }
         ServerLevel dungeon = server.getLevel(EndlessGeneration.DUNGEON);
         List<RoomLibrary.RoomTemplate> library = RoomLibrary.load(server);
         if (dungeon == null || library.isEmpty()) {
@@ -113,9 +123,6 @@ public final class DungeonEvents {
             return 0;
         }
         run.spawn = spawn;
-        List<ServerPlayer> everyone = new java.util.ArrayList<>();
-        everyone.add(player);
-        everyone.addAll(others);
         for (ServerPlayer p : everyone) {
             run.members.add(p.getUUID());
             run.seenFloor.put(p.getUUID(), run.floor);
