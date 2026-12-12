@@ -74,6 +74,8 @@ jobs:
 
       - name: Build the Linux program
         if: steps.tag.outputs.kind == 'tool'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}  # the smoke test asks GitHub's API; shared runners hit the anonymous limit
         run: .github/scripts/build-tool.sh "${{ steps.tag.outputs.folder }}" "${{ steps.tag.outputs.version }}" linux-dist
 
       - name: Keep it for the release job
@@ -143,6 +145,8 @@ jobs:
 
       - name: Build the Windows exe
         if: steps.tag.outputs.kind == 'tool'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           .github/scripts/build-tool.sh "${{ steps.tag.outputs.folder }}" "${{ steps.tag.outputs.version }}" dist
           cp $(ls "${{ steps.tag.outputs.folder }}"/*.py | grep -v '/test_') dist/

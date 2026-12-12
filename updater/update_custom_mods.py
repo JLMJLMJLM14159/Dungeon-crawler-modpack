@@ -42,7 +42,10 @@ def version_key(v):
 
 
 def get_json(url):
-    req = urllib.request.Request(url, headers=HEADERS)
+    headers = dict(HEADERS)
+    if os.environ.get("GITHUB_TOKEN"):  # optional: a token raises GitHub's rate limit (used by the release builds)
+        headers["Authorization"] = "Bearer " + os.environ["GITHUB_TOKEN"]
+    req = urllib.request.Request(url, headers=headers)
     with urllib.request.urlopen(req, timeout=30) as r:
         return json.load(r), r.headers.get("Link", "")
 
