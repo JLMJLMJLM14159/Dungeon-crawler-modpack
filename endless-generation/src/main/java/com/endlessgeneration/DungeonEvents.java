@@ -81,7 +81,7 @@ public final class DungeonEvents {
         long tClear = System.nanoTime();
 
         Run run = new Run(player.getUUID(), slot, dungeon.getRandom().nextLong());
-        run.beginFloor(1, area, run.seed);
+        run.beginFloor(Checkpoints.startFloor(data.checkpoint(player.getUUID())), area, run.seed);
         BlockPos spawn;
         try {
             spawn = Planner.startRun(dungeon, run, library);
@@ -102,6 +102,7 @@ public final class DungeonEvents {
         long tBuild = System.nanoTime();
         player.teleportTo(dungeon, spawn.getX() + 0.5, spawn.getY(), spawn.getZ() + 0.5, player.getYRot(), 0);
         startRoom.visited = true;
+        Refill.apply(player);
         long tEnd = System.nanoTime();
         EndlessGeneration.LOGGER.info("Started a run for {} in {} ms (rooms list {} ms, clearing {} old rooms {} ms, building {} rooms {} ms, teleport {} ms)",
                 player.getGameProfile().getName(), (tEnd - t0) / 1_000_000, (tLib - t0) / 1_000_000, pending,
@@ -137,6 +138,11 @@ public final class DungeonEvents {
     }
 
     private static void sendHome(ServerPlayer player, DungeonData data) {
+        goHome(player, data);
+        Refill.apply(player);
+    }
+
+    private static void goHome(ServerPlayer player, DungeonData data) {
         MinecraftServer server = player.getServer();
         if (Config.RETURN_TO_START_POINT.get()) {
             DungeonData.ReturnPoint rp = data.returnPoints.get(player.getUUID());
@@ -175,6 +181,7 @@ public final class DungeonEvents {
             DEATHS.put(player.getUUID(), new DeathSnapshot(player.getInventory().save(new ListTag()),
                     player.experienceLevel, player.experienceProgress, player.totalExperience));
         }
+        REFILL_ON_RESPAWN.add(player.getUUID());
         player.sendSystemMessage(Component.translatable("endlessgeneration.end.death", run.floor, run.deepest));
         endRun(data, run);
     }
@@ -187,6 +194,13 @@ public final class DungeonEvents {
     @SubscribeEvent
     public static void onXpDrop(LivingExperienceDropEvent event) {
         if (event.getEntity() instanceof ServerPlayer p && DEATHS.containsKey(p.getUUID())) event.setCanceled(true);
+    }
+
+    private static final java.util.Set<java.util.UUID> REFILL_ON_RESPAWN = new java.util.HashSet<>();
+
+    @SubscribeEvent
+    public static void onRespawn(PlayerEvent.PlayerRespawnEvent event) {
+        if (event.getEntity() instanceof ServerPlayer p && REFILL_ON_RESPAWN.remove(p.getUUID())) Refill.apply(p);
     }
 
     /** Respawn: give back what they had (only when keepInventoryOnDeath is on). Respawning itself sends them home. */
@@ -400,6 +414,7 @@ public final class DungeonEvents {
         Planner.expand(level, run, start, library);
         start.visited = true;
         player.teleportTo(level, spawn.getX() + 0.5, spawn.getY(), spawn.getZ() + 0.5, player.getYRot(), 0);
+        Refill.apply(player);
         data.setDirty();
         EndlessGeneration.LOGGER.info("{} went down to floor {}", player.getGameProfile().getName(), run.floor);
         showFloor(player, run);

@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["CDC", "DND", "CDC"],
+  "key": {
+    "C": { "item": "minecraft:crying_obsidian" },
+    "D": { "item": "minecraft:diamond_block" },
+    "N": { "item": "minecraft:nether_star" }
+  },
+  "result": { "item": "endlessgeneration:waystone" }
+}

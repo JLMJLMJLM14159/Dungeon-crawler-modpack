@@ -32,7 +32,10 @@ public class EndlessGeneration {
 
     public EndlessGeneration() {
         ModLoadingContext.get().registerConfig(ModConfig.Type.SERVER, Config.SPEC);
-        WeightedReplaceProcessor.PROCESSORS.register(FMLJavaModLoadingContext.get().getModEventBus());
+        var modBus = FMLJavaModLoadingContext.get().getModEventBus();
+        WeightedReplaceProcessor.PROCESSORS.register(modBus);
+        ModItems.ITEMS.register(modBus);
+        modBus.addListener(ModItems::addToTabs);
         MinecraftForge.EVENT_BUS.register(DungeonEvents.class);
     }
 }

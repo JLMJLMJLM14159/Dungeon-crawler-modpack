@@ -19,6 +19,10 @@ public final class Config {
                     "true: back to the exact spot where you started the run.")
             .define("returnToStartPoint", false);
 
+    public static final ForgeConfigSpec.BooleanValue REFILL = BUILDER
+            .comment("Refill health, hunger and mana (Mana Bar) when entering the dungeon, going down a floor and going home.")
+            .define("refillBetweenFloors", true);
+
     // ------------------------------------------------------------------ floors
 
     public static final ForgeConfigSpec.IntValue FLOOR_SIZE = BUILDER

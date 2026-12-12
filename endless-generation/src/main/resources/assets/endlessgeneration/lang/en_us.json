@@ -14,5 +14,10 @@
   "endlessgeneration.floor.subtitle": "Find the boss room and kill the boss",
   "endlessgeneration.boss.awake": "The boss of floor %s is here! Kill it to open the way down.",
   "endlessgeneration.boss.locked": "The door slams shut behind you.",
-  "endlessgeneration.boss.dead": "The boss is dead! Stand on the %s in the middle of the room to go down to floor %s."
+  "endlessgeneration.boss.dead": "The boss is dead! Stand on the %s in the middle of the room to go down to floor %s.",
+  "item.endlessgeneration.waystone": "Waystone",
+  "endlessgeneration.waystone.tooltip": "Right-click in the dungeon, deeper than your checkpoint: your runs start on that floor from now on. Used up.",
+  "endlessgeneration.waystone.set": "Checkpoint set: your runs now start on floor %s.",
+  "endlessgeneration.waystone.not_deeper": "Your runs already start on floor %s. Go deeper first.",
+  "endlessgeneration.waystone.no_run": "Use it in the dungeon, during a run."
 }

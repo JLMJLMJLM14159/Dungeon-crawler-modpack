@@ -41,7 +41,16 @@ On a dedicated server, set `enable-command-block=true` in `server.properties`.
 - **Every floor is harder**: all dungeon mobs, bosses included, get +25% health (`mobHealthPerFloor`) and
   +15% attack damage (`mobDamagePerFloor`) for each floor after the first.
 - Depth (shown in messages and on the map) counts from the current floor's start room.
-- **Dying ends the run.** The next run starts again on floor 1.
+- **Dying ends the run.** The next run starts again on floor 1, or on your checkpoint floor (see Waystone).
+- **Refills**: entering the dungeon, going down a floor and going home refill your health, hunger and (with Mana Bar)
+  mana. Turn this off with `refillBetweenFloors = false`.
+
+### Waystone (checkpoints)
+
+A **Waystone** is crafted from a nether star (each floor's wither drops one) in the middle, 4 diamond blocks on the
+sides and 4 crying obsidian in the corners. Right-click it in the dungeon on a floor deeper than your checkpoint: it's
+used up, and from then on your runs start on that floor, at that floor's difficulty. It does nothing (and isn't used
+up) on floor 1, outside a run, or on a floor no deeper than your checkpoint.
 - **Where floors are built:** each player has two areas of the dungeon dimension, 16,384 blocks apart. Floors take
   turns between them. When you go down, the next floor is built fresh in the other area and the floor you left is
   wiped back to air in the background, so the dimension never fills up with old floors. (The dimension can't be

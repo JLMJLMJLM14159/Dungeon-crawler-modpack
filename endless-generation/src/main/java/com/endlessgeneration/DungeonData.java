@@ -35,10 +35,21 @@ public final class DungeonData extends SavedData {
     public final Deque<BoundingBox> pendingClear = new ArrayDeque<>();
     /** Players whose run ended while they were offline: tell them next time they join. */
     public final Set<UUID> endedWhileAway = new HashSet<>();
+    /** Each player's checkpoint floor (set with a Waystone). Missing = none: runs start on floor 1. */
+    public final Map<UUID, Integer> checkpoints = new HashMap<>();
 
     public static DungeonData get(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(
                 DungeonData::load, DungeonData::new, EndlessGeneration.MOD_ID);
+    }
+
+    /** The run a player is in, or null. */
+    public Run runOf(UUID player) {
+        return runs.get(player);
+    }
+
+    public int checkpoint(UUID player) {
+        return checkpoints.getOrDefault(player, 0);
     }
 
     public int slotFor(UUID player) {
@@ -83,6 +94,9 @@ public final class DungeonData extends SavedData {
             away.add(a);
         }
         tag.put("endedWhileAway", away);
+        CompoundTag cps = new CompoundTag();
+        checkpoints.forEach((id, floor) -> cps.putInt(id.toString(), floor));
+        tag.put("checkpoints", cps);
         return tag;
     }
 
@@ -107,6 +121,8 @@ public final class DungeonData extends SavedData {
         for (Tag t : tag.getList("endedWhileAway", Tag.TAG_COMPOUND)) {
             data.endedWhileAway.add(((CompoundTag) t).getUUID("id"));
         }
+        CompoundTag cps = tag.getCompound("checkpoints");
+        for (String key : cps.getAllKeys()) data.checkpoints.put(UUID.fromString(key), cps.getInt(key));
         return data;
     }
 }
