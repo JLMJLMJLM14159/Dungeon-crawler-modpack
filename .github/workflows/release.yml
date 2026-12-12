@@ -128,9 +128,12 @@ jobs:
         working-directory: example-dungeon
         run: |
           mkdir -p ../dist
-          zip -qr ../dist/example-dungeon-kubejs.zip kubejs
+          # Same files -> same zip (fixed dates, sorted, no extra attributes), so the updater can tell from the
+          # file's sha256 that nothing changed and doesn't ask to reinstall it.
+          find kubejs config -exec touch -h -d '2026-01-01 00:00:00 UTC' {} +
+          find kubejs -type f | LC_ALL=C sort | TZ=UTC zip -qX ../dist/example-dungeon-kubejs.zip -@
           cp template/forcedtemplateworld.zip ../dist/
-          (cd config && zip -qr ../../dist/example-dungeon-configs.zip .)
+          (cd config && find . -type f | sed 's#^\./##' | LC_ALL=C sort | TZ=UTC zip -qX ../../dist/example-dungeon-configs.zip -@)
 
       - name: Set up Python
         if: steps.tag.outputs.kind == 'tool'

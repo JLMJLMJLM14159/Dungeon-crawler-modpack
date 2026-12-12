@@ -55,10 +55,22 @@ it with the game closed:
   once with `chmod +x update_custom_mods`, then run `./update_custom_mods` in a terminal in that folder.
 - Anywhere with Python 3: `python update_custom_mods.py`.
 
-- For each custom mod jar in `mods/` with a newer release, it downloads the new jar, then deletes the old one.
-- Custom mods that have a release but aren't installed are listed, and it asks before installing each one
-  ("Mod Exact Spawn is not installed, do you want to install it? (y/N)"; Enter means no).
-- It never touches other mods. `--check` only lists what's out of date or missing, and changes nothing.
+It asks `(y/N)` before every change (Enter means no), so nothing is replaced unless you say yes:
+
+- **Mods**: for each custom mod jar in `mods/` with a newer release, it asks, downloads the new jar, then deletes the
+  old one. Custom mods that have a release but aren't installed are listed, and it asks before installing each one.
+  It never touches other mods.
+- **Example dungeon files**, each put in its place:
+  - the KubeJS files are unzipped into the instance folder (`kubejs/...`). If a new version no longer has a file,
+    the old copy is deleted, but only files the updater put there itself; your own KubeJS scripts are never touched.
+    The dungeon's own files are overwritten, so edits to them are lost on update.
+  - the base template world replaces `config/forcedtemplateworld.zip` (worlds you've already made aren't touched).
+  - the configs (Starter Kit kit, TES settings) are unzipped into `config/`; files it replaces are kept as `.bak`.
+- **Tools**: a newer Mod Updater is saved next to this one as `update_custom_mods-<version>` (a running program
+  can't replace itself; delete the old one and rename the new one). The mrpack maker is saved next to the updater.
+- What it installed is recorded in `dungeon-updater.json` in the instance folder, so it only asks again when
+  something newer is out. A release whose file is the same as the one you have doesn't count as newer.
+- `--check` only lists what's out of date or missing, and changes nothing. `--yes` answers yes to everything.
 - Releases named `updater-<version>` build the Windows exe and the Linux program; the version must match
   `__version__` in the script.
 

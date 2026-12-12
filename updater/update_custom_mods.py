@@ -10,9 +10,14 @@ folder (the one with the `mods` folder in it) and run it with the game closed:
     python update_custom_mods.py --check    (only say what's out of date or missing, change nothing)
     update_custom_mods.exe [--check]        (the exe, from a terminal)
 
-For every custom mod jar in mods/ (e.g. mods/manacharms-1.20.1-1.1.0.jar) it looks for a newer release. If there is
-one, it downloads the new jar first and only then deletes the old one. Custom mods that have a release but aren't
-installed are listed, and it asks before installing each one. Other mods are never touched.
+It asks (y/N) before every change:
+- custom mod jars in mods/ with a newer release are updated (new jar downloaded first, old one deleted after);
+  custom mods that have a release but aren't installed can be installed. Other mods are never touched.
+- the example dungeon's KubeJS files (unzipped into the instance folder), base template world (config/) and configs
+  (config/, old files kept as .bak), a newer version of this updater (saved next to it) and the mrpack maker.
+What it installed besides mods is recorded in dungeon-updater.json in the instance folder.
+    --check   only say what's out of date or missing, change nothing
+    --yes     answer yes to everything
 (If it's put inside the mods folder itself, it uses that folder.) Needs only Python 3 (no extra packages).
 """
 import json
@@ -20,13 +25,15 @@ import os
 import re
 import sys
 import urllib.request
+from datetime import date
 
-__version__ = "1.1.1"  # the release workflow checks this against the updater-<version> tag
+__version__ = "1.2.0"  # the release workflow checks this against the updater-<version> tag
 
 REPO = "JLMJLMJLM14159/Dungeon-crawler-modpack"
 API = f"https://api.github.com/repos/{REPO}/releases?per_page=100"
 HEADERS = {"User-Agent": "dungeon-crawler-mod-updater", "Accept": "application/vnd.github+json"}
 # Custom mod jars are named <modid>-1.20.1-<version>.jar
+RECORD = "dungeon-updater.json"  # in the instance folder: what non-mod downloads are installed
 JAR = re.compile(r"^([a-z0-9_]+)-1\.20\.1-(\d+(?:\.\d+)*)\.jar$")
 
 
@@ -90,7 +97,8 @@ def program_name(base):
 
 
 def latest_extras(releases, name_for=program_name):
-    """{asset name: (version, download url, release title)} for the newest release of each non-mod download."""
+    """{asset name: (version, download url, release title, sha256 digest or None)} for the newest release of each
+    non-mod download."""
     wanted = set(EXTRAS) | {name_for(base) for base in TOOLS}
     latest = {}
     for rel in releases:
@@ -101,8 +109,19 @@ def latest_extras(releases, name_for=program_name):
         for asset in rel.get("assets", []):
             name = asset["name"]
             if name in wanted and (name not in latest or version_key(ver) > version_key(latest[name][0])):
-                latest[name] = (ver, asset["browser_download_url"], (rel.get("name") or rel["tag_name"]).strip())
+                latest[name] = (ver, asset["browser_download_url"], (rel.get("name") or rel["tag_name"]).strip(),
+                                asset.get("digest"))
     return latest
+
+
+def extra_status(entry, ver, digest):
+    """"new", "out of date" or "up to date" for a non-mod download, given its record entry (or None).
+    The same file in a newer release (same sha256) counts as up to date, so nothing is reinstalled for nothing."""
+    if not entry or not entry.get("version"):
+        return "new"
+    if digest and entry.get("sha256") == digest:
+        return "up to date"
+    return "up to date" if version_key(entry["version"]) >= version_key(ver) else "out of date"
 
 
 def load_record(path):
@@ -168,24 +187,79 @@ def unzip_into(zip_path, dest, old_files, backup):
     return sorted(written)
 
 
-def download(url, dest):
+def download(url, dest, must_be_zip=True):
+    """Downloads to dest.part and only then renames it to dest, so a failed download never replaces anything."""
     tmp = dest + ".part"
     req = urllib.request.Request(url, headers={"User-Agent": HEADERS["User-Agent"]})
-    with urllib.request.urlopen(req, timeout=120) as r, open(tmp, "wb") as f:
-        while True:
-            chunk = r.read(65536)
-            if not chunk:
-                break
-            f.write(chunk)
-    with open(tmp, "rb") as f:
-        if f.read(2) != b"PK":  # a jar is a zip
+    try:
+        with urllib.request.urlopen(req, timeout=120) as r, open(tmp, "wb") as f:
+            while True:
+                chunk = r.read(65536)
+                if not chunk:
+                    break
+                f.write(chunk)
+        if must_be_zip:
+            with open(tmp, "rb") as f:
+                if f.read(2) != b"PK":  # jars and zips are zips
+                    raise RuntimeError("the download isn't a zip or jar")
+    except BaseException:
+        if os.path.exists(tmp):
             os.remove(tmp)
-            raise RuntimeError("the download isn't a jar")
+        raise
     os.replace(tmp, dest)
+
+
+def ask(question, auto_yes, interactive):
+    if auto_yes:
+        print(f"  {question} yes (--yes)")
+        return True
+    if not interactive:
+        print("                 (no terminal to ask in; skipped)")
+        return False
+    try:
+        answer = input(f"  {question} (y/N) ").strip().lower()
+    except EOFError:
+        answer = ""
+    return answer in ("y", "yes")
+
+
+def make_executable(path):
+    if os.name != "nt" and not path.endswith(".py"):
+        os.chmod(path, 0o755)
+
+
+def install_extra(asset, url, ver, instance, here, record):
+    """Puts one non-mod download in its place and returns its new record entry."""
+    kind = EXTRAS.get(asset)
+    entry = {"version": ver, "date": date.today().isoformat()}
+    if kind in ("unzip-instance", "unzip-config"):
+        dest = instance if kind == "unzip-instance" else os.path.join(instance, "config")
+        os.makedirs(dest, exist_ok=True)
+        tmp = os.path.join(instance, ".dungeon-updater-" + asset)
+        download(url, tmp)
+        try:
+            old = record.get(asset, {}).get("files", [])
+            entry["files"] = unzip_into(tmp, dest, old, backup=(kind == "unzip-config"))
+        finally:
+            os.remove(tmp)
+        where = "the instance folder" if kind == "unzip-instance" else "config"
+        print(f"                 installed {len(entry['files'])} files into {where}")
+    elif kind == "config-file":
+        os.makedirs(os.path.join(instance, "config"), exist_ok=True)
+        download(url, os.path.join(instance, "config", asset))
+        print(f"                 saved config/{asset}")
+    elif asset.startswith("mrpack_maker"):
+        dest = os.path.join(here, asset)
+        download(url, dest, must_be_zip=False)
+        make_executable(dest)
+        print(f"                 saved {asset}")
+    return entry
 
 
 def main():
     check_only = "--check" in sys.argv
+    auto_yes = "--yes" in sys.argv
+    interactive = sys.stdin is not None and sys.stdin.isatty()
     if getattr(sys, "frozen", False):
         here = os.path.dirname(os.path.abspath(sys.executable))  # the exe: its own folder, not the unpack folder
     else:
@@ -197,13 +271,15 @@ def main():
         else:
             print(f"No mods folder next to this script ({here}). Put it in the modpack's root folder.")
             return 1
+    instance = os.path.dirname(folder)
     print(f"Dungeon Crawler mod updater {__version__}")
     print("Mods folder:", folder)
     try:
-        latest = latest_mods(fetch_releases())
+        releases = fetch_releases()
     except Exception as e:
         print(f"Couldn't reach GitHub: {e}")
         return 1
+    latest = latest_mods(releases)
 
     installed = {}  # modid -> [(version, filename)]
     for name in os.listdir(folder):
@@ -215,51 +291,41 @@ def main():
     for modid in sorted(installed):
         have = sorted(installed[modid], key=lambda t: version_key(t[0]))
         newest_have = have[-1][0]
-        ver, jar, url, _ = latest[modid]
+        ver, jar, url, name = latest[modid]
         if version_key(newest_have) >= version_key(ver) and len(have) == 1:
-            print(f"  up to date   {modid} {newest_have}")
+            print(f"  up to date     {modid} {newest_have}")
             continue
         if version_key(newest_have) >= version_key(ver):
             # Two versions of the same mod: keep the newest, remove the rest.
-            print(f"  duplicates   {modid}: keeping {have[-1][1]}")
+            print(f"  duplicates     {modid}: keeping {have[-1][1]}")
             if not check_only:
                 for _, old in have[:-1]:
                     os.remove(os.path.join(folder, old))
-                    print(f"               deleted {old}")
+                    print(f"                 deleted {old}")
             continue
-        print(f"  OUT OF DATE  {modid} {newest_have} -> {ver}")
-        if check_only:
+        print(f"  OUT OF DATE    {name} ({modid} {newest_have} -> {ver})")
+        if check_only or not ask(f"Update {name} to {ver}?", auto_yes, interactive):
             continue
         try:
             download(url, os.path.join(folder, jar))
         except Exception as e:
-            print(f"               download failed ({e}); kept the old version")
+            print(f"                 download failed ({e}); kept the old version")
             failed += 1
             continue
         for _, old in have:
             if old != jar:
                 os.remove(os.path.join(folder, old))
-                print(f"               deleted {old}")
-        print(f"               downloaded {jar}")
+                print(f"                 deleted {old}")
+        print(f"                 downloaded {jar}")
         updated += 1
 
     missing = sorted(m for m in latest if m not in installed)
     if missing:
         print()
-        interactive = sys.stdin is not None and sys.stdin.isatty()
         for modid in missing:
             ver, jar, url, name = latest[modid]
             print(f"  NOT INSTALLED  {name} ({modid} {ver})")
-            if check_only:
-                continue
-            if not interactive:
-                print("                 (no terminal to ask in; skipped)")
-                continue
-            try:
-                answer = input(f"  Mod {name} is not installed, do you want to install it? (y/N) ").strip().lower()
-            except EOFError:
-                answer = ""
-            if answer not in ("y", "yes"):
+            if check_only or not ask(f"Mod {name} is not installed, do you want to install it?", auto_yes, interactive):
                 continue
             try:
                 download(url, os.path.join(folder, jar))
@@ -269,11 +335,67 @@ def main():
                 print(f"                 download failed ({e})")
                 failed += 1
 
+    # Everything that isn't a mod: the example dungeon's files and the tools.
+    record_path = os.path.join(instance, RECORD)
+    record = load_record(record_path)
+    extras = latest_extras(releases)
+    others = 0
+    print()
+    print(f"Other downloads (recorded in {RECORD}):")
+    for asset in list(EXTRAS) + [program_name(base) for base in TOOLS]:
+        if asset not in extras:
+            continue
+        ver, url, _, digest = extras[asset]
+        base = asset.split(".")[0]
+        label = EXTRA_NAMES.get(asset) or TOOLS.get(base, asset)
+        entry = {"version": __version__} if base == "update_custom_mods" else record.get(asset)
+        status = extra_status(entry, ver, digest)
+        have = entry.get("version") if entry else None
+        if status == "up to date":
+            print(f"  up to date     {label} {have}")
+            continue
+        print(f"  {status.upper():<13}  {label} " + (f"{have} -> {ver}" if have else ver))
+        if check_only:
+            continue
+        if base == "update_custom_mods":
+            new_name = f"update_custom_mods-{ver}" + asset[len(base):]
+            if not ask(f"Download Mod Updater {ver}? It's saved next to this one as {new_name}.", auto_yes, interactive):
+                continue
+            try:
+                dest = os.path.join(here, new_name)
+                download(url, dest, must_be_zip=False)
+                make_executable(dest)
+                print(f"                 saved {new_name}: close this one, delete it and rename the new one to {asset}")
+                others += 1
+            except Exception as e:
+                print(f"                 download failed ({e})")
+                failed += 1
+            continue
+        if asset == "example-dungeon-configs.zip":
+            question = (f"Install {label} {ver}? It replaces your Starter Kit kit and TES config files "
+                        f"(the old ones are kept as .bak).")
+        elif asset == "forcedtemplateworld.zip":
+            question = f"Install {label} {ver}? It replaces config/forcedtemplateworld.zip (your worlds aren't touched)."
+        else:
+            question = f"Install {label} {ver}?"
+        if not ask(question, auto_yes, interactive):
+            continue
+        try:
+            record[asset] = install_extra(asset, url, ver, instance, here, record)
+            if digest:
+                record[asset]["sha256"] = digest
+            save_record(record_path, record)
+            others += 1
+        except Exception as e:
+            print(f"                 failed ({e}); nothing was changed for it")
+            failed += 1
+
     print()
     if check_only:
         print("Check only: nothing was changed.")
     else:
-        print(f"Done: {updated} updated, {added} installed" + (f", {failed} failed" if failed else "") + ".")
+        print(f"Done: {updated} updated, {added} installed, {others} other downloads"
+              + (f", {failed} failed" if failed else "") + ".")
     return 1 if failed else 0
 
 

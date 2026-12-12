@@ -70,6 +70,29 @@ class UnzipTest(unittest.TestCase):
         self.assertTrue(os.path.exists(outside))
 
 
+class DownloadTest(unittest.TestCase):
+    def test_failed_download_leaves_old_file(self):
+        with tempfile.TemporaryDirectory() as d:
+            dest = os.path.join(d, "forcedtemplateworld.zip")
+            with open(dest, "w") as f:
+                f.write("old")
+            with self.assertRaises(Exception):
+                u.download("file://" + os.path.join(d, "missing.zip"), dest)
+            self.assertEqual(read(dest), "old")
+            self.assertFalse(os.path.exists(dest + ".part"))
+
+    def test_not_a_zip_refused(self):
+        with tempfile.TemporaryDirectory() as d:
+            src = os.path.join(d, "page.html")
+            with open(src, "w") as f:
+                f.write("<html>")
+            dest = os.path.join(d, "x.zip")
+            with self.assertRaises(RuntimeError):
+                u.download("file://" + src, dest)
+            self.assertFalse(os.path.exists(dest))
+            self.assertFalse(os.path.exists(dest + ".part"))
+
+
 class RecordTest(unittest.TestCase):
     def test_bad_record_is_empty(self):
         with tempfile.TemporaryDirectory() as d:
@@ -90,7 +113,8 @@ class RecordTest(unittest.TestCase):
 
 def release(tag, *assets):
     return {"tag_name": tag, "name": tag, "assets": [
-        {"name": a, "browser_download_url": f"https://example.invalid/{tag}/{a}"} for a in assets]}
+        {"name": a, "browser_download_url": f"https://example.invalid/{tag}/{a}", "digest": f"sha256:{tag}-{a}"}
+        for a in assets]}
 
 
 class LatestExtrasTest(unittest.TestCase):
@@ -110,10 +134,31 @@ class LatestExtrasTest(unittest.TestCase):
         self.assertNotIn("update_custom_mods.py", extras)
         self.assertNotIn("quickloot-1.20.1-1.0.3.jar", extras)
 
+    def test_latest_extras_has_digest(self):
+        extras = u.latest_extras(self.RELEASES, lambda base: base + ".exe")
+        self.assertEqual(extras["forcedtemplateworld.zip"][3], "sha256:example-dungeon-1.0.10-forcedtemplateworld.zip")
+
     def test_latest_mods_unchanged(self):
         mods = u.latest_mods(self.RELEASES)
         self.assertEqual(list(mods), ["quickloot"])
         self.assertEqual(mods["quickloot"][0], "1.0.3")
+
+
+class StatusTest(unittest.TestCase):
+    def test_not_recorded_is_new(self):
+        self.assertEqual(u.extra_status(None, "1.0.11", "sha256:a"), "new")
+
+    def test_older_version_different_file_is_out_of_date(self):
+        self.assertEqual(u.extra_status({"version": "1.0.10", "sha256": "sha256:a"}, "1.0.11", "sha256:b"), "out of date")
+
+    def test_same_file_in_newer_release_is_up_to_date(self):
+        self.assertEqual(u.extra_status({"version": "1.0.10", "sha256": "sha256:a"}, "1.0.11", "sha256:a"), "up to date")
+
+    def test_same_version_is_up_to_date(self):
+        self.assertEqual(u.extra_status({"version": "1.0.11"}, "1.0.11", None), "up to date")
+
+    def test_no_digest_falls_back_to_version(self):
+        self.assertEqual(u.extra_status({"version": "1.0.10"}, "1.0.11", None), "out of date")
 
 
 if __name__ == "__main__":
