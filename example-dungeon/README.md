@@ -8,6 +8,8 @@ An example dungeon for Endless Generation 1.6.0+ (Forge 1.20.1), as KubeJS data 
 
 Needs [KubeJS](https://modrinth.com/mod/kubejs) (Forge 1.20.1). Unzip `example-dungeon-kubejs.zip` into the instance folder (next to `mods` and `config`): the files go into `kubejs/data/`, which KubeJS loads like a datapack in every world, so nothing goes in the world's `datapacks` folder.
 
+It also changes the **title screen background** to the inside of the mine, with a zombie miner and a skeleton looking at you (`kubejs/assets/minecraft/textures/gui/title/background/panorama_0.png` to `panorama_5.png`). Delete those six files to get Minecraft's own background back; a resource pack with its own panorama also wins over them.
+
 Rooms replace Endless Generation's built-in placeholder rooms (same file names) and add three new ones.
 
 | Room | Mobs | Chests |
