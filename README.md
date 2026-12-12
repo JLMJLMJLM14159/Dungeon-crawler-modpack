@@ -76,8 +76,8 @@ It asks `(y/N)` before every change (Enter means no), so nothing is replaced unl
     The dungeon's own files are overwritten, so edits to them are lost on update.
   - the base template world replaces `config/forcedtemplateworld.zip` (worlds you've already made aren't touched).
   - the configs (Starter Kit kit, TES settings) are unzipped into `config/`; files it replaces are kept as `.bak`.
-- **Tools**: a newer Mod Updater is saved next to this one as `update_custom_mods-<version>` (a running program
-  can't replace itself; delete the old one and rename the new one). The mrpack maker is saved next to the updater.
+- **Tools**: a newer Mod Updater replaces this one (it's used from the next run; the old copy is moved aside as
+  `.old` and deleted then). The mrpack maker is saved next to the updater.
 - What it installed is recorded in `dungeon-updater.json` in the instance folder, so it only asks again when
   something newer is out. A release whose file is the same as the one you have doesn't count as newer.
 - `--check` only lists what's out of date or missing, and changes nothing. `--yes` answers yes to everything.

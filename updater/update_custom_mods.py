@@ -14,7 +14,7 @@ It asks (y/N) before every change:
 - custom mod jars in mods/ with a newer release are updated (new jar downloaded first, old one deleted after);
   custom mods that have a release but aren't installed can be installed. Other mods are never touched.
 - the example dungeon's KubeJS files (unzipped into the instance folder), base template world (config/) and configs
-  (config/, old files kept as .bak), a newer version of this updater (saved next to it) and the mrpack maker.
+  (config/, old files kept as .bak), a newer version of this updater (it replaces itself) and the mrpack maker.
 What it installed besides mods is recorded in dungeon-updater.json in the instance folder.
     --check   only say what's out of date or missing, change nothing
     --yes     answer yes to everything
@@ -27,7 +27,7 @@ import sys
 import urllib.request
 from datetime import date
 
-__version__ = "1.2.0"  # the release workflow checks this against the updater-<version> tag
+__version__ = "1.3.0"  # the release workflow checks this against the updater-<version> tag
 
 REPO = "JLMJLMJLM14159/Dungeon-crawler-modpack"
 API = f"https://api.github.com/repos/{REPO}/releases?per_page=100"
@@ -231,6 +231,31 @@ def make_executable(path):
         os.chmod(path, 0o755)
 
 
+def replace_self(me, new):
+    """
+    Puts the downloaded new version (new) in place of this running updater (me). A running exe can't be overwritten
+    on Windows but it can be renamed, so this one moves aside to <me>.old (deleted on the next run) first. If the swap
+    fails, the old one is put back.
+    """
+    old = me + ".old"
+    if os.path.exists(old):
+        os.remove(old)
+    os.replace(me, old)
+    try:
+        os.replace(new, me)
+    except OSError:
+        os.replace(old, me)
+        raise
+
+
+def cleanup_old(me):
+    """Deletes the version that replace_self moved aside last time, if it's there."""
+    try:
+        os.remove(me + ".old")
+    except OSError:
+        pass
+
+
 def install_extra(asset, url, ver, instance, here, record):
     """Puts one non-mod download in its place and returns its new record entry."""
     kind = EXTRAS.get(asset)
@@ -264,9 +289,11 @@ def main():
     auto_yes = "--yes" in sys.argv
     interactive = sys.stdin is not None and sys.stdin.isatty()
     if getattr(sys, "frozen", False):
-        here = os.path.dirname(os.path.abspath(sys.executable))  # the exe: its own folder, not the unpack folder
+        me = os.path.abspath(sys.executable)  # the exe: its own path, not the unpack folder
     else:
-        here = os.path.dirname(os.path.abspath(__file__))
+        me = os.path.abspath(__file__)
+    here = os.path.dirname(me)
+    cleanup_old(me)
     folder = os.path.join(here, "mods")
     if not os.path.isdir(folder):
         if os.path.basename(here).lower() == "mods" or any(JAR.match(n) for n in os.listdir(here)):
@@ -361,18 +388,20 @@ def main():
         if check_only:
             continue
         if base == "update_custom_mods":
-            new_name = f"update_custom_mods-{ver}" + asset[len(base):]
-            if not ask(f"Download Mod Updater {ver}? It's saved next to this one as {new_name}.", auto_yes, interactive):
+            if not ask(f"Update the Mod Updater to {ver}? It replaces this one.", auto_yes, interactive):
                 continue
+            tmp = os.path.join(here, ".update_custom_mods-new" + asset[len(base):])
             try:
-                dest = os.path.join(here, new_name)
-                download(url, dest, must_be_zip=False)
-                make_executable(dest)
-                print(f"                 saved {new_name}: close this one, delete it and rename the new one to {asset}")
+                download(url, tmp, must_be_zip=False)
+                make_executable(tmp)
+                replace_self(me, tmp)
+                print(f"                 updated to {ver}: it's used from the next run")
                 others += 1
             except Exception as e:
-                print(f"                 download failed ({e})")
+                print(f"                 update failed ({e}); kept this version")
                 failed += 1
+                if os.path.exists(tmp):
+                    os.remove(tmp)
             continue
         if asset == "example-dungeon-configs.zip":
             question = (f"Install {label} {ver}? It replaces your Starter Kit kit and TES config files "

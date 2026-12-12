@@ -164,3 +164,44 @@ class StatusTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ReplaceSelfTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.me = os.path.join(self.tmp.name, "update_custom_mods.exe")
+        self.new = os.path.join(self.tmp.name, ".update_custom_mods-new.exe")
+        with open(self.me, "w") as f:
+            f.write("old")
+        with open(self.new, "w") as f:
+            f.write("new")
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_new_version_takes_the_old_ones_place(self):
+        u.replace_self(self.me, self.new)
+        self.assertEqual(read(self.me), "new")
+        self.assertFalse(os.path.exists(self.new))
+        self.assertEqual(read(self.me + ".old"), "old")   # the running one, deleted on the next run
+
+    def test_leftover_old_file_is_replaced(self):
+        with open(self.me + ".old", "w") as f:
+            f.write("older")
+        u.replace_self(self.me, self.new)
+        self.assertEqual(read(self.me), "new")
+        self.assertEqual(read(self.me + ".old"), "old")
+
+    def test_failed_swap_puts_the_old_one_back(self):
+        os.remove(self.new)   # the move of the new file fails
+        with self.assertRaises(OSError):
+            u.replace_self(self.me, self.new)
+        self.assertEqual(read(self.me), "old")
+        self.assertFalse(os.path.exists(self.me + ".old"))
+
+    def test_cleanup_deletes_the_old_file(self):
+        with open(self.me + ".old", "w") as f:
+            f.write("old")
+        u.cleanup_old(self.me)
+        self.assertFalse(os.path.exists(self.me + ".old"))
+        u.cleanup_old(self.me)   # nothing there: no error
