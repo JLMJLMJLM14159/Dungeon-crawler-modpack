@@ -89,7 +89,8 @@
                 "max": 16
               }
             }
-          ]
+          ],
+          "quality": -1
         },
         {
           "type": "minecraft:item",
@@ -117,7 +118,8 @@
                 "max": 2
               }
             }
-          ]
+          ],
+          "quality": 1
         },
         {
           "type": "minecraft:item",
@@ -154,7 +156,8 @@
                 "max": 0.8
               }
             }
-          ]
+          ],
+          "quality": 1
         },
         {
           "type": "minecraft:item",
@@ -168,7 +171,8 @@
                 "max": 0.8
               }
             }
-          ]
+          ],
+          "quality": 1
         },
         {
           "type": "minecraft:item",
@@ -182,7 +186,8 @@
                 "max": 0.8
               }
             }
-          ]
+          ],
+          "quality": -1
         },
         {
           "type": "minecraft:item",
@@ -196,7 +201,8 @@
                 "max": 0.8
               }
             }
-          ]
+          ],
+          "quality": 1
         },
         {
           "type": "minecraft:item",
@@ -210,7 +216,8 @@
                 "max": 0.8
               }
             }
-          ]
+          ],
+          "quality": 1
         },
         {
           "type": "minecraft:item",
@@ -247,7 +254,8 @@
       "entries": [
         {
           "type": "minecraft:empty",
-          "weight": 3
+          "weight": 3,
+          "quality": -1
         },
         {
           "type": "minecraft:item",
@@ -256,7 +264,8 @@
             {
               "function": "minecraft:enchant_randomly"
             }
-          ]
+          ],
+          "quality": 1
         }
       ]
     },
@@ -265,12 +274,13 @@
       "entries": [
         {
           "type": "minecraft:empty",
-          "weight": 97
+          "weight": 94,
+          "quality": -1
         },
         {
           "type": "minecraft:item",
           "name": "minecraft:crying_obsidian",
-          "weight": 3,
+          "weight": 6,
           "functions": [
             {
               "function": "minecraft:set_count",
@@ -279,7 +289,8 @@
                 "max": 1
               }
             }
-          ]
+          ],
+          "quality": 1
         }
       ]
     },
@@ -288,52 +299,62 @@
       "entries": [
         {
           "type": "minecraft:empty",
-          "weight": 828
+          "weight": 828,
+          "quality": -9
         },
         {
           "type": "minecraft:item",
           "name": "manacharms:dash_ring",
-          "weight": 8
+          "weight": 8,
+          "quality": 1
         },
         {
           "type": "minecraft:item",
           "name": "manacharms:leap_ring",
-          "weight": 8
+          "weight": 8,
+          "quality": 1
         },
         {
           "type": "minecraft:item",
           "name": "manacharms:shockwave_ring",
-          "weight": 8
+          "weight": 8,
+          "quality": 1
         },
         {
           "type": "minecraft:item",
           "name": "manacharms:seeker_ring",
-          "weight": 8
+          "weight": 8,
+          "quality": 1
         },
         {
           "type": "minecraft:item",
           "name": "manacharms:bloodthirst_ring",
-          "weight": 8
+          "weight": 8,
+          "quality": 1
         },
         {
           "type": "minecraft:item",
           "name": "manacharms:mending_ring",
-          "weight": 8
+          "weight": 8,
+          "quality": 1
         },
         {
           "type": "minecraft:item",
           "name": "manacharms:mana_crystal",
-          "weight": 8
+          "weight": 8,
+          "quality": 1
         },
         {
           "type": "minecraft:item",
           "name": "manacharms:flowing_charm",
-          "weight": 8
+          "weight": 8,
+          "quality": 1
         },
         {
           "type": "minecraft:item",
           "name": "manacharms:glass_charm",
-          "weight": 8
+          "weight": 8,
+          "quality": 1
         }
       ]
     }

@@ -281,17 +281,26 @@ def main():
     rest.lights(); rest.save('rest_campfire')
 
     # Boss arena: big, and only 8 tall (6 blocks of air) so a wither can't fly out of reach. No mobs saved in it: Endless Generation
-    # spawns the floor's boss (config bossMobs) when a player walks in, and opens the way down in the
-    # middle (the 3x3 inside the gilded ring) once the boss is dead.
+    # spawns the floor's boss (config bossMobs) when a player walks in. Two doorways, across from each other: you come in
+    # through one, and once the boss is dead the other opens into the exit room (Endless Generation 1.11.0+).
     boss = Room(32, 32, h=8)
     boss.shell('minecraft:polished_blackstone_bricks', 'minecraft:red_nether_bricks', 'minecraft:nether_bricks')
-    boss.door('s', 0)
-    for i in range(13, 18):
-        for j in (13, 17):
-            boss.set(i, 0, j, 'minecraft:gilded_blackstone'); boss.set(j, 0, i, 'minecraft:gilded_blackstone')
+    boss.door('s', 0); boss.door('n', 0)
     for x, z in ((6, 6), (25, 6), (6, 25), (25, 25)):
         boss.box(x, 1, z, x + 1, 6, z + 1, 'minecraft:polished_blackstone')
     boss.lights('minecraft:shroomlight'); boss.save('boss_arena')
+
+    # Exit room: built behind the boss arena once the boss is dead. Endless Generation puts the way down (crying
+    # obsidian) on a 3x3 in the middle; a 16-wide room has no middle block, so the gilded ring is 6 wide and the 3x3
+    # lands inside it whichever way the room is turned. The chest is the floor's boss reward.
+    exit_room = Room(16, 16)
+    exit_room.shell('minecraft:polished_blackstone_bricks', 'minecraft:red_nether_bricks', 'minecraft:nether_bricks')
+    exit_room.door('s')
+    for i in range(5, 11):
+        for j in (5, 10):
+            exit_room.set(i, 0, j, 'minecraft:gilded_blackstone'); exit_room.set(j, 0, i, 'minecraft:gilded_blackstone')
+    exit_room.chest(7, 2, 'boss')
+    exit_room.lights('minecraft:shroomlight'); exit_room.save('exit_portal')
 
     # ---- new rooms. A part f<N> in the name keeps a room off floors above N (Endless Generation 1.7.0+).
 

@@ -5,6 +5,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -132,7 +133,7 @@ public final class Planner {
         List<RoomLibrary.RoomTemplate> forFloor = library.stream().filter(t -> RoomRules.allowedOn(t.minFloor(), run.floor)).toList();
         List<RoomLibrary.RoomTemplate> candidates = forFloor.stream().filter(t -> t.type().equals("boss")).toList();
         if (candidates.isEmpty()) candidates = forFloor.stream().filter(t -> t.type().equals("room")).toList();
-        if (candidates.isEmpty()) candidates = forFloor.stream().filter(t -> !t.type().equals("start")).toList();
+        if (candidates.isEmpty()) candidates = forFloor.stream().filter(t -> !t.type().equals("start") && !t.type().equals("exit")).toList();
         Direction entryFacing = door.facing().getOpposite();
         List<Placement> options = new ArrayList<>();
         for (RoomLibrary.RoomTemplate t : candidates)
@@ -157,6 +158,74 @@ public final class Planner {
         run.recomputeDepths();
         EndlessGeneration.LOGGER.debug("Boss room {} placed at cell {},{} on floor {}", p.template.id(), p.minCellX, p.minCellZ, run.floor);
         return true;
+    }
+
+    /**
+     * Once the boss is dead: builds an exit_ room behind one of the boss room's other doors (across from the entrance
+     * if it fits) and opens that doorway. Returns the exit room, or null if there's no exit_ room or nowhere it fits.
+     */
+    public static Run.PlacedRoom placeExit(ServerLevel level, Run run, Run.PlacedRoom boss, List<RoomLibrary.RoomTemplate> library) {
+        List<RoomLibrary.RoomTemplate> exits = library.stream()
+                .filter(t -> t.type().equals("exit") && RoomRules.allowedOn(t.minFloor(), run.floor)).toList();
+        if (exits.isEmpty()) return null;
+        RandomSource random = RandomSource.create(run.seed ^ 0x5EED_E417L);
+        Run.Door entrance = null;
+        for (Run.Door d : boss.doors) {
+            Run.PlacedRoom n = run.roomAt(d.nextCellX(), d.nextCellZ());
+            if (n != null && n != boss) entrance = d;
+        }
+        List<Direction> facings = boss.doors.stream().map(Run.Door::facing).distinct().toList();
+        List<Direction> order = entrance == null ? facings : RoomRules.exitDoorOrder(facings, entrance.facing());
+        for (Direction facing : order) {
+            for (Run.Door door : boss.doors) {
+                if (door.facing() != facing || door == entrance) continue;
+                List<Placement> options = new ArrayList<>();
+                for (RoomLibrary.RoomTemplate t : exits)
+                    for (Rotation rotation : Rotation.values())
+                        for (RoomLibrary.LocalDoor local : t.doors()) {
+                            if (rotation.rotate(local.facing()) != facing.getOpposite()) continue;
+                            Placement p = placementAnchoredAt(t, rotation, door.nextCellX(), door.nextCellZ(), local);
+                            if (fits(run, p)) options.add(p);
+                        }
+                if (options.isEmpty()) continue;
+                Placement p = options.get(random.nextInt(options.size()));
+                Run.PlacedRoom exit = place(level, run, p.template, p, boss.depth + 1, random);
+                exit.expanded = true;
+                open(level, door, exit);
+                return exit;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Opens a walled-up doorway of a room into the room just built behind it: the wall goes wherever the new room's
+     * own doorway is open, so the two openings match.
+     */
+    private static void open(ServerLevel level, Run.Door door, Run.PlacedRoom behind) {
+        for (Run.Door other : behind.doors) {
+            if (other.facing() != door.facing().getOpposite()) continue;
+            // The other room's doorway into this cell. (Its marker can sit a block to the side of this one's when the
+            // room is rotated; the openings themselves still line up.)
+            if (other.nextCellX() != Math.floorDiv(door.pos().getX(), RoomLibrary.CELL)
+                    || other.nextCellZ() != Math.floorDiv(door.pos().getZ(), RoomLibrary.CELL)) continue;
+            Direction side = other.facing().getClockWise();
+            BlockPos base = other.pos().above();
+            for (int up = 0; up < 8; up++) {
+                BlockPos row = base.above(up);
+                if (!level.getBlockState(row).isAir()) break;
+                for (Direction s : new Direction[]{side, side.getOpposite()}) {
+                    for (int i = (s == side ? 0 : 1); i <= 8; i++) {
+                        BlockPos pos = row.relative(s, i);
+                        if (!level.getBlockState(pos).isAir()) break;
+                        level.setBlock(pos.relative(other.facing()), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+                    }
+                }
+            }
+            level.playSound(null, door.pos().above(), net.minecraft.sounds.SoundEvents.IRON_DOOR_OPEN,
+                    net.minecraft.sounds.SoundSource.BLOCKS, 1.0f, 0.6f);
+            return;
+        }
     }
 
     /** True if the door leads to an empty cell where a room may still go. */

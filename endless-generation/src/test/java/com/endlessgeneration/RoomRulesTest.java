@@ -3,6 +3,10 @@ package com.endlessgeneration;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import net.minecraft.core.Direction;
+import java.util.List;
 
 class RoomRulesTest {
     @Test
@@ -45,5 +49,28 @@ class RoomRulesTest {
         assertEquals(false, RoomRules.allowedOn(3, 2));
         assertEquals(true, RoomRules.allowedOn(3, 3));
         assertEquals(true, RoomRules.allowedOn(1, 1));
+    }
+
+    @Test
+    void exitRoomsAreNeverPickedOnTheirOwn() {
+        assertEquals(0, RoomRules.weight("exit", 1, 10, 3, 0, true, true));
+        assertTrue(RoomLibrary.TYPES.contains("exit"));
+    }
+
+    @Test
+    void exitGoesOppositeTheEntranceFirst() {
+        // Doors face out of the boss room. Entered through the south door: the north one is across the room.
+        List<Direction> doors = List.of(Direction.SOUTH, Direction.EAST, Direction.NORTH, Direction.WEST);
+        assertEquals(List.of(Direction.NORTH, Direction.EAST, Direction.WEST),
+                RoomRules.exitDoorOrder(doors, Direction.SOUTH));
+        assertEquals(List.of(), RoomRules.exitDoorOrder(List.of(Direction.SOUTH), Direction.SOUTH));
+    }
+
+    @Test
+    void luckGrowsWithTheFloor() {
+        assertEquals(0.0, RoomRules.luck(1, 1.0));
+        assertEquals(4.0, RoomRules.luck(5, 1.0));
+        assertEquals(1.0, RoomRules.luck(3, 0.5));
+        assertEquals(0.0, RoomRules.luck(9, 0.0));
     }
 }

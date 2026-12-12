@@ -46,7 +46,25 @@ public final class RoomRules {
             case "loot" -> depth >= 3 ? 8 : 0;                       // no loot right next to the start
             case "rest" -> roomsSinceRest >= 12 ? 40 : 0;            // a rest room roughly every 12+ rooms
             case "boss" -> 0;                                        // placed separately, at the floor's edge (placeBoss)
+            case "exit" -> 0;                                        // built behind the boss room once the boss is dead
             default -> 10;
         };
+    }
+
+    /**
+     * The boss room's doors to try for the exit room, best first: the one across the room from the entrance, then
+     * the side ones. Doors face out of the room; the entrance itself is left out.
+     */
+    public static java.util.List<net.minecraft.core.Direction> exitDoorOrder(java.util.List<net.minecraft.core.Direction> doors,
+                                                                          net.minecraft.core.Direction entrance) {
+        java.util.List<net.minecraft.core.Direction> out = new java.util.ArrayList<>();
+        for (net.minecraft.core.Direction d : doors) if (d == entrance.getOpposite()) out.add(d);
+        for (net.minecraft.core.Direction d : doors) if (d != entrance && d != entrance.getOpposite()) out.add(d);
+        return out;
+    }
+
+    /** Extra luck in the dungeon on this floor: better loot (entries with a "quality") gets more common deeper down. */
+    public static double luck(int floor, double perFloor) {
+        return Math.max(0, floor - 1) * perFloor;
     }
 }

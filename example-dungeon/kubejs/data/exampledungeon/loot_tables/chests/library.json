@@ -140,7 +140,8 @@
       "entries": [
         {
           "type": "minecraft:empty",
-          "weight": 6
+          "weight": 6,
+          "quality": -1
         },
         {
           "type": "minecraft:item",
@@ -150,7 +151,8 @@
             {
               "function": "minecraft:enchant_randomly"
             }
-          ]
+          ],
+          "quality": 1
         }
       ]
     }

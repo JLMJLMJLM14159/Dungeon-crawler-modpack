@@ -21,13 +21,13 @@ import java.util.Optional;
 
 /**
  * All room templates: every data/<namespace>/structures/rooms/*.nbt file (from the mod or a datapack).
- * A room's type is the start of its file name: start_, corridor_, room_, loot_, rest_, boss_ (anything else = room).
+ * A room's type is the start of its file name: start_, corridor_, room_, loot_, rest_, boss_, exit_ (anything else = room).
  * A part f<N> in the name (room_f3_forge) keeps the room off floors above N; see {@link RoomRules#minFloor}.
  * Doors are jigsaw blocks in the room, facing out of it.
  */
 public final class RoomLibrary {
     public static final int CELL = 16;
-    public static final List<String> TYPES = List.of("start", "corridor", "room", "loot", "rest", "boss");
+    public static final List<String> TYPES = List.of("start", "corridor", "room", "loot", "rest", "boss", "exit");
 
     public record LocalDoor(BlockPos pos, Direction facing, BlockState finalState) {}
 

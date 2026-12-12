@@ -19,7 +19,8 @@
                 "max": 8
               }
             }
-          ]
+          ],
+          "quality": -1
         },
         {
           "type": "minecraft:item",
@@ -47,7 +48,8 @@
                 "max": 3
               }
             }
-          ]
+          ],
+          "quality": 2
         },
         {
           "type": "minecraft:item",
@@ -61,7 +63,8 @@
                 "max": 4
               }
             }
-          ]
+          ],
+          "quality": 2
         },
         {
           "type": "minecraft:item",
@@ -75,7 +78,8 @@
                 "max": 1
               }
             }
-          ]
+          ],
+          "quality": 1
         },
         {
           "type": "minecraft:item",
@@ -89,7 +93,8 @@
                 "max": 1
               }
             }
-          ]
+          ],
+          "quality": 1
         },
         {
           "type": "minecraft:item",
@@ -103,7 +108,8 @@
                 "max": 1
               }
             }
-          ]
+          ],
+          "quality": 1
         },
         {
           "type": "minecraft:item",
@@ -117,7 +123,8 @@
                 "max": 1
               }
             }
-          ]
+          ],
+          "quality": 1
         }
       ]
     },
@@ -166,7 +173,8 @@
                 "max": 0.8
               }
             }
-          ]
+          ],
+          "quality": 1
         },
         {
           "type": "minecraft:item",
@@ -180,7 +188,8 @@
                 "max": 0.8
               }
             }
-          ]
+          ],
+          "quality": 1
         },
         {
           "type": "minecraft:item",
@@ -194,7 +203,14 @@
                 "max": 1
               }
             }
-          ]
+          ],
+          "quality": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:netherite_upgrade_smithing_template",
+          "weight": 1,
+          "quality": 1
         }
       ]
     },
@@ -223,12 +239,13 @@
       "entries": [
         {
           "type": "minecraft:empty",
-          "weight": 85
+          "weight": 75,
+          "quality": -1
         },
         {
           "type": "minecraft:item",
           "name": "minecraft:crying_obsidian",
-          "weight": 15,
+          "weight": 25,
           "functions": [
             {
               "function": "minecraft:set_count",
@@ -237,7 +254,8 @@
                 "max": 2
               }
             }
-          ]
+          ],
+          "quality": 1
         }
       ]
     },
@@ -246,52 +264,62 @@
       "entries": [
         {
           "type": "minecraft:empty",
-          "weight": 585
+          "weight": 585,
+          "quality": -18
         },
         {
           "type": "minecraft:item",
           "name": "manacharms:dash_ring",
-          "weight": 35
+          "weight": 35,
+          "quality": 2
         },
         {
           "type": "minecraft:item",
           "name": "manacharms:leap_ring",
-          "weight": 35
+          "weight": 35,
+          "quality": 2
         },
         {
           "type": "minecraft:item",
           "name": "manacharms:shockwave_ring",
-          "weight": 35
+          "weight": 35,
+          "quality": 2
         },
         {
           "type": "minecraft:item",
           "name": "manacharms:seeker_ring",
-          "weight": 35
+          "weight": 35,
+          "quality": 2
         },
         {
           "type": "minecraft:item",
           "name": "manacharms:bloodthirst_ring",
-          "weight": 35
+          "weight": 35,
+          "quality": 2
         },
         {
           "type": "minecraft:item",
           "name": "manacharms:mending_ring",
-          "weight": 35
+          "weight": 35,
+          "quality": 2
         },
         {
           "type": "minecraft:item",
           "name": "manacharms:mana_crystal",
-          "weight": 35
+          "weight": 35,
+          "quality": 2
         },
         {
           "type": "minecraft:item",
           "name": "manacharms:flowing_charm",
-          "weight": 35
+          "weight": 35,
+          "quality": 2
         },
         {
           "type": "minecraft:item",
           "name": "manacharms:glass_charm",
-          "weight": 35
+          "weight": 35,
+          "quality": 2
         }
       ]
     }

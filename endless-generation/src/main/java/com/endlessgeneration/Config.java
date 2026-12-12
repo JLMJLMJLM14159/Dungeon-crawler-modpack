@@ -45,8 +45,8 @@ public final class Config {
             .defineListAllowEmpty("bossMobs", java.util.List.of("minecraft:wither"), o -> o instanceof String);
 
     public static final ForgeConfigSpec.ConfigValue<String> EXIT_BLOCK = BUILDER
-            .comment("Block that appears in the middle of the boss room once the boss is dead. Standing on it takes you",
-                    "down to the next floor.")
+            .comment("Block that appears once the boss is dead, in the middle of the exit room built behind the boss room",
+                    "(an exit_ room; without one, in the middle of the boss room). Standing on it takes you down to the next floor.")
             .define("exitBlock", "minecraft:crying_obsidian");
 
     public static final ForgeConfigSpec.DoubleValue HEALTH_PER_FLOOR = BUILDER
@@ -65,6 +65,11 @@ public final class Config {
             .comment("If true, the boss room's doorway is walled up behind the player when they walk in, so the boss",
                      "has to be fought. (The way out is the exit that opens when the boss dies.)")
             .define("lockBossRoom", true);
+
+    public static final ForgeConfigSpec.DoubleValue LUCK_PER_FLOOR = BUILDER
+            .comment("Luck players get in the dungeon per floor after the first (floor 3 = +2 with 1.0). Loot table entries",
+                     "with a \"quality\" get more (or, if negative, less) common with luck, in chests and from mobs you kill.")
+            .defineInRange("lootLuckPerFloor", 1.0, 0, 100);
 
     public static final ForgeConfigSpec SPEC = BUILDER.build();
 

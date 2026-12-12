@@ -450,6 +450,12 @@ public final class DungeonEvents {
         if (!data.pendingClear.isEmpty()) clearPending(server, data, Config.CLEAR_ROOMS_PER_TICK.get());
         finishComingBack(server, data);
 
+        for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+            Run r = data.runs.get(p.getUUID());
+            boolean inRun = r != null && r.isActive(p.getUUID()) && p.level() == dungeon;
+            FloorLuck.apply(p, inRun ? RoomRules.luck(r.floor, Config.LUCK_PER_FLOOR.get()) : 0);
+        }
+
         List<RoomLibrary.RoomTemplate> library = null;
         for (ServerPlayer player : dungeon.players()) {
             Run run = data.runs.get(player.getUUID());
@@ -513,15 +519,18 @@ public final class DungeonEvents {
         })) {
             room.bossState = 2;
             BlockState exit = exitBlock();
-            BlockPos centre = roomCentre(room);
+            // The way down goes in an exit room built behind the far wall, so nobody is already standing on it.
+            Run.PlacedRoom exitRoom = Planner.placeExit(level, run, room, RoomLibrary.load(level.getServer()));
+            BlockPos centre = roomCentre(exitRoom != null ? exitRoom : room);
             for (int dx = -1; dx <= 1; dx++)
                 for (int dz = -1; dz <= 1; dz++) level.setBlock(centre.offset(dx, 0, dz), exit, Block.UPDATE_ALL);
-            tellRun(level.getServer(), run, Component.translatable("endlessgeneration.boss.dead",
+            tellRun(level.getServer(), run, Component.translatable(exitRoom != null ? "endlessgeneration.boss.dead_exit" : "endlessgeneration.boss.dead",
                     exit.getBlock().getName().getString().toLowerCase(java.util.Locale.ROOT), run.floor + 1));
             data.setDirty();
         }
-        if (room.bossState == 2 && room == here && player.onGround()) {
-            BlockPos centre = roomCentre(room);
+        Run.PlacedRoom way = exitRoom(run, room);
+        if (room.bossState == 2 && way == here && player.onGround()) {
+            BlockPos centre = roomCentre(way);
             if (Math.abs(player.getBlockX() - centre.getX()) <= 1 && Math.abs(player.getBlockZ() - centre.getZ()) <= 1
                     && player.getY() < centre.getY() + 1.5) {
                 nextFloor(level, data, run, player);
@@ -529,6 +538,12 @@ public final class DungeonEvents {
             }
         }
         return false;
+    }
+
+    /** Where the way down is: the floor's exit room, or the boss room itself if there's none. */
+    private static Run.PlacedRoom exitRoom(Run run, Run.PlacedRoom boss) {
+        for (Run.PlacedRoom r : run.rooms) if (r.type.equals("exit")) return r;
+        return boss;
     }
 
     /** True once the player is well inside the room, so walling up the doorways can't trap them in the wall. */
