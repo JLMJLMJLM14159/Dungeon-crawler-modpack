@@ -40,27 +40,132 @@ def get_json(url):
         return json.load(r), r.headers.get("Link", "")
 
 
-def latest_releases():
-    """{modid: (version, jar name, download url, mod name)} for the newest release of each custom mod."""
-    latest = {}
-    url = API
+def fetch_releases():
+    """Every published release (all pages)."""
+    out, url = [], API
     while url:
         releases, link = get_json(url)
-        for rel in releases:
-            if rel.get("draft") or rel.get("prerelease"):
-                continue
-            for asset in rel.get("assets", []):
-                m = JAR.match(asset["name"])
-                if not m:
-                    continue
-                modid, ver = m.groups()
-                if modid not in latest or version_key(ver) > version_key(latest[modid][0]):
-                    title = (rel.get("name") or rel["tag_name"]).strip()
-                    name = re.sub(r"\s+v?" + re.escape(ver) + r"$", "", title) or modid  # "Mana Charms 1.2.0" -> "Mana Charms"
-                    latest[modid] = (ver, asset["name"], asset["browser_download_url"], name)
+        out.extend(r for r in releases if not (r.get("draft") or r.get("prerelease")))
         nxt = re.search(r'<([^>]+)>;\s*rel="next"', link)
         url = nxt.group(1) if nxt else None
+    return out
+
+
+def latest_mods(releases):
+    """{modid: (version, jar name, download url, mod name)} for the newest release of each custom mod."""
+    latest = {}
+    for rel in releases:
+        for asset in rel.get("assets", []):
+            m = JAR.match(asset["name"])
+            if not m:
+                continue
+            modid, ver = m.groups()
+            if modid not in latest or version_key(ver) > version_key(latest[modid][0]):
+                title = (rel.get("name") or rel["tag_name"]).strip()
+                name = re.sub(r"\s+v?" + re.escape(ver) + r"$", "", title) or modid  # "Mana Charms 1.2.0" -> "Mana Charms"
+                latest[modid] = (ver, asset["name"], asset["browser_download_url"], name)
     return latest
+
+
+# Non-mod downloads, by release asset name, and how each is put in place.
+EXTRAS = {
+    "example-dungeon-kubejs.zip": "unzip-instance",   # unzipped into the instance folder (kubejs/...)
+    "forcedtemplateworld.zip": "config-file",         # replaces config/forcedtemplateworld.zip
+    "example-dungeon-configs.zip": "unzip-config",    # unzipped into config/, old files kept as .bak
+}
+EXTRA_NAMES = {
+    "example-dungeon-kubejs.zip": "Example dungeon KubeJS files",
+    "forcedtemplateworld.zip": "Base template world",
+    "example-dungeon-configs.zip": "Example dungeon configs (Starter Kit, TES)",
+}
+TOOLS = {"update_custom_mods": "Mod Updater", "mrpack_maker": "mrpack maker"}
+TAG = re.compile(r"^(.+)-(\d+(?:\.\d+)*)$")
+
+
+def program_name(base):
+    """The file name of a tool for the way this updater is running: Windows exe, Linux program or Python script."""
+    if getattr(sys, "frozen", False):
+        return base + ".exe" if os.name == "nt" else base
+    return base + ".py"
+
+
+def latest_extras(releases, name_for=program_name):
+    """{asset name: (version, download url, release title)} for the newest release of each non-mod download."""
+    wanted = set(EXTRAS) | {name_for(base) for base in TOOLS}
+    latest = {}
+    for rel in releases:
+        m = TAG.match(rel.get("tag_name", ""))
+        if not m:
+            continue
+        ver = m.group(2)
+        for asset in rel.get("assets", []):
+            name = asset["name"]
+            if name in wanted and (name not in latest or version_key(ver) > version_key(latest[name][0])):
+                latest[name] = (ver, asset["browser_download_url"], (rel.get("name") or rel["tag_name"]).strip())
+    return latest
+
+
+def load_record(path):
+    """The record of installed non-mod downloads; {} if there isn't one or it can't be read."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+        return data if isinstance(data, dict) else {}
+    except FileNotFoundError:
+        return {}
+    except (OSError, ValueError) as e:
+        print(f"  (couldn't read {os.path.basename(path)}: {e}; starting a new one)")
+        return {}
+
+
+def save_record(path, record):
+    tmp = path + ".part"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(record, f, indent=2, sort_keys=True)
+        f.write("\n")
+    os.replace(tmp, path)
+
+
+def _inside(dest, rel):
+    """The full path of rel inside dest, or None if rel would leave dest."""
+    rel = rel.replace("\\", "/")
+    if not rel or rel.startswith("/") or re.match(r"^[A-Za-z]:", rel) or ".." in rel.split("/"):
+        return None
+    full = os.path.realpath(os.path.join(dest, rel))
+    root = os.path.realpath(dest)
+    return full if full.startswith(root + os.sep) else None
+
+
+def unzip_into(zip_path, dest, old_files, backup):
+    """Unzips into dest and returns the files written (relative, sorted). Files in old_files that the new zip
+    doesn't have are deleted (only inside dest). With backup, a file about to be overwritten is copied to .bak.
+    Refuses the whole zip, writing nothing, if any entry would land outside dest."""
+    import shutil
+    import zipfile
+    with zipfile.ZipFile(zip_path) as z:
+        entries = [i for i in z.infolist() if not i.is_dir()]
+        targets = []
+        for info in entries:
+            full = _inside(dest, info.filename)
+            if full is None:
+                raise ValueError(f"unsafe path in zip: {info.filename}")
+            targets.append((info, full))
+        written = []
+        for info, full in targets:
+            os.makedirs(os.path.dirname(full), exist_ok=True)
+            if backup and os.path.isfile(full):
+                shutil.copy2(full, full + ".bak")
+            with z.open(info) as src, open(full + ".part", "wb") as out:
+                shutil.copyfileobj(src, out)
+            os.replace(full + ".part", full)
+            written.append(info.filename.replace("\\", "/"))
+    for rel in old_files:
+        if rel in written:
+            continue
+        full = _inside(dest, rel)
+        if full and os.path.isfile(full):
+            os.remove(full)
+    return sorted(written)
 
 
 def download(url, dest):
@@ -95,7 +200,7 @@ def main():
     print(f"Dungeon Crawler mod updater {__version__}")
     print("Mods folder:", folder)
     try:
-        latest = latest_releases()
+        latest = latest_mods(fetch_releases())
     except Exception as e:
         print(f"Couldn't reach GitHub: {e}")
         return 1
