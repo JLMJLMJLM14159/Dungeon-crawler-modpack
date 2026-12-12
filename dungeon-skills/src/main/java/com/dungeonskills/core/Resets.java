@@ -12,4 +12,10 @@ public final class Resets {
     public static boolean resetsOn(String leftReason) {
         return RESET.contains(leftReason);
     }
+
+    /** Back at the base after a run ended without a Left event (a solo death, the last co-op death, or the run ending
+     * while you were offline): clear the trees, unless you're still a member of some run (a dead co-op member is). */
+    public static boolean clearAtBase(boolean memberOfARun) {
+        return !memberOfARun;
+    }
 }

@@ -94,8 +94,11 @@ public final class DungeonEvents {
         DungeonRunEvent.Starting starting = new DungeonRunEvent.Starting(player,
                 Checkpoints.startFloor(data.checkpoint(player.getUUID())), everyone);
         if (MinecraftForge.EVENT_BUS.post(starting)) {
-            ctx.getSource().sendFailure(starting.getMessage() != null ? starting.getMessage()
-                    : Component.translatable("endlessgeneration.start.refused"));
+            Component why = starting.getMessage() != null ? starting.getMessage()
+                    : Component.translatable("endlessgeneration.start.refused");
+            ctx.getSource().sendFailure(why);
+            // Also on the action bar: from a start pad's command block, the failure goes to the block, not the player.
+            player.displayClientMessage(why, true);
             return 0;
         }
         ServerLevel dungeon = server.getLevel(EndlessGeneration.DUNGEON);

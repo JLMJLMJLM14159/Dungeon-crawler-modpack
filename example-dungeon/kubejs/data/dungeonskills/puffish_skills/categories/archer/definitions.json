@@ -1,7 +1,7 @@
 {
   "steady_aim": {
     "title": "Steady Aim",
-    "description": "+5% damage with a bow",
+    "description": "+5% arrow damage with a bow",
     "icon": {
       "type": "item",
       "data": {
@@ -16,21 +16,19 @@
     },
     "rewards": [
       {
-        "type": "dungeonskills:weapon_attribute",
+        "type": "dungeonskills:projectile_damage",
         "data": {
           "weapons": [
             "#forge:tools/bows"
           ],
-          "attribute": "minecraft:generic.attack_damage",
-          "amount": 0.05,
-          "operation": "multiply_total"
+          "percent": 5
         }
       }
     ]
   },
   "crossbowman": {
     "title": "Crossbowman",
-    "description": "+5% damage with a crossbow",
+    "description": "+5% bolt damage with a crossbow",
     "icon": {
       "type": "item",
       "data": {
@@ -45,14 +43,12 @@
     },
     "rewards": [
       {
-        "type": "dungeonskills:weapon_attribute",
+        "type": "dungeonskills:projectile_damage",
         "data": {
           "weapons": [
             "#forge:tools/crossbows"
           ],
-          "attribute": "minecraft:generic.attack_damage",
-          "amount": 0.05,
-          "operation": "multiply_total"
+          "percent": 5
         }
       }
     ]

@@ -11,4 +11,10 @@ class ResetsTest {
             assertTrue(Resets.resetsOn(r), r);
         assertFalse(Resets.resetsOn("DIED"));
     }
+
+    @Test
+    void staleTreesClearedOnlyOutsideEveryRun() {
+        assertTrue(Resets.clearAtBase(false));
+        assertFalse(Resets.clearAtBase(true)); // a dead co-op member is still in the run: keep their trees
+    }
 }

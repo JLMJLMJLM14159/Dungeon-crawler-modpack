@@ -21,6 +21,9 @@ final class Eg {
 
     static boolean inRun(ServerPlayer p) { return run(p) != null; }
 
+    /** A member of any run, even one they're only spectating after dying. */
+    static boolean inAnyRun(ServerPlayer p) { return DungeonData.get(p.getServer()).runs.containsKey(p.getUUID()); }
+
     static boolean inDungeon(ServerPlayer p) { return p.level().dimension() == EndlessGeneration.DUNGEON; }
 
     /** Online members of the run who are still in it (alive, not given up). */

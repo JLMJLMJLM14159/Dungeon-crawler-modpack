@@ -43,52 +43,52 @@
   },
   "vitality_1": {
     "x": -40,
-    "y": -48,
+    "y": 112,
     "definition": "vitality"
   },
   "vitality_2": {
     "x": -40,
-    "y": -80,
+    "y": 144,
     "definition": "vitality"
   },
   "vitality_3": {
     "x": -40,
-    "y": -112,
+    "y": 176,
     "definition": "vitality"
   },
   "vitality_4": {
     "x": -40,
-    "y": -144,
+    "y": 208,
     "definition": "vitality"
   },
   "vitality_5": {
     "x": -40,
-    "y": -176,
+    "y": 240,
     "definition": "vitality"
   },
   "quick_study_1": {
     "x": 0,
-    "y": -48,
+    "y": 112,
     "definition": "quick_study"
   },
   "quick_study_2": {
     "x": 0,
-    "y": -80,
+    "y": 144,
     "definition": "quick_study"
   },
   "quick_study_3": {
     "x": 0,
-    "y": -112,
+    "y": 176,
     "definition": "quick_study"
   },
   "head_start_1": {
     "x": 40,
-    "y": -48,
+    "y": 112,
     "definition": "head_start"
   },
   "head_start_2": {
     "x": 40,
-    "y": -80,
+    "y": 144,
     "definition": "head_start"
   }
 }

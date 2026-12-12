@@ -30,7 +30,8 @@ Press **K** to open your skills.
 ### Run trees (reset when your run ends)
 
 Only your own class and subclass trees show up. They start at level 0 every run. They go back to 0 when the run ends
-for you: giving up, being kicked, leaving the party or the dungeon, or the whole party dying. Dying in co-op while the
+for you: giving up, being kicked, leaving the party or the dungeon, or dying with no one left in the run (they clear
+when you respawn at the base, or when you next log in if the run ended while you were away). Dying in co-op while the
 others carry on doesn't reset them.
 
 | Tree | Levels up from |
@@ -43,7 +44,7 @@ others carry on doesn't reset them.
 Nothing levels up outside a run.
 
 Some skills only work with certain weapons in your main hand, such as "+10% attack damage with a greatsword,
-zweihänder or longsword" (Truly Modular blades) or "+5% damage with a bow".
+zweihänder or longsword" (Truly Modular blades) or "+5% arrow damage with a bow".
 
 ## Changing the trees
 
@@ -71,6 +72,11 @@ These go in `definitions.json`, next to Pufferfish's own (`puffish_skills:attrib
   {"type": "dungeonskills:weapon_attribute",
    "data": {"weapons": ["greatsword", "zweiheander"], "attribute": "minecraft:generic.attack_damage",
             "amount": 0.1, "operation": "multiply_total"}}
+  ```
+- **`dungeonskills:projectile_damage`**: more damage for arrows shot while one of some weapons is in either hand
+  (arrows ignore attack damage, so bow skills need this one). `weapons` works as above.
+  ```json
+  {"type": "dungeonskills:projectile_damage", "data": {"weapons": ["#forge:tools/bows"], "percent": 5}}
   ```
 - **`dungeonskills:xp_bonus`**: `{"percent": 10}`, more XP on the run trees.
 - **`dungeonskills:run_start_points`**: `{"points": 1}`, free points on your class tree at the start of every run.

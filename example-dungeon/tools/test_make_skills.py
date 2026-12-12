@@ -12,7 +12,8 @@ spec.loader.exec_module(make_skills)
 
 TREES = ["permanent", "tank", "rogue", "bulwark", "shadow", "archer", "wizard"]
 KNOWN_REWARDS = {"puffish_skills:attribute", "dungeonskills:xp_bonus",
-                 "dungeonskills:run_start_points", "dungeonskills:weapon_attribute"}
+                 "dungeonskills:run_start_points", "dungeonskills:weapon_attribute",
+                 "dungeonskills:projectile_damage"}
 
 
 class MakeSkillsTest(unittest.TestCase):
@@ -62,8 +63,27 @@ class MakeSkillsTest(unittest.TestCase):
             self.assertEqual(exp["sources"], [])
 
     def test_curves(self):
-        self.assertEqual(self.load("tank", "experience")["experience_per_level"]["data"]["expression"], "500 + 100 * level ^ 2")
-        self.assertEqual(self.load("archer", "experience")["experience_per_level"]["data"]["expression"], "150 + 23 * level ^ 2")
+        expr = lambda t: self.load(t, "experience")["experience_per_level"]["data"]["expression"]
+        self.assertEqual(expr("tank"), "300 + 250 * level ^ 2")
+        self.assertEqual(expr("bulwark"), "100 + 56 * level ^ 2")
+        self.assertEqual(expr("wizard"), "20 + 6 * level ^ 2")
+
+    def test_level_limit_is_skill_count(self):
+        for t in TREES[1:]:
+            self.assertEqual(self.load(t, "experience")["level_limit"], len(self.load(t, "skills")), t)
+
+    def test_perks_need_a_subclass(self):
+        subs = {"tank_bulwark", "tank_archer", "tank_wizard", "rogue_shadow", "rogue_archer", "rogue_wizard"}
+        pairs = self.load("permanent", "connections")["normal"]["bidirectional"]
+        for a, b in pairs:
+            self.assertFalse({a, b} & {"tank", "rogue"} and not {a, b} <= {"tank", "rogue"} | subs, (a, b))
+        firsts = {b if a in subs else a for a, b in pairs if (a in subs) != (b in subs)} - {"tank", "rogue"}
+        self.assertEqual(firsts, {"vitality_1", "quick_study_1", "head_start_1"})
+
+    def test_archer_bow_skills_boost_arrows(self):
+        defs = self.load("archer", "definitions")
+        for d in ("steady_aim", "crossbowman"):
+            self.assertEqual(defs[d]["rewards"][0]["type"], "dungeonskills:projectile_damage")
 
     def test_reward_ids_known(self):
         for t in TREES:

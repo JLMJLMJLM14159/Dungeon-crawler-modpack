@@ -29,6 +29,11 @@ def weapon(weapons, value, attribute="minecraft:generic.attack_damage", operatio
             "data": {"weapons": weapons, "attribute": attribute, "amount": value, "operation": operation}}
 
 
+def projectile(weapons, percent):
+    """More damage for arrows shot while one of the weapons is in hand (attack damage doesn't affect arrows)."""
+    return {"type": "dungeonskills:projectile_damage", "data": {"weapons": weapons, "percent": percent}}
+
+
 ARMOR = "minecraft:generic.armor"
 TOUGHNESS = "minecraft:generic.armor_toughness"
 DAMAGE = "minecraft:generic.attack_damage"
@@ -79,9 +84,10 @@ CHAINS = {
         ("slip_away", "Slip Away", "+½ heart", "minecraft:phantom_membrane", 3, attr(HEALTH, 1)),
     ],
     "archer": [
-        ("steady_aim", "Steady Aim", "+5% damage with a bow", "minecraft:bow", 4, weapon(["#forge:tools/bows"], 0.05)),
-        ("crossbowman", "Crossbowman", "+5% damage with a crossbow", "minecraft:crossbow", 3,
-         weapon(["#forge:tools/crossbows"], 0.05)),
+        ("steady_aim", "Steady Aim", "+5% arrow damage with a bow", "minecraft:bow", 4,
+         projectile(["#forge:tools/bows"], 5)),
+        ("crossbowman", "Crossbowman", "+5% bolt damage with a crossbow", "minecraft:crossbow", 3,
+         projectile(["#forge:tools/crossbows"], 5)),
         ("light_feet", "Light Feet", "+3% movement speed", "minecraft:leather_boots", 4, attr(SPEED, 0.03, "multiply_base")),
         ("quick_draw", "Quick Draw", "+4% attack speed", "minecraft:arrow", 3, attr(ATTACK_SPEED, 0.04, "multiply_total")),
         ("hardy", "Hardy", "+1 heart", "minecraft:apple", 2, attr(HEALTH, 2)),
@@ -116,6 +122,7 @@ PICKS = [
     ("rogue_archer", "Archer", "Rogue subclass: levels up from ranged damage.", "minecraft:bow", 96, 48),
     ("rogue_wizard", "Wizard", "Rogue subclass: levels up from ring and charm damage.", "minecraft:amethyst_shard", 144, 48),
 ]
+SUBCLASSES = ("tank_bulwark", "tank_archer", "tank_wizard", "rogue_shadow", "rogue_archer", "rogue_wizard")
 PERKS = [
     ("vitality", "Vitality", "+1 heart", "minecraft:golden_apple", 5, attr(HEALTH, 2)),
     ("quick_study", "Quick Study", "+10% XP on your run trees", "minecraft:experience_bottle", 3,
@@ -124,19 +131,23 @@ PERKS = [
      {"type": "dungeonskills:run_start_points", "data": {"points": 1}}),
 ]
 
-# XP to reach the next level. Aimed at about level 13 of 20 (two thirds of a tree) by floor 10 of the example dungeon:
-# class trees get each kill's max health (a floor boss, a wither with 300 health +25% a floor, counts 10x), about
-# 74,000 by floor 10; subclass trees get the damage dealt (no boss bonus), about 17,000 by floor 10.
-CLASS_EXPERIENCE = {
-    "experience_per_level": {"type": "expression", "data": {"expression": "500 + 100 * level ^ 2"}},
-    "level_limit": 20,
-    "sources": [],
+# XP to reach the next level, aimed at about level 10 by floor 10 of the example dungeon: two thirds of a 15-16 skill
+# tree (one point a level; the level limit is the tree's skill count, so there are no unspendable levels).
+# - Class trees get each kill's max health; a floor boss (a wither, 300 health +25% a floor) counts 10x: about
+#   74,000 by floor 10.
+# - Bulwark, Shadow and Archer get the damage dealt: about 17,000 by floor 10.
+# - Wizard gets ring and charm damage; only the Shockwave Ring deals any (4 a mob, every 3 s): about 2,000 by floor 10.
+CURVES = {
+    "class": "300 + 250 * level ^ 2",
+    "damage": "100 + 56 * level ^ 2",
+    "wizard": "20 + 6 * level ^ 2",
 }
-SUBCLASS_EXPERIENCE = {
-    "experience_per_level": {"type": "expression", "data": {"expression": "150 + 23 * level ^ 2"}},
-    "level_limit": 20,
-    "sources": [],
-}
+
+
+def experience(tree, skill_count):
+    kind = "class" if tree in ("tank", "rogue") else "wizard" if tree == "wizard" else "damage"
+    return {"experience_per_level": {"type": "expression", "data": {"expression": CURVES[kind]}},
+            "level_limit": skill_count, "sources": []}
 
 
 def definition(title, description, icon, rewards):
@@ -193,7 +204,8 @@ def permanent():
                       ("rogue", ["rogue_shadow", "rogue_archer", "rogue_wizard"])):
         pairs.extend((cls, s) for s in subs)
         exclusive.extend((a, b) for i, a in enumerate(subs) for b in subs[i + 1:])
-    pdefs, pskills, ppairs = chains(PERKS, -48, roots=False, attach_to=("tank", "rogue"))
+    # Perks hang off the subclass picks, so the two starting points can only go on a class and a subclass.
+    pdefs, pskills, ppairs = chains(PERKS, 112, roots=False, attach_to=SUBCLASSES, step=32)
     defs.update(pdefs)
     skills.update(pskills)
     pairs.extend(ppairs)
@@ -206,7 +218,7 @@ def temp(tree):
     title, desc, icon = TITLES[tree]
     defs, skills, pairs = chains(CHAINS[tree], -48, roots=True, step=32)
     cat = category(title, desc + " Resets when your run ends.", icon, False)
-    return cat, defs, skills, connections(pairs), CLASS_EXPERIENCE if tree in ("tank", "rogue") else SUBCLASS_EXPERIENCE
+    return cat, defs, skills, connections(pairs), experience(tree, len(skills))
 
 
 def dump(path, data):

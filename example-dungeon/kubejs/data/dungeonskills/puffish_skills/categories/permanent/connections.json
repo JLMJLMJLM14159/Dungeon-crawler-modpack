@@ -26,11 +26,27 @@
         "rogue_wizard"
       ],
       [
-        "tank",
+        "tank_bulwark",
         "vitality_1"
       ],
       [
-        "rogue",
+        "tank_archer",
+        "vitality_1"
+      ],
+      [
+        "tank_wizard",
+        "vitality_1"
+      ],
+      [
+        "rogue_shadow",
+        "vitality_1"
+      ],
+      [
+        "rogue_archer",
+        "vitality_1"
+      ],
+      [
+        "rogue_wizard",
         "vitality_1"
       ],
       [
@@ -50,11 +66,27 @@
         "vitality_5"
       ],
       [
-        "tank",
+        "tank_bulwark",
         "quick_study_1"
       ],
       [
-        "rogue",
+        "tank_archer",
+        "quick_study_1"
+      ],
+      [
+        "tank_wizard",
+        "quick_study_1"
+      ],
+      [
+        "rogue_shadow",
+        "quick_study_1"
+      ],
+      [
+        "rogue_archer",
+        "quick_study_1"
+      ],
+      [
+        "rogue_wizard",
         "quick_study_1"
       ],
       [
@@ -66,11 +98,27 @@
         "quick_study_3"
       ],
       [
-        "tank",
+        "tank_bulwark",
         "head_start_1"
       ],
       [
-        "rogue",
+        "tank_archer",
+        "head_start_1"
+      ],
+      [
+        "tank_wizard",
+        "head_start_1"
+      ],
+      [
+        "rogue_shadow",
+        "head_start_1"
+      ],
+      [
+        "rogue_archer",
+        "head_start_1"
+      ],
+      [
+        "rogue_wizard",
         "head_start_1"
       ],
       [

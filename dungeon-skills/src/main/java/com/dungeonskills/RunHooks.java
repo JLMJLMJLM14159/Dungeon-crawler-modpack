@@ -44,7 +44,8 @@ public final class RunHooks {
         }
         e.refuse(Component.translatable("dungeonskills.pick_first_party", String.join(", ", missing)));
         for (String name : missing) {
-            if (!name.equals(leaderName)) players.get(name).sendSystemMessage(Component.translatable("dungeonskills.pick_first"));
+            // The action bar: a start pad can try every tick, and chat would fill up.
+            if (!name.equals(leaderName)) players.get(name).displayClientMessage(Component.translatable("dungeonskills.pick_first"), true);
         }
     }
 
@@ -80,6 +81,17 @@ public final class RunHooks {
 
     @SubscribeEvent
     public static void onLogin(PlayerEvent.PlayerLoggedInEvent e) {
-        if (e.getEntity() instanceof ServerPlayer p) Trees.sync(p);
+        if (e.getEntity() instanceof ServerPlayer p) clearIfStale(p);
+    }
+
+    @SubscribeEvent
+    public static void onRespawn(PlayerEvent.PlayerRespawnEvent e) {
+        if (e.getEntity() instanceof ServerPlayer p) clearIfStale(p);
+    }
+
+    /** Runs that end with no Left event for you still reset your trees, once you're back. */
+    private static void clearIfStale(ServerPlayer p) {
+        if (Resets.clearAtBase(Eg.inAnyRun(p))) Trees.resetTemp(p);
+        Trees.sync(p);
     }
 }

@@ -1,6 +1,7 @@
 package com.dungeonskills;
 
 import com.dungeonskills.rewards.RunStartPoints;
+import com.dungeonskills.rewards.ProjectileDamageReward;
 import com.dungeonskills.rewards.WeaponAttributeReward;
 import com.dungeonskills.rewards.XpBonusReward;
 import com.mojang.logging.LogUtils;
@@ -25,5 +26,6 @@ public class DungeonSkills {
         SkillsAPI.registerReward(Trees.id("xp_bonus"), XpBonusReward::create);
         SkillsAPI.registerReward(Trees.id("run_start_points"), RunStartPoints::create);
         SkillsAPI.registerReward(Trees.id("weapon_attribute"), WeaponAttributeReward::create);
+        SkillsAPI.registerReward(Trees.id("projectile_damage"), ProjectileDamageReward::create);
     }
 }
