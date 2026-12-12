@@ -1,12 +1,12 @@
 """Writes the example dungeon's room .nbt files (the same format a Structure Block saves).
 
 Usage: python3 tools/make_rooms.py
-Writes into datapack/data/endlessgeneration/structures/rooms/.
+Writes into kubejs/data/endlessgeneration/structures/rooms/.
 """
 import gzip, os, struct
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(HERE, '..', 'datapack', 'data', 'endlessgeneration', 'structures', 'rooms')
+OUT = os.path.join(HERE, '..', 'kubejs', 'data', 'endlessgeneration', 'structures', 'rooms')
 DATA_VERSION = 3465  # 1.20.1
 
 # --- minimal NBT writer -------------------------------------------------

@@ -1,6 +1,6 @@
 # Dungeon crawler modpack
 
-The mods, datapack and template world made for a Forge 1.20.1 dungeon crawler modpack. Players start in a small
+The mods, KubeJS dungeon files and template world made for a Forge 1.20.1 dungeon crawler modpack. Players start in a small
 base in the void, step on a start pad and go down into a dungeon that builds itself as they explore, one floor
 at a time, with a boss at the end of each floor.
 
@@ -14,7 +14,7 @@ at a time, with a boss at the end of each floor.
 | [`endless-generation`](endless-generation) | The dungeon: a separate dimension that builds itself room by room as you explore, split into floors with a boss at the end of each. `/start-dungeon`, `/give-up`. |
 | [`endless-generation-map`](endless-generation-map) | Add-on: a chunk-by-chunk map (M) and a minimap of your run, with the floor and depth. |
 | [`endless-generation-mobinfo`](endless-generation-mobinfo) | Add-on: shows each dungeon mob's floor, and marks bosses, above its head. Needs [TES](https://modrinth.com/mod/tslatentitystatus). |
-| [`example-dungeon`](example-dungeon) | Datapack with the dungeon's rooms, mobs and loot; the "Dungeon Base" template world; Starter Kit and TES configs. |
+| [`example-dungeon`](example-dungeon) | KubeJS files (`kubejs/data`) with the dungeon's rooms, mobs and loot; the "Dungeon Base" template world; Starter Kit and TES configs. |
 | [`optional-template-world`](optional-template-world) | Adds a "Template World" world type that copies a prepared world from a zip. |
 | [`forced-template-world`](forced-template-world) | Every new world is a copy of a template world zip. |
 | [`locked-blocks`](locked-blocks) | Players can't break or place blocks, apart from a configurable list. |

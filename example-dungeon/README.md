@@ -1,10 +1,12 @@
 # Endless Generation example dungeon
 
-An example datapack for Endless Generation 1.6.0+ (Forge 1.20.1), and a template world for Forced Template World.
+An example dungeon for Endless Generation 1.6.0+ (Forge 1.20.1), as KubeJS data files, and a template world for Forced Template World.
 
 ## What's in it
 
-### `datapack/`: the dungeon
+### `kubejs/`: the dungeon
+
+Needs [KubeJS](https://modrinth.com/mod/kubejs) (Forge 1.20.1). Unzip `example-dungeon-kubejs.zip` into the instance folder (next to `mods` and `config`): the files go into `kubejs/data/`, which KubeJS loads like a datapack in every world, so nothing goes in the world's `datapacks` folder.
 
 Rooms replace Endless Generation's built-in placeholder rooms (same file names) and add three new ones.
 
@@ -25,10 +27,10 @@ Rooms replace Endless Generation's built-in placeholder rooms (same file names) 
 - **Chest loot** is mostly weapon materials: raw ores, ingots, sticks, leather, string, with diamonds and netherite scrap in the vault. All vanilla items, so they work with Truly Modular, Tetra or plain crafting.
 - **Enchanted books in chests**: armoury chests have a 25% chance of one, supply and rest chests 10%. The vault always has one enchanted at level 15-30 (treasure enchantments like Mending included), and sometimes a second at level 25-30.
 - **The mine** uses a room processor list (`worldgen/processor_list/rooms/room_mine.json`) that turns the placeholder purple wool into stone or ore: coal, iron, copper, gold, redstone, lapis, sometimes diamond. About 4 in 10 blocks are ore.
-- **With Locked Blocks**, the datapack makes plain stone breakable (`data/lockedblocks/tags/blocks/breakable.json`; ores are breakable already). Players can dig through the mine walls to find ores, but the mine's walls and ceiling are deepslate, which stays locked, so they can't dig out. No other room uses plain stone.
+- **With Locked Blocks**, the files make plain stone breakable (`data/lockedblocks/tags/blocks/breakable.json`; ores are breakable already). Players can dig through the mine walls to find ores, but the mine's walls and ceiling are deepslate, which stays locked, so they can't dig out. No other room uses plain stone.
 
 ```
-datapack/data/
+kubejs/data/
 ├── endlessgeneration/
 │   ├── structures/rooms/*.nbt                 rooms
 │   └── worldgen/processor_list/rooms/room_mine.json
@@ -43,7 +45,7 @@ datapack/data/
 
 A void world with a small base at 0 100 0: crafting tables, Truly Modular workbench, anvil, smithing table, grindstone, furnace, blast furnace and a chest with a stone sword, bread and torches. A sign explains `/start-dungeon` and `/give-up`.
 
-- The example datapack is already inside it (`datapacks/eg_example_dungeon`).
+- The dungeon isn't inside it: it comes from the KubeJS files, in every world.
 - Survival (also the default game mode for anyone joining), Normal difficulty, cheats on.
 - Always midday with clear weather (`doDaylightCycle false`, `doWeatherCycle false`), so there's no bed. Phantoms are off (`doInsomnia false`).
 - Pair it with Sturdy Anvils so the anvil never wears out.
@@ -57,7 +59,7 @@ The Truly Modular workbench is a block from that mod. Without Truly Modular inst
 - **Rooms**: `tools/make_rooms.py` writes all the room files. Edit it and run `python3 tools/make_rooms.py` (no extra Python packages needed). Or load a room in game with a structure block, change it and save it again; see the Endless Generation README.
 - **Mob settings** live in each mob's data: `ForgeData:{endlessgeneration:{chance, min_depth, equipment, drop_chance}}`. See "Mobs" in the Endless Generation README.
 
-After changing the datapack, copy it into the world's `datapacks` folder (and into the template zip). Processor list changes need the world to be reopened.
+After changing the files, copy the `kubejs` folder into the instance folder. Loot table changes need `/reload`; room and processor list changes need the world to be reopened.
 
 ## Starter kit
 

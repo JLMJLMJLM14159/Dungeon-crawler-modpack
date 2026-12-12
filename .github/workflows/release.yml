@@ -5,7 +5,7 @@
 # release yet get one.
 #
 # The name is <folder>-<version>. The folder's mod is built and its jar attached (the version must match
-# mod_version in that folder's gradle.properties). For "example-dungeon-<version>", the datapack, template world
+# mod_version in that folder's gradle.properties). For "example-dungeon-<version>", the KubeJS files, template world
 # and configs are zipped and attached instead. For the Python tools ("updater-<version>", "mrpack-maker-<version>"),
 # the tool is built into a Windows exe on a Windows runner and a Linux program on Ubuntu 24.04 (the version must
 # match __version__ in the script; see .github/scripts/build-tool.sh), and both are attached with the script.
@@ -128,7 +128,7 @@ jobs:
         working-directory: example-dungeon
         run: |
           mkdir -p ../dist
-          (cd datapack && zip -qr ../../dist/eg_example_dungeon.zip pack.mcmeta data)
+          zip -qr ../dist/example-dungeon-kubejs.zip kubejs
           cp template/forcedtemplateworld.zip ../dist/
           (cd config && zip -qr ../../dist/example-dungeon-configs.zip .)
 
