@@ -20,7 +20,7 @@ import java.util.List;
 
 /**
  * Decides which room goes behind each door, and places it.
- * The rules are all in {@link #weight}: change them there.
+ * The rules for which room is picked are in {@link RoomRules#weight}: change them there.
  */
 public final class Planner {
     /** Applied to every room: data/endlessgeneration/worldgen/processor_list/rooms.json. */
@@ -31,23 +31,6 @@ public final class Planner {
     private Planner() {}
 
     // ------------------------------------------------------------------ rules
-
-    /**
-     * How likely a room type is to be picked for the next room. 0 = never.
-     * depth = how many rooms away from the start this room is.
-     */
-    static int weight(String type, int depth, Run run, boolean deadEndAllowed, boolean isDeadEnd) {
-        if (isDeadEnd && !deadEndAllowed) return 0;
-        return switch (type) {
-            case "start" -> 0;                                         // only ever used for the first room
-            case "corridor" -> 50;
-            case "room" -> 30;
-            case "loot" -> depth >= 3 ? 8 : 0;                         // no loot right next to the start
-            case "rest" -> run.roomsSinceRest >= 12 ? 40 : 0;          // a rest room roughly every 12+ rooms
-            case "boss" -> 0;                                          // placed separately, at the floor's edge (placeBoss)
-            default -> 10;
-        };
-    }
 
     // ------------------------------------------------------------------ run start
 
@@ -110,7 +93,7 @@ public final class Planner {
         List<Placement> options = new ArrayList<>();
         List<Integer> weights = new ArrayList<>();
         for (RoomLibrary.RoomTemplate t : library) {
-            int w = weight(t.type(), depth, run, deadEndAllowed, t.doors().size() == 1);
+            int w = RoomRules.weight(t.type(), t.minFloor(), depth, run.floor, run.roomsSinceRest, deadEndAllowed, t.doors().size() == 1);
             if (w <= 0) continue;
             for (Rotation rotation : Rotation.values()) {
                 for (RoomLibrary.LocalDoor local : t.doors()) {
@@ -145,9 +128,11 @@ public final class Planner {
      */
     private static boolean placeBoss(ServerLevel level, Run run, Run.Door door, List<RoomLibrary.RoomTemplate> library,
                                      RandomSource random, int depth) {
-        List<RoomLibrary.RoomTemplate> candidates = library.stream().filter(t -> t.type().equals("boss")).toList();
-        if (candidates.isEmpty()) candidates = library.stream().filter(t -> t.type().equals("room")).toList();
-        if (candidates.isEmpty()) candidates = library.stream().filter(t -> !t.type().equals("start")).toList();
+        // Only rooms allowed on this floor (f<N> in the name); see RoomRules.minFloor.
+        List<RoomLibrary.RoomTemplate> forFloor = library.stream().filter(t -> RoomRules.allowedOn(t.minFloor(), run.floor)).toList();
+        List<RoomLibrary.RoomTemplate> candidates = forFloor.stream().filter(t -> t.type().equals("boss")).toList();
+        if (candidates.isEmpty()) candidates = forFloor.stream().filter(t -> t.type().equals("room")).toList();
+        if (candidates.isEmpty()) candidates = forFloor.stream().filter(t -> !t.type().equals("start")).toList();
         Direction entryFacing = door.facing().getOpposite();
         List<Placement> options = new ArrayList<>();
         for (RoomLibrary.RoomTemplate t : candidates)

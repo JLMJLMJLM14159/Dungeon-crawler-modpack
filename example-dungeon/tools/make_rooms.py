@@ -45,7 +45,7 @@ def w_payload(v):
     return out + b'\x00'
 
 def write_nbt(path, root):
-    with gzip.open(path, 'wb') as f:
+    with open(path, 'wb') as raw, gzip.GzipFile(fileobj=raw, mode='wb', mtime=0) as f:   # mtime=0: same room, same bytes
         f.write(struct.pack('>b', COMPOUND) + w_str('') + w_payload(root))
 
 # --- mobs ---------------------------------------------------------------
@@ -143,23 +143,43 @@ class Room:
         print(f'{name}: {self.sx}x{self.h}x{self.sz}, {len(blocks)} blocks, {len(self.entities)} mobs')
 
 # --- rooms --------------------------------------------------------------
-def corridor(name, doors):
+def corridor(name, doors, webs=False):
     r = Room(16, 16)
     r.shell('minecraft:deepslate_tiles', 'minecraft:deepslate_bricks', 'minecraft:deepslate_bricks')
     # solid everywhere except a 4-wide path from the centre to each door
     r.box(1, 1, 1, 14, 5, 14, 'minecraft:deepslate_bricks')
+    path = set()
     for y in range(1, 5):
         for x in DOOR:
-            for z in DOOR: r.clear(x, y, z)
+            for z in DOOR: r.clear(x, y, z); path.add((x, y, z))
         for side in doors:
             xs, zs = {'n': (DOOR, range(1, 10)), 's': (DOOR, range(6, 15)),
                       'w': (range(1, 10), DOOR), 'e': (range(6, 15), DOOR)}[side]
             for x in xs:
-                for z in zs: r.clear(x, y, z)
+                for z in zs: r.clear(x, y, z); path.add((x, y, z))
     for side in doors: r.door(side)
-    r.set(7, 5, 7, 'minecraft:lantern', {'hanging': 'true', 'waterlogged': 'false'})
-    r.add(7, 7, mob('zombie', 0.35, 'melee'))          # sometimes a lone zombie
+    if webs:
+        # cobwebs in the top corners of the path, a few low ones to slow you down
+        for (x, y, z) in sorted(path):
+            if y == 4 and (x in (6, 9) or z in (6, 9)) and (x + z) % 2 == 0: r.set(x, y, z, 'minecraft:cobweb')
+            if y == 1 and (x * 7 + z * 3) % 11 == 0 and (x, z) != (7, 7): r.set(x, y, z, 'minecraft:cobweb')
+        r.set(8, 4, 8, 'minecraft:lantern', {'hanging': 'true', 'waterlogged': 'false'})
+        r.add(7, 7, mob('spider', 0.8))
+        r.add(8, 8, mob('cave_spider', 0.6))
+        r.add(7, 8, mob('cave_spider', 0.4))
+    else:
+        r.set(7, 5, 7, 'minecraft:lantern', {'hanging': 'true', 'waterlogged': 'false'})
+        r.add(7, 7, mob('zombie', 0.35, 'melee'))      # sometimes a lone zombie
+        r.add(8, 8, mob('spider', 0.2))                # or a spider (string for bows)
+        r.add(8, 7, mob('creeper', 0.08, min_depth=3))
     r.save(name)
+
+def bars(r, x, y, z, along):
+    """Iron bars that join up in a line running along 'x' or 'z'."""
+    ns = 'true' if along == 'z' else 'false'; ew = 'true' if along == 'x' else 'false'
+    r.set(x, y, z, 'minecraft:iron_bars', {'east': ew, 'west': ew, 'north': ns, 'south': ns, 'waterlogged': 'false'})
+
+SLAB = lambda n: (n, {'type': 'bottom', 'waterlogged': 'false'})
 
 def main():
     os.makedirs(OUT, exist_ok=True)
@@ -187,6 +207,8 @@ def main():
     hall.add(12, 9, mob('zombie', 0.6, 'melee'))
     hall.add(20, 6, mob('skeleton', 0.7, 'ranged'))
     hall.add(26, 9, mob('husk', 0.5, 'melee'))
+    hall.add(10, 3, mob('spider', 0.5))
+    hall.add(22, 12, mob('creeper', 0.3, min_depth=3))
     hall.lights(); hall.save('room_hall')
 
     # Armory: racks of junk, a chest of weapon materials, armed guards.
@@ -201,6 +223,7 @@ def main():
     arm.chest(2, 7, 'armory', 'east'); arm.chest(2, 8, 'armory', 'east')
     arm.add(8, 5, mob('zombie', 1.0, 'melee', 0.4))
     arm.add(10, 10, mob('vindicator', 0.5, 'axe', 0.4))
+    arm.add(12, 4, mob('creeper', 0.25, min_depth=3))
     arm.lights(); arm.save('room_armory')
 
     # Mine: ore walls (purple wool becomes stone or ore; see processor_list/rooms/room_mine.json).
@@ -220,6 +243,8 @@ def main():
     mine.set(10, 1, 9, 'minecraft:iron_ore'); mine.set(11, 1, 9, 'minecraft:coal_ore')
     mine.add(6, 5, mob('zombie', 0.7, 'miner'))
     mine.add(11, 6, mob('skeleton', 0.5, 'ranged'))
+    mine.add(3, 8, mob('spider', 0.4))
+    mine.add(13, 8, mob('creeper', 0.25, min_depth=3))   # its blast only breaks the stone and ore
     for x in (3, 8, 12):     # lanterns hang from the beams
         mine.set(x, 4, 7, 'minecraft:lantern', {'hanging': 'true', 'waterlogged': 'false'})
     mine.save('room_mine')
@@ -234,6 +259,7 @@ def main():
     crypt.add(5, 8, mob('skeleton', 0.8, 'ranged'))
     crypt.add(11, 7, mob('skeleton', 0.6, 'ranged'))
     crypt.add(8, 12, mob('zombie', 0.4, 'melee'))
+    crypt.add(8, 4, mob('spider', 0.5))
     crypt.lights('minecraft:sea_lantern'); crypt.save('room_crypt')
 
     # Vault: the good loot, always guarded.
@@ -254,17 +280,138 @@ def main():
     rest.chest(3, 3, 'rest', block='barrel')
     rest.lights(); rest.save('rest_campfire')
 
-    # Boss arena: big and tall (a wither needs room to fly). No mobs saved in it: Endless Generation
+    # Boss arena: big, and only 8 tall (6 blocks of air) so a wither can't fly out of reach. No mobs saved in it: Endless Generation
     # spawns the floor's boss (config bossMobs) when a player walks in, and opens the way down in the
     # middle (the 3x3 inside the gilded ring) once the boss is dead.
-    boss = Room(32, 32, h=14)
+    boss = Room(32, 32, h=8)
     boss.shell('minecraft:polished_blackstone_bricks', 'minecraft:red_nether_bricks', 'minecraft:nether_bricks')
     boss.door('s', 0)
     for i in range(13, 18):
         for j in (13, 17):
             boss.set(i, 0, j, 'minecraft:gilded_blackstone'); boss.set(j, 0, i, 'minecraft:gilded_blackstone')
     for x, z in ((6, 6), (25, 6), (6, 25), (25, 25)):
-        boss.box(x, 1, z, x + 1, 12, z + 1, 'minecraft:polished_blackstone')
+        boss.box(x, 1, z, x + 1, 6, z + 1, 'minecraft:polished_blackstone')
     boss.lights('minecraft:shroomlight'); boss.save('boss_arena')
+
+    # ---- new rooms. A part f<N> in the name keeps a room off floors above N (Endless Generation 1.7.0+).
+
+    # Library (every floor): shelves, lecterns, a chest of paper and books.
+    lib = Room(16, 16)
+    lib.shell('minecraft:dark_oak_planks', 'minecraft:stone_bricks', 'minecraft:dark_oak_planks')
+    lib.door('n'); lib.door('s'); lib.door('e')
+    for x in (3, 12):                      # two free-standing shelves
+        lib.box(x, 1, 3, x, 3, 5, 'minecraft:bookshelf'); lib.box(x, 1, 10, x, 3, 12, 'minecraft:bookshelf')
+    lib.box(1, 1, 1, 1, 4, 5, 'minecraft:bookshelf'); lib.box(1, 1, 10, 1, 4, 14, 'minecraft:bookshelf')
+    for z in (7, 8): lib.set(7, 1, z, 'minecraft:lectern', {'facing': 'east', 'has_book': 'false', 'powered': 'false'})
+    lib.chest(14, 2, 'library', 'west')
+    lib.add(5, 8, mob('zombie', 0.6, 'melee'))
+    lib.add(10, 7, mob('skeleton', 0.5, 'ranged'))
+    lib.add(9, 13, mob('spider', 0.35))
+    lib.lights(); lib.save('room_library')
+
+    # Barracks (every floor): two chunks of bunks, barrels and soldiers.
+    bar = Room(32, 16)
+    bar.shell('minecraft:spruce_planks', 'minecraft:cobblestone', 'minecraft:spruce_planks')
+    bar.door('n', 0); bar.door('s', 1); bar.door('w'); bar.door('e')
+    for x in range(3, 29, 4):
+        if x in (7, 23): continue
+        for hz, fz, facing in ((1, 2, 'north'), (14, 13, 'south')):   # beds with their heads against the wall
+            bar.set(x, 1, hz, 'minecraft:red_bed', {'facing': facing, 'part': 'head', 'occupied': 'false'})
+            bar.set(x, 1, fz, 'minecraft:red_bed', {'facing': facing, 'part': 'foot', 'occupied': 'false'})
+    bar.chest(30, 2, 'supplies', block='barrel'); bar.chest(1, 13, 'supplies', block='barrel'); bar.chest(16, 1, 'armory', 'south')
+    bar.add(6, 8, mob('zombie', 0.8, 'melee'))
+    bar.add(14, 6, mob('zombie', 0.6, 'melee'))
+    bar.add(20, 9, mob('vindicator', 0.4, 'axe', 0.4))
+    bar.add(26, 7, mob('skeleton', 0.6, 'ranged'))
+    bar.add(17, 10, mob('creeper', 0.3, min_depth=3))
+    bar.add(10, 9, mob('spider', 0.3))
+    bar.lights(); bar.save('room_barracks')
+
+    # Flooded cistern (floor 2+): a raised walkway around and across a shallow pool.
+    cis = Room(16, 16)
+    cis.shell('minecraft:prismarine_bricks', 'minecraft:dark_prismarine', 'minecraft:prismarine_bricks')
+    for x in range(1, 15):
+        for z in range(1, 15):
+            walk = x in (1, 2, 13, 14) or z in (1, 2, 13, 14) or x in (7, 8) or z in (7, 8)
+            if walk: cis.set(x, 1, z, *SLAB('minecraft:prismarine_brick_slab'))
+            else: cis.set(x, 1, z, 'minecraft:water', {'level': '0'})
+    cis.door('n'); cis.door('s'); cis.door('w')
+    for x, z in ((4, 4), (11, 4), (4, 11), (11, 11)): cis.box(x, 2, z, x, 5, z, 'minecraft:prismarine_wall', {'up': 'true', 'north': 'none', 'south': 'none', 'east': 'none', 'west': 'none', 'waterlogged': 'false'})
+    cis.chest(13, 13, 'supplies', 'north')      # replaces the walkway slab under it
+    cis.add(4, 7, mob('drowned', 0.8, 'melee'), y=2)
+    cis.add(11, 8, mob('drowned', 0.6, 'melee'), y=2)
+    cis.add(7, 12, mob('spider', 0.3), y=2)
+    cis.lights('minecraft:sea_lantern'); cis.save('room_f2_cistern')
+
+    # Spider-web corridors (floor 2+): spiders and cave spiders in the webs.
+    corridor('corridor_f2_webs', 'ns', webs=True)
+    corridor('corridor_f2_webs_t', 'new', webs=True)
+
+    # Lava forge (floor 3+): blast furnaces, anvils, lava cauldrons, fire-proof guards.
+    fg = Room(16, 16)
+    fg.shell('minecraft:polished_blackstone', 'minecraft:blackstone', 'minecraft:polished_blackstone_bricks')
+    fg.door('n'); fg.door('e'); fg.door('w')
+    for x in range(2, 14, 3):
+        fg.set(x, 1, 14, 'minecraft:blast_furnace', {'facing': 'north', 'lit': 'false'})
+        fg.set(x + 1, 1, 14, 'minecraft:lava_cauldron')
+    for x, z in ((5, 6), (10, 6), (5, 10), (10, 10)): fg.set(x, 0, z, 'minecraft:magma_block')
+    fg.set(7, 1, 8, 'minecraft:anvil', {'facing': 'east'}); fg.set(8, 1, 8, 'minecraft:smithing_table')
+    fg.chest(1, 3, 'armory', 'east'); fg.chest(14, 12, 'ores', block='barrel')
+    fg.add(4, 8, mob('wither_skeleton', 0.6, 'melee', 0.3))
+    fg.add(11, 4, mob('blaze', 0.45))
+    fg.add(12, 9, mob('zombie', 0.6, 'melee'))
+    fg.add(6, 3, mob('creeper', 0.3, min_depth=3))
+    fg.lights('minecraft:shroomlight'); fg.save('room_f3_forge')
+
+    # Prison cells (floor 3+): barred cells down both sides, guards in the aisle.
+    pr = Room(16, 16)
+    pr.shell('minecraft:stone_bricks', 'minecraft:cracked_stone_bricks', 'minecraft:stone_bricks')
+    pr.door('n'); pr.door('s')
+    for x in (4, 11):                      # bar walls between the aisle and the cells
+        for z in range(1, 15):
+            if z in (3, 7, 12): continue   # a broken-open gap into each cell
+            for y in range(1, 5): bars(pr, x, y, z, 'z')
+    for x0, x1 in ((1, 3), (12, 14)):
+        for z in (5, 10):                  # walls between cells
+            pr.box(x0, 1, z, x1, 4, z, 'minecraft:cracked_stone_bricks')
+    pr.set(2, 1, 1, 'minecraft:chain', {'axis': 'y', 'waterlogged': 'false'})
+    pr.chest(13, 7, 'supplies', 'west')
+    pr.add(7, 4, mob('vindicator', 0.6, 'axe', 0.4))
+    pr.add(8, 10, mob('zombie_villager', 0.6, 'melee'))
+    pr.add(2, 8, mob('skeleton', 0.5, 'ranged'))
+    pr.add(13, 2, mob('spider', 0.4))
+    pr.lights('minecraft:sea_lantern'); pr.save('room_f3_prison')
+
+    # Sculk hall (floor 4+): two chunks of deepslate grown over with sculk. No shriekers: no warden.
+    sc = Room(32, 16)
+    sc.shell('minecraft:deepslate_tiles', 'minecraft:deepslate_bricks', 'minecraft:deepslate_tiles')
+    sc.door('w'); sc.door('e'); sc.door('n', 1); sc.door('s', 0)
+    for x in range(1, 31):
+        for z in range(1, 15):
+            if (x * 5 + z * 3) % 7 < 3: sc.set(x, 0, z, 'minecraft:sculk')
+    for x, z in ((6, 4), (25, 11), (15, 12)):
+        sc.set(x, 1, z, 'minecraft:sculk_sensor', {'sculk_sensor_phase': 'inactive', 'power': '0', 'waterlogged': 'false'})
+    for x in (8, 23):
+        for z in (4, 11): sc.box(x, 1, z, x, 5, z, 'minecraft:deepslate_tile_wall', {'up': 'true', 'north': 'none', 'south': 'none', 'east': 'none', 'west': 'none', 'waterlogged': 'false'})
+    for x, z in ((3, 3), (28, 12), (16, 3)): sc.set(x, 1, z, 'minecraft:candle', {'candles': '3', 'lit': 'true', 'waterlogged': 'false'})
+    sc.chest(29, 2, 'armory', 'south'); sc.chest(2, 13, 'supplies', 'north')
+    sc.add(5, 8, mob('zombie', 0.8, 'melee'))
+    sc.add(12, 6, mob('stray', 0.7, 'ranged'))
+    sc.add(19, 9, mob('wither_skeleton', 0.5, 'melee', 0.3))
+    sc.add(26, 6, mob('creeper', 0.4, min_depth=3))
+    sc.add(22, 12, mob('cave_spider', 0.5))
+    sc.add(14, 9, mob('spider', 0.4))
+    sc.lights('minecraft:ochre_froglight'); sc.save('room_f4_sculk')
+
+    # Obsidian vault (floor 4+): the best loot, behind obsidian, with tougher guards.
+    ov = Room(16, 16)
+    ov.shell('minecraft:obsidian', 'minecraft:obsidian', 'minecraft:crying_obsidian')
+    ov.door('s')
+    ov.chest(6, 4, 'vault'); ov.chest(9, 4, 'vault'); ov.chest(2, 2, 'ores', block='barrel'); ov.chest(13, 2, 'ores', block='barrel')
+    for x in range(5, 11): ov.set(x, 0, 7, 'minecraft:gold_block')
+    ov.add(5, 10, mob('wither_skeleton', 1.0, 'guard', 0.5))
+    ov.add(10, 10, mob('vindicator', 1.0, 'guard', 0.5))
+    ov.add(8, 6, mob('evoker', 0.4))
+    ov.lights('minecraft:shroomlight'); ov.save('loot_f4_obsidian')
 
 main()

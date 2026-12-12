@@ -1,6 +1,6 @@
 # Endless Generation example dungeon
 
-An example dungeon for Endless Generation 1.6.0+ (Forge 1.20.1), as KubeJS data files, and a template world for Forced Template World.
+An example dungeon for Endless Generation 1.7.0+ (Forge 1.20.1), as KubeJS data files, and a template world for Forced Template World.
 
 ## What's in it
 
@@ -10,21 +10,30 @@ Needs [KubeJS](https://modrinth.com/mod/kubejs) (Forge 1.20.1). Unzip `example-d
 
 It also changes the **title screen background** to the inside of the mine, with a zombie miner and a skeleton looking at you (`kubejs/assets/minecraft/textures/gui/title/background/panorama_0.png` to `panorama_5.png`). Delete those six files to get Minecraft's own background back; a resource pack with its own panorama also wins over them.
 
-Rooms replace Endless Generation's built-in placeholder rooms (same file names) and add three new ones.
+Rooms replace Endless Generation's built-in placeholder rooms (same file names) and add new ones. Deeper floors get extra rooms on top of the ones before: the floor in the table is the first floor a room can turn up on (`f2`, `f3`, `f4` in the file name; needs Endless Generation 1.7.0, older versions use them on every floor).
 
-| Room | Mobs | Chests |
-|---|---|---|
-| `start_hub` | none | starter chest |
-| `corridor_*` (4) | sometimes a zombie | none |
-| `room_hall` (2 chunks) | 2 zombies, skeleton, husk | 2 supply chests |
-| `room_armory` | zombie, sometimes a vindicator | 2 armory chests, smithing table, grindstone |
-| `room_mine` | zombie with a pickaxe or shovel, sometimes a skeleton | ore chest; 3-block-thick walls of stone and random ore inside a deepslate shell |
-| `room_crypt` | 2 skeletons, sometimes a zombie | supply chest |
-| `loot_vault` | 2 armed and armoured guards | vault chest, 2 ore barrels |
-| `rest_campfire` | none | food barrel |
-| `boss_arena` (2×2 chunks, 14 tall) | the floor's boss (a wither), spawned when you walk in | none; crying obsidian appears in the middle once the boss is dead |
+| Room | From floor | Mobs | Chests |
+|---|---|---|---|
+| `start_hub` | 1 | none | starter chest |
+| `corridor_straight`, `_corner`, `_t`, `_cross` | 1 | sometimes a zombie or a spider, rarely a creeper | none |
+| `room_hall` (2 chunks) | 1 | 2 zombies, skeleton, husk, sometimes a spider or a creeper | 2 supply chests |
+| `room_armory` | 1 | zombie, sometimes a vindicator or a creeper | 2 armory chests, smithing table, grindstone |
+| `room_mine` | 1 | zombie with a pickaxe or shovel, sometimes a skeleton, a spider or a creeper | ore chest; 3-block-thick walls of stone and random ore inside a deepslate shell |
+| `room_crypt` | 1 | 2 skeletons, sometimes a zombie or a spider | supply chest |
+| `loot_vault` | 1 | 2 armed and armoured guards | vault chest, 2 ore barrels |
+| `rest_campfire` | 1 | none | food barrel |
+| `boss_arena` (2×2 chunks, 8 tall) | 1 | the floor's boss (a wither), spawned when you walk in. The ceiling is low enough that it stays in sword reach | none; crying obsidian appears in the middle once the boss is dead |
+| `room_library` | 1 | zombie, skeleton, sometimes a spider | library chest (paper, books, sometimes an enchanted book), bookshelves, lecterns |
+| `room_barracks` (2 chunks) | 1 | 2 zombies, skeleton, sometimes a vindicator, a creeper or a spider | armory chest, 2 supply barrels, bunks |
+| `room_f2_cistern` | 2 | 2 drowned, sometimes a spider | supply chest; a walkway over a shallow pool |
+| `corridor_f2_webs`, `corridor_f2_webs_t` | 2 | a spider and cave spiders, in cobwebs | none |
+| `room_f3_forge` | 3 | wither skeleton, blaze, zombie, sometimes a creeper | armory chest, ore barrel, blast furnaces, lava cauldrons, anvil, smithing table |
+| `room_f3_prison` | 3 | vindicator, zombie villager, skeleton, spider | supply chest in a cell |
+| `room_f4_sculk` (2 chunks) | 4 | zombie, stray, wither skeleton, creeper, spiders | armory chest, supply chest; sculk sensors but no shriekers, so no warden |
+| `loot_f4_obsidian` | 4 | wither skeleton and vindicator guards, sometimes an evoker | 2 vault chests, 2 ore barrels |
 
 - **Mobs**: most mobs only turn up some of the time, and none appear in the rooms next to the start room. Each one rolls its equipment from a loot table when the room is built, so some carry a weapon and some don't. A weapon or armour piece has a 30% chance to drop (50% from vault guards) when you kill the mob, and it comes out damaged, so you can repair it in an anvil.
+- **Spiders and creepers** turn up all over the dungeon, so there's string for bows. A creeper's blast only breaks blocks players can break too (with Locked Blocks: the mine's stone and ore), so it can't blow holes in the dungeon.
 - **Mob drops**: on top of their normal drops, zombies, husks, skeletons and vindicators killed by a player have a 5% chance to drop a random **enchanted book** and a 3% chance to drop an **armour trim smithing template** (each +1% per Looting level). Common trims (coast, dune, wild, sentry) are likelier than rare ones (eye, silence). These four mob loot tables replace the vanilla ones (`data/minecraft/loot_tables/entities/`), so it applies to those mobs everywhere in the world.
 - **Chest loot** is mostly weapon materials: raw ores, ingots, sticks, leather, string, with diamonds and netherite scrap in the vault. All vanilla items, so they work with Truly Modular, Tetra or plain crafting.
 - **Enchanted books in chests**: armoury chests have a 25% chance of one, supply and rest chests 10%. The vault always has one enchanted at level 15-30 (treasure enchantments like Mending included), and sometimes a second at level 25-30.
@@ -39,7 +48,7 @@ kubejs/data/
 ├── lockedblocks/tags/blocks/breakable.json  stone (for Locked Blocks)
 ├── minecraft/loot_tables/entities/          zombie, husk, skeleton, vindicator (book and trim drops)
 └── exampledungeon/loot_tables/
-    ├── chests/     start, supplies, ores, armory, vault, rest
+    ├── chests/     start, supplies, ores, armory, vault, rest, library
     └── equipment/  melee, miner, ranged, axe, guard   (what mobs hold)
 ```
 
@@ -59,6 +68,7 @@ The Truly Modular workbench is a block from that mod. Without Truly Modular inst
 
 - **Loot and equipment**: edit the JSON files. `/reload` picks up loot table changes.
 - **Rooms**: `tools/make_rooms.py` writes all the room files. Edit it and run `python3 tools/make_rooms.py` (no extra Python packages needed). Or load a room in game with a structure block, change it and save it again; see the Endless Generation README.
+- **Rooms for deeper floors**: put `f` and the floor number after the type in the file name (`room_f3_forge`). In `make_rooms.py` that's just the name passed to `save`.
 - **Mob settings** live in each mob's data: `ForgeData:{endlessgeneration:{chance, min_depth, equipment, drop_chance}}`. See "Mobs" in the Endless Generation README.
 
 After changing the files, copy the `kubejs` folder into the instance folder. Loot table changes need `/reload`; room and processor list changes need the world to be reopened.

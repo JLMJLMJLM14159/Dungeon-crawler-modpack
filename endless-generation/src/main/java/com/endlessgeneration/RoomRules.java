@@ -1,0 +1,52 @@
+package com.endlessgeneration;
+
+/**
+ * Which room goes where: plain rules with no Minecraft types, so they can be tested on their own.
+ */
+public final class RoomRules {
+    private RoomRules() {}
+
+    /**
+     * The first floor a room can appear on, from its file name (without .nbt): a part {@code f<N>} after the type,
+     * e.g. {@code room_f3_forge} = floor 3 and deeper. No such part (or f0) = every floor.
+     */
+    public static int minFloor(String name) {
+        String[] parts = name.split("_");
+        for (int i = 1; i < parts.length; i++) {
+            String p = parts[i];
+            if (p.length() >= 2 && p.charAt(0) == 'f' && p.substring(1).chars().allMatch(Character::isDigit)) {
+                try {
+                    int floor = Integer.parseInt(p.substring(1));
+                    if (floor >= 1) return floor;
+                } catch (NumberFormatException ignored) {
+                    // too many digits: not a floor tag
+                }
+            }
+        }
+        return 1;
+    }
+
+    /** Whether a room whose first floor is {@code minFloor} may be used on {@code floor}. */
+    public static boolean allowedOn(int minFloor, int floor) {
+        return floor >= minFloor;
+    }
+
+    /**
+     * How likely a room is to be picked for the next spot. 0 = never.
+     * depth = how many rooms away from the floor's start this room is; floor = the run's current floor.
+     */
+    public static int weight(String type, int minFloor, int depth, int floor, int roomsSinceRest,
+                             boolean deadEndAllowed, boolean isDeadEnd) {
+        if (isDeadEnd && !deadEndAllowed) return 0;
+        if (!allowedOn(minFloor, floor)) return 0;                   // a deeper floor's room
+        return switch (type) {
+            case "start" -> 0;                                       // only ever used for the first room
+            case "corridor" -> 50;
+            case "room" -> 30;
+            case "loot" -> depth >= 3 ? 8 : 0;                       // no loot right next to the start
+            case "rest" -> roomsSinceRest >= 12 ? 40 : 0;            // a rest room roughly every 12+ rooms
+            case "boss" -> 0;                                        // placed separately, at the floor's edge (placeBoss)
+            default -> 10;
+        };
+    }
+}

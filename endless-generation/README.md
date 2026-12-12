@@ -77,11 +77,15 @@ The type is the first part of the file name, before the first `_`. For example, 
 | `room` | Common (weight 30). |
 | `loot` | From 3 rooms deep (weight 8). |
 | `rest` | Once 12 rooms have been built since the last rest room (weight 40). |
-| `boss` | Once per floor, at the floor's edge in the boss direction. It may stick out past the edge. The mod includes `boss_arena` (32×32, 14 tall). If there are no boss rooms, an ordinary `room` is used instead. |
+| `boss` | Once per floor, at the floor's edge in the boss direction. It may stick out past the edge. The mod includes `boss_arena` (32×32, 8 tall). If there are no boss rooms, an ordinary `room` is used instead. |
 
 A room with only one doorway is a dead end. Dead ends are only picked while the floor still has at least 2 other unexplored doorways, so it can never close itself off. Doorways that lead past the floor's edge are bricked up, except where the boss room goes. If a floor ever runs out of doorways before the boss room is built, the boss room goes behind the last one.
 
-A boss room has no mobs saved in it normally: the boss from `bossMobs` is spawned when a player walks in. Mobs you do save in a boss room count as bosses too and have to die before the way down opens. Make boss rooms tall enough for the boss (a wither is 3.5 blocks tall and flies).
+A boss room has no mobs saved in it normally: the boss from `bossMobs` is spawned when a player walks in. Mobs you do save in a boss room count as bosses too and have to die before the way down opens. Make boss rooms tall enough for the boss, but not much taller: a wither is 3.5 blocks tall and flies up to the ceiling, so with more than about 6 blocks of air inside it's out of sword reach. The built-in arena has 6.
+
+### Rooms for deeper floors
+
+Put `f` and a floor number in a room's file name, after the type, to keep it off the floors above that one: `room_f3_forge.nbt` is only picked on floor 3 and deeper, `loot_f4_obsidian.nbt` on floor 4 and deeper. Rooms without one can be picked on every floor, so deeper floors get the old rooms plus the new ones. Works for every type except `start`, which is always the first room.
 
 ## Making your own rooms
 
