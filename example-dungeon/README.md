@@ -48,7 +48,7 @@ kubejs/data/
 A void world with a small base at 0 100 0: crafting tables, Truly Modular workbench, anvil, smithing table, grindstone, furnace, blast furnace and a chest with a stone sword, bread and torches. A sign explains `/start-dungeon` and `/give-up`.
 
 - The dungeon isn't inside it: it comes from the KubeJS files, in every world.
-- Survival (also the default game mode for anyone joining), Normal difficulty, cheats on.
+- Survival (also the default game mode for anyone joining), Normal difficulty, cheats off (new worlds are called "Survival").
 - Always midday with clear weather (`doDaylightCycle false`, `doWeatherCycle false`), so there's no bed. Phantoms are off (`doInsomnia false`).
 - Pair it with Sturdy Anvils so the anvil never wears out.
 - Put it in the instance's `config` folder. Forced Template World then copies it for every new world.
