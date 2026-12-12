@@ -36,6 +36,8 @@ run together over e4mc. Deep runs need a way to not restart from floor 1. Broken
    - **What never stacks**: anything with durability (tools, weapons, armor, Truly Modular items, broken weapons),
      because each one wears differently. Each takes its own slot.
    - Out of storage onto the hotbar, a stack follows the game's normal limit (64, 16 or 1); the rest stays in storage.
+   - **Temporary is locked (Deep Pockets 1.1.0)**: temporary items can be seen but not taken out, held, worn, crafted
+     with or shot until the floor's boss is dead. Clicking loot in a dungeon chest puts it straight into Temporary.
 
 ## Approaches (picked first in each)
 - Icons: render the contained item in the GUI (picked) vs. a fixed "broken" texture (loses which weapon it was).

@@ -14,11 +14,12 @@ menu that has your inventory in it (your inventory, chests, crafting tables, fur
 
 ## Safe and Temporary (with Endless Generation)
 
-- During a dungeon run, everything you pick up, loot (chests, Lootr, Quick Loot) or craft from temporary items goes
-  into **Temporary**. Items you take out of Temporary are marked "Temporary" in red in their tooltip.
-- **Die or give up** and Temporary is gone, along with every item still marked Temporary that you carry (hotbar,
-  armour, offhand, ender chest).
-- **Beat the floor's boss** and Temporary moves into Safe, and the marks come off: those items are yours for good.
+- During a dungeon run, everything you pick up or loot (chests, Lootr, Quick Loot) goes into **Temporary**.
+- Temporary items are **locked**: you can see them in the panel, but you can't take them out, put them on your
+  hotbar, wear them, craft with them or shoot them until they're safe. Clicking a loot item in a dungeon chest puts
+  it straight into Temporary.
+- **Die or give up** and Temporary is gone.
+- **Beat the floor's boss** and Temporary moves into Safe: those items are yours for good.
 - Outside the dungeon (or without Endless Generation installed) everything is Safe.
 
 ## Using the panel
@@ -30,9 +31,9 @@ menu that has your inventory in it (your inventory, chests, crafting tables, fur
 - **Shift-click** an item in a chest: straight into storage.
 - The **search** box filters by name; `@modid` filters by mod. Right-click it to clear it. Scroll to see more.
 - The recipe book sees what's in storage and fills the crafting grid from it.
-- Bows and crossbows shoot arrows straight from storage (Temporary ones first).
-- Menus that fill the whole window (like Workbench Steps' Modular Workbench) show a smaller panel where the
-  inventory slots were.
+- Bows and crossbows shoot arrows straight from Safe storage.
+- Menus that fill the whole window show the panel where the inventory slots were. Workbench Steps' Modular Workbench
+  gives it all the free space above the hotbar.
 - Leftover materials from Truly Modular's workbench, and items left in a crafting grid when you close it, go back
   into storage.
 
@@ -42,6 +43,10 @@ Install it on the server **and** on every client.
 
 Items that go into a player's inventory through `Inventory.add` (pickups, `/give`, most mods) go into storage.
 Endless Generation's run events (`com.endlessgeneration.api.DungeonRunEvent`) decide when Temporary is kept or lost.
+
+A screen can choose where the panel goes with a public method `int[] deepPocketsArea()` returning
+`{x0, y0, x1, y1}` in screen coordinates (or `null` for the default). Deep Pockets finds it by name, so no
+dependency is needed.
 
 ## Building
 

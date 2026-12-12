@@ -42,6 +42,7 @@ public record ClickPacket(Section section, int index, ItemStack key, Action acti
                     if (!carried.isEmpty()) Storage.putAway(p, carried.split(1));
                 }
                 case TAKE, TAKE_HALF, QUICK_MOVE -> {
+                    if (!com.deeppockets.core.Routes.canTakeOut(section)) return;   // temporary: look, don't touch
                     StackList<ItemStack> list = PocketsData.of(p).get(section);
                     int i = Storage.find(list, index, key);
                     if (i < 0) return;

@@ -103,17 +103,16 @@ public final class Events {
                 || !(e.getProjectileWeaponItemStack().getItem() instanceof ProjectileWeaponItem weapon)) return;
         Predicate<ItemStack> ok = weapon.getAllSupportedProjectiles();
         if (player.level().isClientSide()) {   // only to know a bow can be drawn
-            for (List<ClientPockets.Entry> list : List.of(ClientPockets.temp, ClientPockets.safe))
-                for (ClientPockets.Entry en : list)
-                    if (ok.test(en.key())) {
-                        e.setProjectileItemStack(en.key().copyWithCount((int) Math.min(en.count(), en.key().getMaxStackSize())));
-                        return;
-                    }
+            for (ClientPockets.Entry en : ClientPockets.safe)
+                if (ok.test(en.key())) {
+                    e.setProjectileItemStack(en.key().copyWithCount((int) Math.min(en.count(), en.key().getMaxStackSize())));
+                    return;
+                }
             return;
         }
         if (!(player instanceof ServerPlayer p)) return;
         Pockets pk = PocketsData.of(p);
-        for (Section sec : new Section[]{Section.TEMP, Section.SAFE}) {
+        for (Section sec : new Section[]{Section.SAFE}) {   // temporary arrows can't be used until they're safe
             for (StackList.Entry<ItemStack> en : pk.get(sec).entries()) {
                 if (!ok.test(en.key())) continue;
                 int n = (int) Math.min(en.count(), en.key().getMaxStackSize());

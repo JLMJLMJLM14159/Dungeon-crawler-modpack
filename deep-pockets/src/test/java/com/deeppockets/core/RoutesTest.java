@@ -21,8 +21,14 @@ class RoutesTest {
     }
 
     @Test
-    void onlyTemporaryItemsComeOutMarked() {
-        assertTrue(Routes.markOnTakeOut(TEMP));
-        assertFalse(Routes.markOnTakeOut(SAFE));
+    void temporaryItemsCantBeTakenOut() {
+        assertTrue(Routes.canTakeOut(SAFE));
+        assertFalse(Routes.canTakeOut(TEMP));
+    }
+
+    @Test
+    void markedItemsCantBeHeld() {
+        assertTrue(Routes.canHold(false));
+        assertFalse(Routes.canHold(true));   // on the hotbar, armour, offhand or cursor: back into Temporary
     }
 }

@@ -76,7 +76,36 @@ public final class PocketsPanel {
         return false;
     }
 
+    private static final java.util.Map<Class<?>, Optional<java.lang.reflect.Method>> AREA = new java.util.HashMap<>();
+
+    /**
+     * A screen can say where the panel goes: a public {@code int[] deepPocketsArea()} returning {x0, y0, x1, y1} in
+     * screen coordinates (or null for the default). Workbench Steps does, to give it the space above its inventory.
+     */
+    private static int[] area(AbstractContainerScreen<?> s) {
+        java.lang.reflect.Method m = AREA.computeIfAbsent(s.getClass(), c -> {
+            try {
+                java.lang.reflect.Method found = c.getMethod("deepPocketsArea");
+                return found.getReturnType() == int[].class ? Optional.of(found) : Optional.empty();
+            } catch (NoSuchMethodException ex) {
+                return Optional.empty();
+            }
+        }).orElse(null);
+        if (m == null) return null;
+        try {
+            int[] a = (int[]) m.invoke(s);
+            return a != null && a.length == 4 && a[2] > a[0] && a[3] > a[1] ? a : null;
+        } catch (ReflectiveOperationException | RuntimeException ex) {
+            return null;
+        }
+    }
+
     private static Geo geo(AbstractContainerScreen<?> s) {
+        int[] area = area(s);
+        if (area != null) {
+            int w = area[2] - area[0], h = area[3] - area[1];
+            return new Geo(area[0], area[1], w, h, Math.max(1, (w - 6) / 18), Math.max(1, (h - 16) / 18), false, true);
+        }
         int left = s.getGuiLeft(), top = s.getGuiTop(), xs = s.getXSize(), ys = s.getYSize();
         boolean book = s instanceof RecipeUpdateListener r && r.getRecipeBookComponent().isVisible();
         int leftSpace = book ? 0 : left, rightSpace = s.width - (left + xs);
@@ -212,7 +241,7 @@ public final class PocketsPanel {
 
         g.pose().pushPose();
         g.pose().translate(0, 0, 300);   // above the screen, below its dragged item
-        g.fill(geo.x(), geo.y(), geo.x() + geo.w(), geo.y() + geo.h(), BG);
+        g.fill(geo.x(), geo.y(), geo.x() + geo.w(), geo.y() + geo.h(), geo.inside() ? BG | 0xFF000000 : BG);   // inside: hides what it covers
         g.renderOutline(geo.x(), geo.y(), geo.w(), geo.h(), EDGE);
         search.render(g, e.getMouseX(), e.getMouseY(), e.getPartialTick());
 
@@ -311,15 +340,18 @@ public final class PocketsPanel {
                 return;
             }
             Cell cell = cellAt(geo, mx, my);
-            if (cell == null) return;
+            if (cell == null || !com.deeppockets.core.Routes.canTakeOut(cell.section())) return;   // temporary: locked
             ClickPacket.Action a = shift ? ClickPacket.Action.QUICK_MOVE
                     : e.getButton() == 1 ? ClickPacket.Action.TAKE_HALF : ClickPacket.Action.TAKE;
             send(cell.section(), cell.entry(), cell.key(), a);
             return;
         }
         // Shift-click on a chest's slot: straight into storage (the hidden slots it would go to aren't there).
+        // Any click on a temporary item (dungeon loot): the same, as it can't be held.
         Slot slot = s.getSlotUnderMouse();
-        if (shift && e.getButton() == 0 && slot != null && slot.hasItem() && slot.container != Minecraft.getInstance().player.getInventory()
+        boolean temporary = slot != null && com.deeppockets.Marks.isMarked(slot.getItem());
+        if ((shift && e.getButton() == 0 || temporary) && slot != null && slot.hasItem()
+                && slot.container != Minecraft.getInstance().player.getInventory()
                 && !(slot instanceof ResultSlot) && !(slot.container instanceof ResultContainer)) {
             e.setCanceled(true);
             skipRelease = true;

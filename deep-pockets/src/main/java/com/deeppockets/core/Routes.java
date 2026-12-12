@@ -16,8 +16,15 @@ public final class Routes {
         return inRun && marked ? Section.TEMP : Section.SAFE;
     }
 
-    /** Items taken out of Temporary carry a mark, so they're still temporary on the hotbar. */
-    public static boolean markOnTakeOut(Section from) {
-        return from == Section.TEMP;
+    /** Temporary items stay in storage until they're safe: they can be seen, not taken out. */
+    public static boolean canTakeOut(Section from) {
+        return from == Section.SAFE;
+    }
+
+    /**
+     * A marked (temporary) item can't be held: on the hotbar, armour, offhand or cursor it goes back into Temporary.
+     */
+    public static boolean canHold(boolean marked) {
+        return !marked;
     }
 }

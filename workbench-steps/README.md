@@ -24,6 +24,11 @@ Skins are picked the same way in step 3 and applied straight away (they cost not
 - The craft is sent to the server with Truly Modular's own packet, and the server checks everything
   again before it takes anything. If it doesn't go through, the screen says so and nothing is used.
 
+## With Deep Pockets
+
+[Deep Pockets](../deep-pockets) storage is shown in all the free space above the hotbar on steps 1 and 4,
+so you can search it and shift-click materials straight into the material slot.
+
 ## How it works
 
 Only the screen is new. The workbench's menu, slots, crafting rules, previews and packets are all

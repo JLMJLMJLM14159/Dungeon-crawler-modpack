@@ -646,9 +646,10 @@ public class StepsScreen extends AbstractContainerScreen<CraftingScreenHandler> 
         buttons.add(b);
     }
 
+    /** Draws wrapped text and returns the y under it. With no GuiGraphics it only measures. */
     private int paragraph(GuiGraphics g, Component text, int x, int y, int w, int color) {
         for (FormattedCharSequence line : this.font.split(text, w)) {
-            g.drawString(this.font, line, x, y, color, false);
+            if (g != null) g.drawString(this.font, line, x, y, color, false);
             y += 10;
         }
         return y;
@@ -728,14 +729,17 @@ public class StepsScreen extends AbstractContainerScreen<CraftingScreenHandler> 
         renderMaterialsBody(g, contentX(), contentY(), contentW());
     }
 
-    /** The material slots, how much is in them against what is needed, and why it can't be crafted yet. */
-    private void renderMaterialsBody(GuiGraphics g, int x, int y, int w) {
+    /**
+     * The material slots, how much is in them against what is needed, and why it can't be crafted yet. Returns the y
+     * under it; with no GuiGraphics it only measures.
+     */
+    private int renderMaterialsBody(GuiGraphics g, int x, int y, int w) {
         paragraph(g, needsText(), x, y, w, Theme.TEXT);
         List<? extends Slot> slots = wb.materialSlots();
         int wy = materialSlotY();
         if (!slots.isEmpty()) {
             Slot last = slots.get(slots.size() - 1);
-            if (materialCount[1] > 0) {
+            if (g != null && materialCount[1] > 0) {
                 boolean enough = materialCount[0] >= materialCount[1];
                 Component count = Component.translatable("workbenchsteps.materials.count",
                         StatDiff.format(materialCount[0]), StatDiff.format(materialCount[1]));
@@ -745,18 +749,39 @@ public class StepsScreen extends AbstractContainerScreen<CraftingScreenHandler> 
                     Theme.MUTED) + 4;
         }
         if (!message.getString().isEmpty()) {
-            g.drawString(this.font, message, x, wy, Theme.ACCENT, false);
+            if (g != null) g.drawString(this.font, message, x, wy, Theme.ACCENT, false);
             wy += 12;
         }
         for (Component warning : warnings) {
             for (FormattedCharSequence line : this.font.split(warning, w)) {
                 if (wy > invY() - 12) {
-                    return;
+                    return wy;
                 }
-                g.drawString(this.font, line, x, wy, Theme.BAD, false);
+                if (g != null) g.drawString(this.font, line, x, wy, Theme.BAD, false);
                 wy += 10;
             }
         }
+        return wy;
+    }
+
+    /**
+     * For Deep Pockets (which hides the 27 inventory slots and shows its storage there): the empty space above the
+     * hotbar, from under this step's text down to the hotbar, so its panel can use it. Null on steps without the
+     * inventory. Screen coordinates {x0, y0, x1, y1}.
+     */
+    public int[] deepPocketsArea() {
+        if (!showsInventory()) {
+            return null;
+        }
+        int top;
+        if (flow.step() == Step.ITEM && creating == null) {
+            top = Math.max(contentY() + 24,
+                    paragraph(null, Component.translatable("workbenchsteps.item.hint"), contentX(), contentY(), contentW(), 0) + 4);
+        } else {
+            top = renderMaterialsBody(null, contentX(), contentY(), contentW()) + 4;
+        }
+        top = Math.min(top, invY() - 1);
+        return new int[]{invX() - 1, top, invX() + 8 * 18 + 17, invY() + 2 * 18 + 17};
     }
 
     private void renderDoneStep(GuiGraphics g, int mx, int my) {

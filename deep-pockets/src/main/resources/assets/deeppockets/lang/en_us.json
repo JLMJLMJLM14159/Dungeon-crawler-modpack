@@ -1,9 +1,9 @@
 {
-  "deeppockets.temporary": "Temporary: lost if you die or give up before beating this floor's boss",
+  "deeppockets.temporary": "Temporary: click to put it in storage. Locked there until this floor's boss is dead",
   "deeppockets.safe": "Safe",
   "deeppockets.temp": "Temporary",
   "deeppockets.search": "Search",
   "deeppockets.cover": "In Deep Pockets",
   "deeppockets.total": "%s in storage",
-  "deeppockets.temp_hint": "Lost if you die or give up. Yours once this floor's boss is dead."
+  "deeppockets.temp_hint": "Locked until this floor's boss is dead, then it's yours. Lost if you die or give up."
 }

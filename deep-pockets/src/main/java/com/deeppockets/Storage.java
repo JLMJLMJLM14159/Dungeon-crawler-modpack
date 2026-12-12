@@ -82,7 +82,10 @@ public final class Storage {
         store(p, s, Routes.putAway(Runs.inRun(p), Marks.isMarked(s)));
     }
 
-    /** Anything in the hidden main slots goes into storage. */
+    /**
+     * Anything in the hidden main slots goes into storage, and so does any temporary item that got onto the hotbar,
+     * armour, offhand or cursor (a number key on a chest slot, another mod): temporary items can't be held.
+     */
     public static void sweep(ServerPlayer p) {
         Inventory inv = p.getInventory();
         for (int i = MAIN_FIRST; i <= MAIN_LAST; i++) {
@@ -90,6 +93,21 @@ public final class Storage {
             if (s.isEmpty()) continue;
             inv.items.set(i, ItemStack.EMPTY);
             putAway(p, s);
+        }
+        for (List<ItemStack> held : List.of(inv.items.subList(0, MAIN_FIRST), inv.armor, inv.offhand)) {
+            for (int i = 0; i < held.size(); i++) {
+                ItemStack s = held.get(i);
+                if (s.isEmpty() || Routes.canHold(Marks.isMarked(s))) continue;
+                held.set(i, ItemStack.EMPTY);
+                putAway(p, s);
+            }
+        }
+        AbstractContainerMenu menu = p.containerMenu;
+        ItemStack carried = menu.getCarried();
+        if (!carried.isEmpty() && !Routes.canHold(Marks.isMarked(carried))) {
+            menu.setCarried(ItemStack.EMPTY);
+            putAway(p, carried);
+            menu.broadcastChanges();
         }
     }
 
@@ -101,15 +119,15 @@ public final class Storage {
         return -1;
     }
 
-    /** Takes up to {@code n} out of an entry. Items from Temporary come out marked. */
+    /** Takes up to {@code n} out of an entry. Temporary items can't be taken out (they stay until they're safe). */
     public static ItemStack takeOut(ServerPlayer p, Section section, int index, long n) {
+        if (!Routes.canTakeOut(section)) return ItemStack.EMPTY;
         StackList<ItemStack> list = PocketsData.of(p).get(section);
         if (index < 0 || index >= list.entries().size()) return ItemStack.EMPTY;
         ItemStack key = list.entries().get(index).key();
         long got = list.take(index, n);
         if (got <= 0) return ItemStack.EMPTY;
         ItemStack out = key.copyWithCount((int) got);
-        if (Routes.markOnTakeOut(section)) Marks.mark(out);
         changed(p);
         return out;
     }
@@ -147,12 +165,12 @@ public final class Storage {
 
     /**
      * Before the recipe book fills a crafting grid: ingredients for the recipe are taken out of storage into the hidden
-     * main slots (temporary ones first in a run). Up to a stack per ingredient when filling the grid ("all").
+     * main slots (Safe ones only: temporary items can't be used until they're safe). Up to a stack per ingredient when filling the grid ("all").
      */
     public static void stage(ServerPlayer p, List<net.minecraft.world.item.crafting.Ingredient> ingredients, boolean all) {
         Inventory inv = p.getInventory();
         Pockets pk = PocketsData.of(p);
-        Section[] order = Runs.inRun(p) ? new Section[]{Section.TEMP, Section.SAFE} : new Section[]{Section.SAFE};
+        Section[] order = {Section.SAFE};   // temporary items can't be used until they're safe
         java.util.LinkedHashMap<ItemStack, long[]> wanted = new java.util.LinkedHashMap<>();   // key -> {section, amount}
         for (net.minecraft.world.item.crafting.Ingredient ing : ingredients) {
             if (ing.isEmpty()) continue;

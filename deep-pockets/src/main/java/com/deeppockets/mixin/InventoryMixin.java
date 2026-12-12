@@ -45,12 +45,10 @@ public abstract class InventoryMixin {
     @Inject(method = "fillStackedContents", at = @At("TAIL"))
     private void deeppockets$count(StackedContents contents, CallbackInfo ci) {
         if (!player.level().isClientSide()) return;   // the server takes them out of storage instead (ServerPlaceRecipeMixin)
-        for (List<ClientPockets.Entry> list : List.of(ClientPockets.safe, ClientPockets.temp)) {
-            for (ClientPockets.Entry e : list) {
-                ItemStack k = e.key();
-                if (k.isDamaged() || k.isEnchanted() || k.hasCustomHoverName()) continue;
-                contents.accountStack(k.copyWithCount((int) Math.min(e.count(), 1_000_000)), Integer.MAX_VALUE);
-            }
+        for (ClientPockets.Entry e : ClientPockets.safe) {   // temporary items can't be used until they're safe
+            ItemStack k = e.key();
+            if (k.isDamaged() || k.isEnchanted() || k.hasCustomHoverName()) continue;
+            contents.accountStack(k.copyWithCount((int) Math.min(e.count(), 1_000_000)), Integer.MAX_VALUE);
         }
     }
 }
