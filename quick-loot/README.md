@@ -11,6 +11,7 @@ straight into your inventory, without opening it.
   as if you had opened the chest (Lootr's advancements, stats, decay and refresh all still apply),
   and the chest shows as opened for you. Lootr minecarts are not supported.
 - Items stack onto what you already carry first, then fill empty slots (hotbar first).
+- With [Deep Pockets](../deep-pockets) installed, the loot goes into its storage instead (Temporary during a dungeon run).
 - If not everything fits, the rest stays in the container and a message appears above
   the hotbar: *"Not enough space: there is still loot inside the chest"*.
 - Items are never deleted, also not in creative mode.

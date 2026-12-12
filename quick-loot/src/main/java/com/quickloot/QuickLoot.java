@@ -126,7 +126,7 @@ public final class QuickLoot {
             if (inSlot.isEmpty()) continue;
             ItemStack taken = handler.extractItem(slot, inSlot.getCount(), false);
             if (taken.isEmpty()) continue; // slot does not allow taking (e.g. some machine inputs)
-            ItemStack rest = ItemHandlerHelper.insertItemStacked(inv, taken, false);
+            ItemStack rest = give(sp, inv, taken);
             if (rest.getCount() < taken.getCount()) moved = true;
             if (!rest.isEmpty()) {
                 left = true;
@@ -182,7 +182,7 @@ public final class QuickLoot {
         for (Slot slot : menu.slots) {
             if (slot.container == sp.getInventory() || !slot.hasItem() || !slot.mayPickup(sp)) continue;
             ItemStack inSlot = slot.getItem();
-            ItemStack rest = ItemHandlerHelper.insertItemStacked(inv, inSlot.copy(), false);
+            ItemStack rest = give(sp, inv, inSlot.copy());
             if (rest.getCount() < inSlot.getCount()) {
                 moved = true;
                 slot.set(rest);
@@ -192,6 +192,19 @@ public final class QuickLoot {
         }
         sp.closeContainer();
         feedback(sp, level, be, state, moved, left);
+    }
+
+    /**
+     * Into the player's inventory. With Deep Pockets the inventory is its storage: adding goes through it, so loot
+     * lands in storage (Temporary during an Endless Generation run), never on the hotbar.
+     */
+    private static ItemStack give(ServerPlayer sp, IItemHandler inv, ItemStack stack) {
+        if (net.minecraftforge.fml.ModList.get().isLoaded("deeppockets")) {
+            ItemStack s = stack.copy();
+            sp.getInventory().add(s);
+            return s;
+        }
+        return ItemHandlerHelper.insertItemStacked(inv, stack, false);
     }
 
     private static boolean isLootr(BlockEntity be) {
