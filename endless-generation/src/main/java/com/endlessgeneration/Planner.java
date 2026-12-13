@@ -405,6 +405,10 @@ public final class Planner {
                 new java.util.HashSet<>(level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, area));
         java.util.Set<net.minecraft.world.entity.Entity> mobsBefore =
                 new java.util.HashSet<>(level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, area));
+        // Empty the room's space first: anything left there (a run that was never cleared away, say) would otherwise
+        // show through wherever the room itself is open.
+        clearBlocks(level, new BoundingBox(p.minCellX * RoomLibrary.CELL, BASE_Y, p.minCellZ * RoomLibrary.CELL,
+                (p.minCellX + p.cellsX) * RoomLibrary.CELL - 1, BASE_Y + t.size().getY() - 1, (p.minCellZ + p.cellsZ) * RoomLibrary.CELL - 1));
         t.template().placeInWorld(level, p.origin, p.origin, p.settings, random, Block.UPDATE_CLIENTS);
         for (net.minecraft.world.entity.item.ItemEntity item : level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, area))
             if (!itemsBefore.contains(item)) item.discard();
@@ -433,6 +437,19 @@ public final class Planner {
      * Fills a doorway that leads nowhere (or the boss room's doorway, once the fight starts). The opening is the air above the door marker, in the wall's plane;
      * it's filled with the wall block found next to the opening.
      */
+    /** Turns every block in {@code box} into air (containers are emptied first so they don't spill). */
+    static void clearBlocks(ServerLevel level, BoundingBox box) {
+        for (int cx = box.minX() >> 4; cx <= box.maxX() >> 4; cx++)
+            for (int cz = box.minZ() >> 4; cz <= box.maxZ() >> 4; cz++)
+                level.getChunk(cx, cz); // loads the chunk if needed
+        for (BlockPos pos : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
+            if (level.getBlockState(pos).isAir()) continue;
+            net.minecraft.world.level.block.entity.BlockEntity be = level.getBlockEntity(pos);
+            if (be instanceof net.minecraft.world.Container c) c.clearContent();
+            level.setBlock(pos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        }
+    }
+
     static void seal(ServerLevel level, Run.Door door) {
         Direction side = door.facing().getClockWise();
         BlockPos base = door.pos().above();

@@ -924,15 +924,7 @@ public final class DungeonEvents {
     }
 
     private static void clearBox(ServerLevel level, BoundingBox box) {
-        for (int cx = box.minX() >> 4; cx <= box.maxX() >> 4; cx++)
-            for (int cz = box.minZ() >> 4; cz <= box.maxZ() >> 4; cz++)
-                level.getChunk(cx, cz); // loads the chunk if needed
-        for (BlockPos pos : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
-            if (level.getBlockState(pos).isAir()) continue;
-            BlockEntity be = level.getBlockEntity(pos);
-            if (be instanceof Container c) c.clearContent(); // so chests don't spill their items
-            level.setBlock(pos, AIR, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
-        }
+        Planner.clearBlocks(level, box);
         AABB area = new AABB(box.minX(), box.minY() - 8, box.minZ(), box.maxX() + 1, box.maxY() + 8, box.maxZ() + 1);
         for (Entity e : level.getEntitiesOfClass(Entity.class, area, e -> !(e instanceof Player))) e.discard();
     }
