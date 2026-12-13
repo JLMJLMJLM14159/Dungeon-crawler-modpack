@@ -100,6 +100,9 @@ public address your friends can join from anywhere). Nobody needs cheats for the
   checkpoint floor if the leader is on the pad, otherwise on the checkpoint of whoever is.
 - **The party shares one dungeon**: the same rooms, the same boss and the same way down. The boss room's pad and
   the way down take the whole party at once (see Pads above).
+- **No friendly fire**: party members can't hurt each other, with hits, arrows and other projectiles, or magic (such
+  as Mana Charms' rings). Players who aren't in your party can still be hurt as normal. Set `partyFriendlyFire = true`
+  in the server config to allow it.
 - **When you die** and someone in the party is still playing, you **watch** (spectator mode) until they beat the
   boss. When they go down, you come back on the new floor (with what you were carrying, unless an inventory add-on
   takes some of it away), in your old game mode and refilled.

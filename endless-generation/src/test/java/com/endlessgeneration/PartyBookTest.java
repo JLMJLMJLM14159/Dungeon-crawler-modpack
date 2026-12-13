@@ -85,4 +85,18 @@ class PartyBookTest {
         assertEquals(List.of(a, b), copy.partyOf(b).members());
         assertEquals(a, copy.partyOf(b).leader());
     }
+
+    @Test
+    void samePartyOnlyForForTwoDifferentMembersOfOneParty() {
+        PartyBook book = new PartyBook();
+        book.invite(a, b); book.accept(b);
+        assertTrue(book.sameParty(a, b));
+        assertTrue(book.sameParty(b, a));
+        assertFalse(book.sameParty(a, a));     // hurting yourself (your own arrow, a fall) isn't friendly fire
+        assertFalse(book.sameParty(a, c));     // c isn't in a party
+        assertFalse(book.sameParty(c, c));
+        UUID d = UUID.randomUUID();
+        book.invite(c, d); book.accept(d);
+        assertFalse(book.sameParty(a, d));     // two different parties
+    }
 }

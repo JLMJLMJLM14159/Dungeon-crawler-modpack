@@ -82,6 +82,11 @@ public final class Config {
                      "with a \"quality\" get more (or, if negative, less) common with luck, in chests and from mobs you kill.")
             .defineInRange("lootLuckPerFloor", 1.0, 0, 100);
 
+    public static final ForgeConfigSpec.BooleanValue PARTY_FRIENDLY_FIRE = BUILDER
+            .comment("If false, members of the same party can't hurt each other: hits, arrows and other projectiles, magic and",
+                     "anything else that comes from a party member. Players who aren't in the same party aren't affected.")
+            .define("partyFriendlyFire", false);
+
     public static final ForgeConfigSpec SPEC = BUILDER.build();
 
     private Config() {}

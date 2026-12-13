@@ -23,6 +23,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.event.RegisterCommandsEvent;
+import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.LivingDropsEvent;
 import net.minecraftforge.event.entity.living.LivingExperienceDropEvent;
@@ -927,5 +928,13 @@ public final class DungeonEvents {
         }
         AABB area = new AABB(box.minX(), box.minY() - 8, box.minZ(), box.maxX() + 1, box.maxY() + 8, box.maxZ() + 1);
         for (Entity e : level.getEntitiesOfClass(Entity.class, area, e -> !(e instanceof Player))) e.discard();
+    }
+
+    /** Party members can't hurt each other (partyFriendlyFire): the attacker is whoever caused it, so arrows count too. */
+    @SubscribeEvent
+    public static void onFriendlyFire(LivingAttackEvent e) {
+        if (Config.PARTY_FRIENDLY_FIRE.get() || !(e.getEntity() instanceof ServerPlayer target)) return;
+        if (!(e.getSource().getEntity() instanceof Player attacker)) return;
+        if (DungeonData.get(target.getServer()).parties.sameParty(attacker.getUUID(), target.getUUID())) e.setCanceled(true);
     }
 }

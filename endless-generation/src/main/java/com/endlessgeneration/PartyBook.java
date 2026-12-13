@@ -28,6 +28,13 @@ public final class PartyBook {
         return byMember.get(player);
     }
 
+    /** Two different players in the same party (a player and themselves isn't). */
+    public boolean sameParty(UUID a, UUID b) {
+        if (a.equals(b)) return false;
+        Party p = partyOf(a);
+        return p != null && p == partyOf(b);
+    }
+
     public Result invite(UUID from, UUID to) {
         if (from.equals(to)) return Result.SELF;
         Party party = byMember.get(from);
