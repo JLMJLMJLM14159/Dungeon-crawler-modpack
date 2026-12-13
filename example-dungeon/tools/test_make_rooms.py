@@ -77,6 +77,14 @@ class RoomsTest(unittest.TestCase):
         for x in range(2, 14):                            # and the tunnel goes all the way through
             self.assertNotIn((x, 1, 7), mine.blocks)
 
+    def test_every_chest_can_open(self):
+        # a chest won't open with a solid block on top of it
+        see_through = ("minecraft:cobweb", "minecraft:lantern", "minecraft:torch", "minecraft:glass")
+        for name, room in built().items():
+            for (x, y, z) in find(room, "minecraft:chest") + find(room, "minecraft:trapped_chest"):
+                above = room.blocks.get((x, y + 1, z))
+                self.assertTrue(above is None or above[0] in see_through, (name, (x, y, z), above))
+
     def test_mine_ore_weights(self):
         here = os.path.join(HERE, "..", "kubejs", "data", "endlessgeneration", "worldgen", "processor_list", "rooms")
         with open(os.path.join(here, "room_mine.json")) as f:

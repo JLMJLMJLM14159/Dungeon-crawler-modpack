@@ -252,8 +252,8 @@ def main():
         for y in range(1, 4):
             for z in (6, 9): mine.set(x, y, z, 'minecraft:stripped_oak_log', {'axis': 'y'})
         for z in (7, 8): mine.set(x, 4, z, 'minecraft:oak_planks')
-    mine.clear(6, 1, 9); mine.clear(6, 2, 9)                # the chest's nook
-    mine.chest(6, 10, 'ores', 'north')
+    mine.clear(6, 2, 9)                                     # the chest sits in a nook in the wall, with air above
+    mine.chest(6, 9, 'ores', 'north')                       # so it can open
     import random
     spots = [p for p in spots if p[0] not in supports and p[:1] + p[2:] != (6, 9)]
     for p in random.Random(7).sample(spots, 21): mine.set(*p, 'minecraft:purple_wool')
