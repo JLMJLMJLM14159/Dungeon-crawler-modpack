@@ -10,7 +10,7 @@ Mobs you kill in the dungeon sometimes drop a glowing orb. It floats to you like
 
 - Only mobs **you** kill (or your arrows, spells, ...) drop orbs, and at most one each.
 - Only in the dungeon dimension (`endlessgeneration:dungeon`), so farms at home don't make them.
-- Mobs from **spawners** never drop orbs.
+- Mobs from **spawners** never drop orbs, and neither do Endless Generation challenge-wave mobs.
 - An orb nobody picks up vanishes after 30 seconds.
 
 Everything above can be changed in `config/dungeonorbs-common.toml`: `healthChance`, `manaChance`, `buffChance`,

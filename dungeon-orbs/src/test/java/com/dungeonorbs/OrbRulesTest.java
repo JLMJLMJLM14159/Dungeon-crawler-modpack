@@ -17,4 +17,15 @@ class OrbRulesTest {
     @Test void buffAfter() { assertEquals(Kind.BUFF, pick(0.15, true)); }
 
     @Test void nothingMostly() { assertNull(pick(0.5, true)); }
+
+    @Test
+    void spawnerAndChallengeMobsDropNoOrbs() {
+        net.minecraft.nbt.CompoundTag data = new net.minecraft.nbt.CompoundTag();
+        assertTrue(OrbRules.canDrop(data));
+        data.putBoolean("endlessgeneration_spawner", true);   // Endless Generation: spawner or challenge-wave mob
+        assertFalse(OrbRules.canDrop(data));
+        net.minecraft.nbt.CompoundTag own = new net.minecraft.nbt.CompoundTag();
+        own.putBoolean("dungeonorbs_spawner", true);
+        assertFalse(OrbRules.canDrop(own));
+    }
 }

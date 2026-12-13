@@ -81,7 +81,7 @@ up) on floor 1, outside a run, or on a floor no deeper than your checkpoint.
 - **Mob info**: every dungeon mob carries its floor in its Forge data (`endlessgeneration_floor`, plus
   `endlessgeneration_boss` for bosses), for add-ons to read. **Endless Generation Mob Info** shows it above the mob
   with TES.
-- **Spawner mobs**: any mob that comes out of a mob spawner gets `endlessgeneration_spawner: 1b` in its Forge data
+- **Spawner mobs**: any mob that comes out of a mob spawner (and every challenge-wave mob, whose reward is the chest) gets `endlessgeneration_spawner: 1b` in its Forge data
   (dungeon or not). Loot tables can leave them out of bonus drops with an inverted `entity_properties` condition on
   `{ForgeData:{endlessgeneration_spawner:1b}}`.
 - **Blocks are protected**: explosions and mobs (like the wither) can't break blocks in the dungeon. Turn this off

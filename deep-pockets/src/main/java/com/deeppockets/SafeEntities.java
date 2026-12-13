@@ -124,7 +124,14 @@ public final class SafeEntities {
     /** Before the run handles the death: the owner's loaded Safe things come back into their Safe, as they are. */
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void onDeath(LivingDeathEvent e) {
-        if (!(e.getEntity() instanceof ServerPlayer p)) return;
+        if (e.getEntity() instanceof ServerPlayer p) returnOwned(p);
+    }
+
+    /**
+     * The player's loaded Safe things (dropped, thrown, shot) come back into their Safe, as they are. On death, and
+     * before a floor or run is cleared away, which would otherwise delete them.
+     */
+    public static void returnOwned(ServerPlayer p) {
         Set<Entity> owned = INDEX.get(p.getUUID());
         if (owned == null) return;
         for (Entity entity : List.copyOf(owned)) {

@@ -9,8 +9,9 @@
   reward chest. Each room can only be won once. If everyone walks more than 24 blocks away, the challenge is called
   off (the mobs stay) and can be tried again. All of it is server config (`challengeStartBlock`,
   `challengeRewardMarker`, `challengeLootTable`, `challengeWaves`, `challengeLeaveDistance`, `challengeMobs`).
-- Mobs that come out of a mob spawner are flagged (`endlessgeneration_spawner: 1b` in their Forge data), so loot tables
-  and other mods can treat them differently.
+- Mobs that come out of a mob spawner, and challenge-wave mobs, are flagged (`endlessgeneration_spawner: 1b` in their
+  Forge data), so loot tables and other mods can leave them out of extra rewards. A challenge can't be restarted to farm
+  them.
 - For other mods: `DungeonParties.runMateIds(player)` and `runMates(player)` say who a player shares their run with.
 
 Forge 1.20.1.

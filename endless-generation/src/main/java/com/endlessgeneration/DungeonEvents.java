@@ -935,7 +935,7 @@ public final class DungeonEvents {
     @SubscribeEvent
     public static void onSpawnerMob(net.minecraftforge.event.entity.living.MobSpawnEvent.FinalizeSpawn e) {
         if (e.getSpawnType() == net.minecraft.world.entity.MobSpawnType.SPAWNER) {
-            e.getEntity().getPersistentData().putBoolean(EndlessGeneration.MOB_SPAWNER, true);
+            MobFlags.markNoReward(e.getEntity().getPersistentData());
         }
     }
 

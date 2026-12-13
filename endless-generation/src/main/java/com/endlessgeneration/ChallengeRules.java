@@ -20,7 +20,7 @@ public final class ChallengeRules {
      */
     public static State next(State s, boolean started, int alive, boolean playerNear, int waveCount) {
         return switch (s.kind()) {
-            case READY -> started ? State.wave(0) : s;
+            case READY -> started && waveCount > 0 ? State.wave(0) : s;   // no waves configured: nothing to start
             case DONE -> s;
             case WAVE -> {
                 if (!playerNear) yield State.READY;

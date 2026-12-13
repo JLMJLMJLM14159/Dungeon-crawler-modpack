@@ -131,6 +131,7 @@ final class ChallengeRoom {
             mob.finalizeSpawn(level, level.getCurrentDifficultyAt(spot), MobSpawnType.EVENT, null, null);
             mob.setPersistenceRequired();
             RoomMobs.tag(mob, run);
+            MobFlags.markNoReward(mob.getPersistentData());   // no bonus loot or orbs: the chest is the reward
             RoomMobs.scale(mob, run.floor);
             level.addFreshEntity(mob);
             room.challengeMobs.add(mob.getUUID());

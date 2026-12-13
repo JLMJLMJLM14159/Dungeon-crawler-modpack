@@ -46,6 +46,7 @@ final class EgBridge {
     /** Went down to the next floor (posted on arrival, not when the boss dies): what you found is yours. */
     @SubscribeEvent
     public static void onFloorCleared(DungeonRunEvent.FloorCleared e) {
+        SafeEntities.returnOwned(e.getPlayer());   // the old floor is about to be cleared away
         Storage.promote(e.getPlayer());
     }
 
@@ -58,6 +59,7 @@ final class EgBridge {
     /** Gave up, kicked, left: the floor wasn't beaten, so only half of what was found on it is kept. */
     @SubscribeEvent
     public static void onLeft(DungeonRunEvent.Left e) {
+        SafeEntities.returnOwned(e.getPlayer());   // Safe things left lying in the dungeon
         Storage.wipe(e.getPlayer());
     }
 }

@@ -42,4 +42,9 @@ class ChallengeRulesTest {
         assertFalse(ChallengeRules.isChallengeName("loot_vault"));
         assertFalse(ChallengeRules.isChallengeName("room_library"));
     }
+
+    @Test void noWavesConfiguredMeansItNeverStarts() {
+        // challengeWaves = [] in the config: stepping on the plate does nothing (it used to crash the server)
+        assertEquals(State.READY, ChallengeRules.next(State.READY, true, 0, true, 0));
+    }
 }

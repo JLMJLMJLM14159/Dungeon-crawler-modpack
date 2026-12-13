@@ -230,8 +230,8 @@ def main():
     arm.lights(); arm.save('room_armory')
 
     # Mine: quick. One layer of stone over the locked deepslate walls, with 10 ore spots in it (purple wool becomes
-    # ore; see processor_list/rooms/room_mine.json, and room_f3_mine.json, which adds crying obsidian from floor 3).
-    for name in ('room_mine', 'room_f3_mine'):
+    # ore; see processor_list/rooms/room_mine.json).
+    for name in ('room_mine',):
         mine = Room(16, 16)
         mine.shell('minecraft:cobblestone', 'minecraft:deepslate', 'minecraft:deepslate')   # locked outer walls and ceiling
         mine.door('e'); mine.door('w')

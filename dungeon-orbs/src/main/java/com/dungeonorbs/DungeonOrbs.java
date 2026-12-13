@@ -48,7 +48,7 @@ public final class DungeonOrbs {
     public static void onDeath(LivingDeathEvent e) {
         if (e.getEntity() instanceof Player || !(e.getEntity().level() instanceof ServerLevel level)) return;
         if (!(e.getSource().getEntity() instanceof Player)) return;
-        if (e.getEntity().getPersistentData().getBoolean(SPAWNER)) return;
+        if (!OrbRules.canDrop(e.getEntity().getPersistentData())) return;
         if (!Config.DIMENSIONS.get().contains(level.dimension().location().toString())) return;
         Kind kind = OrbRules.pick(level.random.nextDouble(), Config.HEALTH_CHANCE.get(), Config.MANA_CHANCE.get(),
                 Config.BUFF_CHANCE.get(), ModList.get().isLoaded("manabar"));

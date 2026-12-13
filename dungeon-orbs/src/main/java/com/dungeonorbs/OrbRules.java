@@ -16,4 +16,12 @@ public final class OrbRules {
         if (roll < health + mana + buff) return Kind.BUFF;
         return null;
     }
+
+    /**
+     * Whether a killed mob may drop an orb: not one from a spawner (this mod's own flag) and not one Endless Generation
+     * flags as giving no extra rewards (spawner and challenge-wave mobs).
+     */
+    public static boolean canDrop(net.minecraft.nbt.CompoundTag persistentData) {
+        return !persistentData.getBoolean("dungeonorbs_spawner") && !persistentData.getBoolean("endlessgeneration_spawner");
+    }
 }

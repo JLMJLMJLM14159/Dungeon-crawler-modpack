@@ -65,6 +65,10 @@ public final class Storage {
             return;
         }
         boolean run = Runs.inRun(p);
+        if (run && Events.fromReward(p)) {   // Quick Loot on a reward chest: what it gives stays what it was
+            putAway(p, s);
+            return;
+        }
         if (run) Marks.mark(s);   // so it only joins stacks that are temporary too
         else Marks.unmark(s);
         Inventory inv = p.getInventory();

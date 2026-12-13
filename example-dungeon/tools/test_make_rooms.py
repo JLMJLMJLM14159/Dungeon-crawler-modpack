@@ -55,7 +55,7 @@ class RoomsTest(unittest.TestCase):
         self.assertEqual(len(find(built()["rest_campfire"], "deeppockets:strongbox")), 1)
 
     def test_mine_is_quick(self):
-        for name in ("room_mine", "room_f3_mine"):
+        for name in ("room_mine",):
             mine = built()[name]
             ores = find(mine, "minecraft:purple_wool")
             self.assertTrue(8 <= len(ores) <= 12, (name, len(ores)))
@@ -65,12 +65,14 @@ class RoomsTest(unittest.TestCase):
 
     def test_mine_ore_weights(self):
         here = os.path.join(HERE, "..", "kubejs", "data", "endlessgeneration", "worldgen", "processor_list", "rooms")
-        for name, crying in (("room_mine", False), ("room_f3_mine", True)):
-            with open(os.path.join(here, name + ".json")) as f:
-                out = json.load(f)["processors"][0]["rules"][0]["outputs"]
-            self.assertNotIn("minecraft:stone", out)
-            self.assertEqual(out.get("minecraft:iron_ore"), 30)
-            self.assertEqual("minecraft:crying_obsidian" in out, crying, name)
+        with open(os.path.join(here, "room_mine.json")) as f:
+            out = json.load(f)["processors"][0]["rules"][0]["outputs"]
+        self.assertNotIn("minecraft:stone", out)
+        self.assertEqual(out.get("minecraft:iron_ore"), 30)
+        # every output must be breakable with Locked Blocks (ores are; crying obsidian isn't)
+        self.assertTrue(all(k.endswith("_ore") for k in out), out)
+        self.assertNotIn("room_f3_mine", built())
+        self.assertFalse(os.path.exists(os.path.join(here, "room_f3_mine.json")))
 
     def test_challenge_room(self):
         r = built()["loot_challenge"]
