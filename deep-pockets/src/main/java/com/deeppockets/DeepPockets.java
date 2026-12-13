@@ -44,6 +44,7 @@ public final class DeepPockets {
         Net.register();
         MinecraftForge.EVENT_BUS.register(Events.class);
         MinecraftForge.EVENT_BUS.register(SafeEntities.class);
+        CuriosTemp.register();
         if (Runs.egLoaded()) MinecraftForge.EVENT_BUS.register(EgBridge.class);
         if (FMLEnvironment.dist == Dist.CLIENT) MinecraftForge.EVENT_BUS.register(com.deeppockets.client.PocketsPanel.class);
     }

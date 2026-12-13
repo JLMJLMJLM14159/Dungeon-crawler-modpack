@@ -39,5 +39,6 @@ public class EndlessGeneration {
         ModItems.ITEMS.register(modBus);
         modBus.addListener(ModItems::addToTabs);
         MinecraftForge.EVENT_BUS.register(DungeonEvents.class);
+        CuriosKeep.register(DungeonEvents::keepingInventory);
     }
 }

@@ -48,6 +48,9 @@ public final class DungeonEvents {
 
     private DungeonEvents() {}
 
+    /** Whether this player's death is one where their inventory is kept (keepInventoryOnDeath, in a run). */
+    static boolean keepingInventory(UUID player) { return DEATHS.containsKey(player); }
+
     // ------------------------------------------------------------------ commands
 
     @SubscribeEvent
