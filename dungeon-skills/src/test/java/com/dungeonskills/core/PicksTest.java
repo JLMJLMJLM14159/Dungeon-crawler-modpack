@@ -51,4 +51,11 @@ class PicksTest {
         m.put("Sam", new Choice(null, null));
         assertEquals(List.of("Alex", "Sam"), Picks.missing(m));
     }
+
+    @Test
+    void runTreesOnlyShowDuringARun() {
+        Picks.Choice c = Picks.from(Set.of("tank", "tank_bulwark"));
+        assertEquals(Set.of("tank", "bulwark"), Picks.visibleTrees(c, true));
+        assertEquals(Set.of(), Picks.visibleTrees(c, false));
+    }
 }

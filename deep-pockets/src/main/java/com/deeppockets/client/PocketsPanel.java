@@ -109,8 +109,8 @@ public final class PocketsPanel {
         int left = s.getGuiLeft(), top = s.getGuiTop(), xs = s.getXSize(), ys = s.getYSize();
         boolean book = s instanceof RecipeUpdateListener r && r.getRecipeBookComponent().isVisible();
         int leftSpace = book ? 0 : left, rightSpace = s.width - (left + xs);
-        boolean onLeft = leftSpace >= rightSpace;
-        int space = Math.max(leftSpace, rightSpace) - 8;
+        boolean onLeft = com.deeppockets.core.PanelSide.onLeft(leftSpace - 8, rightSpace - 8, MIN_SPACE);
+        int space = (onLeft ? leftSpace : rightSpace) - 8;
         int[] cover = cover(s);
         if (space < MIN_SPACE && cover != null) {
             int w = cover[2] - cover[0], h = cover[3] - cover[1];

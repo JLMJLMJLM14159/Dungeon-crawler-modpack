@@ -20,8 +20,8 @@ public final class RunHooks {
     private RunHooks() {}
 
     static void registerSkillEvents() {
-        SkillsAPI.registerSkillUnlockEvent((p, category, skill) -> { if (category.equals(Trees.PERMANENT)) Trees.sync(p); });
-        SkillsAPI.registerSkillLockEvent((p, category, skill) -> { if (category.equals(Trees.PERMANENT)) Trees.sync(p); });
+        SkillsAPI.registerSkillUnlockEvent((p, category, skill) -> { if (category.equals(Trees.PERMANENT)) Trees.sync(p, Eg.inAnyRun(p)); });
+        SkillsAPI.registerSkillLockEvent((p, category, skill) -> { if (category.equals(Trees.PERMANENT)) Trees.sync(p, Eg.inAnyRun(p)); });
     }
 
     /** No class and subclass, no dungeon (for every member of a party). */
@@ -54,7 +54,7 @@ public final class RunHooks {
     public static void onEntered(DungeonRunEvent.Entered e) {
         ServerPlayer p = e.getPlayer();
         Trees.resetTemp(p);
-        Trees.sync(p);
+        Trees.sync(p, true);
         Picks.Choice c = Trees.choice(p);
         if (c.cls() != null) Trees.setRunStartPoints(p, Picks.visibleTrees(c).iterator().next(), RunStartPoints.total(p));
     }
@@ -63,7 +63,7 @@ public final class RunHooks {
     public static void onLeft(DungeonRunEvent.Left e) {
         if (Resets.resetsOn(e.getReason().name())) {
             Trees.resetTemp(e.getPlayer());
-            Trees.sync(e.getPlayer());
+            Trees.sync(e.getPlayer(), false);
         }
     }
 
@@ -91,7 +91,8 @@ public final class RunHooks {
 
     /** Runs that end with no Left event for you still reset your trees, once you're back. */
     private static void clearIfStale(ServerPlayer p) {
-        if (Resets.clearAtBase(Eg.inAnyRun(p))) Trees.resetTemp(p);
-        Trees.sync(p);
+        boolean inRun = Eg.inAnyRun(p);
+        if (Resets.clearAtBase(inRun)) Trees.resetTemp(p);
+        Trees.sync(p, inRun);
     }
 }

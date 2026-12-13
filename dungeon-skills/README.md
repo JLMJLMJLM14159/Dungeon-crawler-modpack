@@ -35,7 +35,8 @@ Press **K** to open your skills.
 
 ### Run trees (reset when your run ends)
 
-Only your own class and subclass trees show up. They start at level 0 every run. They go back to 0 when the run ends
+Only your own class and subclass trees show up, and only while you're in a run (at the base the skills screen shows
+just the permanent tree). They start at level 0 every run. They go back to 0 when the run ends
 for you: giving up, being kicked, leaving the party or the dungeon, or dying with no one left in the run (they clear
 when you respawn at the base, or when you next log in if the run ended while you were away). Dying in co-op while the
 others carry on doesn't reset them.

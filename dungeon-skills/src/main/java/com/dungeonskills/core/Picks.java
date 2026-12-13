@@ -45,6 +45,11 @@ public final class Picks {
         return out;
     }
 
+    /** The run trees to show: your class and subclass trees, but only while you're in a run. */
+    public static Set<String> visibleTrees(Choice c, boolean inRun) {
+        return inRun ? visibleTrees(c) : Set.of();
+    }
+
     /** The names (in the map's order) whose class or subclass isn't picked yet. */
     public static List<String> missing(Map<String, Choice> byName) {
         List<String> out = new ArrayList<>();

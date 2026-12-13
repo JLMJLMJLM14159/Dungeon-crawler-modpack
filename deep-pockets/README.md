@@ -25,6 +25,9 @@ menu that has your inventory in it (your inventory, chests, crafting tables, fur
 
 ## Using the panel
 
+The panel sits to the right of the inventory (and of chests and other containers), out of the way of the Curios slots;
+it only moves to the left when there's no room on the right.
+
 - **Click** a slot: take a stack onto your cursor. **Right-click**: half a stack.
 - **Shift-click** a slot: move a stack to where shift-click would send it (into the open chest, into the Modular
   Workbench's material slot, onto the hotbar, ...).

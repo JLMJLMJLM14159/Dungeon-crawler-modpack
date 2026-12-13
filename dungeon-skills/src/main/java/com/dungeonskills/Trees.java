@@ -31,9 +31,9 @@ public final class Trees {
         return Picks.from(ids);
     }
 
-    /** Shows your class and subclass trees and hides the others. */
-    public static void sync(ServerPlayer p) {
-        Set<String> visible = Picks.visibleTrees(choice(p));
+    /** Shows your class and subclass trees and hides the others; at the base ({@code inRun} false) hides them all. */
+    public static void sync(ServerPlayer p, boolean inRun) {
+        Set<String> visible = Picks.visibleTrees(choice(p), inRun);
         for (String path : Picks.TEMP_TREES) {
             tree(path).ifPresent(c -> {
                 boolean want = visible.contains(path);

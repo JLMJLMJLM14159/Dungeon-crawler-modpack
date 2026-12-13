@@ -47,7 +47,7 @@ public final class Respec {
         }
         Pockets.take(p, Items.EMERALD, pay[1]);
         SkillsAPI.getCategory(Trees.PERMANENT).ifPresent(c -> c.resetSkills(p));
-        Trees.sync(p);
+        Trees.sync(p, Eg.inAnyRun(p));
         ctx.getSource().sendSuccess(() -> Component.translatable("dungeonskills.respec.done"), false);
         return 1;
     }
