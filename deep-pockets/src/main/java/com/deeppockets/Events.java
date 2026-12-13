@@ -49,7 +49,7 @@ public final class Events {
     @SubscribeEvent
     public static void onLogin(PlayerEvent.PlayerLoggedInEvent e) {
         if (!(e.getEntity() instanceof ServerPlayer p)) return;
-        // A run that ended while this player was away (without beating the floor): its finds are lost.
+        // A run that ended while this player was away (without beating the floor): half of its finds are kept.
         if (!Runs.inRun(p) && !PocketsData.of(p).temp.entries().isEmpty()) Storage.wipe(p);
         Storage.sweep(p);
         Net.CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), SyncPacket.of(p));

@@ -18,7 +18,9 @@ menu that has your inventory in it (your inventory, chests, crafting tables, fur
 - Temporary items are **locked**: you can see them in the panel, but you can't take them out, put them on your
   hotbar, wear them, craft with them or shoot them until they're safe. Clicking a loot item in a dungeon chest puts
   it straight into Temporary.
-- **Die or give up** and Temporary is gone.
+- **Die or give up** and you keep half of Temporary: every stack is halved (rounded up, so 3 becomes 2 and 1 stays 1)
+  and moved into Safe. Tools and armour are all kept, but each loses half the durability it had left (rounded up,
+  so 3 uses left becomes 2).
 - **Go down to the next floor** (step on the way down after beating the boss) and Temporary moves into Safe: those
   items are yours for good. Loot from the boss room and its chest is included.
 - Outside the dungeon (or without Endless Generation installed) everything is Safe.

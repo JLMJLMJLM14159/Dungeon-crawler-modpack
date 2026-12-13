@@ -39,7 +39,7 @@ final class EgBridge {
         Storage.wipe(e.getPlayer());
     }
 
-    /** Gave up, kicked, left: the floor wasn't beaten, so what was found on it is lost. */
+    /** Gave up, kicked, left: the floor wasn't beaten, so only half of what was found on it is kept. */
     @SubscribeEvent
     public static void onLeft(DungeonRunEvent.Left e) {
         Storage.wipe(e.getPlayer());

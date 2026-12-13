@@ -211,11 +211,32 @@ public final class Storage {
         changed(p);
     }
 
-    /** Died or gave up: Temporary is emptied and marked items are gone, wherever the player keeps them. */
+    /**
+     * Died or gave up: half of what was in Temporary (rounded up) moves into Safe, and tools and armour move over with
+     * half the durability they had left. Marked items kept anywhere else (ender chest, cursor) are halved the same way.
+     */
     public static void wipe(ServerPlayer p) {
-        PocketsData.of(p).temp.clear();
-        removeMarked(p);
+        Pockets pk = PocketsData.of(p);
+        for (StackList.Entry<ItemStack> e : pk.temp.entries()) salvage(pk, e.key(), e.count());
+        pk.temp.clear();
+        forEachHeld(p, (list, i) -> {
+            ItemStack s = list.get(i);
+            if (!Marks.isMarked(s)) return;
+            list.set(i, ItemStack.EMPTY);
+            salvage(pk, Marks.key(s), s.getCount());
+        });
+        p.containerMenu.broadcastChanges();
         changed(p);
+    }
+
+    private static void salvage(Pockets pk, ItemStack key, long count) {
+        ItemStack k = key.copy();
+        if (k.isDamageableItem()) {
+            k.setDamageValue(com.deeppockets.core.Salvage.damage(k.getMaxDamage(), k.getDamageValue()));
+            pk.safe.add(k, count);   // each one is kept, worn down
+        } else {
+            pk.safe.add(k, com.deeppockets.core.Salvage.count(count));
+        }
     }
 
     public static void removeMarked(net.minecraft.world.entity.player.Player p) {
