@@ -163,16 +163,17 @@ PERKS = [
      {"type": "dungeonskills:run_start_points", "data": {"points": 1}}),
 ]
 
-# XP to reach the next level, aimed at about level 10 by floor 10 of the example dungeon: two thirds of a 15-16 skill
-# tree (one point a level; the level limit is the tree's skill count, so there are no unspendable levels).
+# XP to reach the next level: half of what was first aimed at level 10 by floor 10 of the example dungeon (two thirds of
+# a 15-16 skill tree), so the run trees level about twice as fast. One point a level; the level limit is the tree's
+# skill count, so there are no unspendable levels. XP gained by floor 10, for scale:
 # - Class trees get each kill's max health; a floor boss (a wither, 300 health +25% a floor) counts 10x: about
 #   74,000 by floor 10.
 # - Bulwark, Shadow and Archer get the damage dealt: about 17,000 by floor 10.
 # - Wizard gets ring and charm damage; only the Shockwave Ring deals any (4 a mob, every 3 s): about 2,000 by floor 10.
 CURVES = {
-    "class": "300 + 250 * level ^ 2",
-    "damage": "100 + 56 * level ^ 2",
-    "wizard": "20 + 6 * level ^ 2",
+    "class": "150 + 125 * level ^ 2",
+    "damage": "50 + 28 * level ^ 2",
+    "wizard": "10 + 3 * level ^ 2",
 }
 
 

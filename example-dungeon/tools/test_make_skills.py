@@ -64,9 +64,9 @@ class MakeSkillsTest(unittest.TestCase):
 
     def test_curves(self):
         expr = lambda t: self.load(t, "experience")["experience_per_level"]["data"]["expression"]
-        self.assertEqual(expr("tank"), "300 + 250 * level ^ 2")
-        self.assertEqual(expr("bulwark"), "100 + 56 * level ^ 2")
-        self.assertEqual(expr("wizard"), "20 + 6 * level ^ 2")
+        self.assertEqual(expr("tank"), "150 + 125 * level ^ 2")
+        self.assertEqual(expr("bulwark"), "50 + 28 * level ^ 2")
+        self.assertEqual(expr("wizard"), "10 + 3 * level ^ 2")
 
     def test_level_limit_is_skill_count(self):
         for t in TREES[1:]:
