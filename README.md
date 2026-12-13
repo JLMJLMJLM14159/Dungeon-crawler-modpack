@@ -34,8 +34,8 @@ Every folder has its own README with the details. All of them are Forge 1.20.1 m
 
 ## Playing together
 
-Endless Generation has **parties**: `/party invite <player>`, and the leader's start pad takes the whole party into
-one shared dungeon (details in the [Endless Generation README](endless-generation/README.md#parties-co-op)). To play
+Endless Generation has **parties**: `/party invite <player>`, then stand on the start pad together (everyone at once,
+or half or more of the party for 30 seconds) to go into one shared dungeon (details in the [Endless Generation README](endless-generation/README.md#parties-co-op)). To play
 with friends without a server, add **[e4mc](https://modrinth.com/mod/e4mc)** (Forge 1.20.1) to the modpack: open your
 world to LAN (Esc, Open to LAN) and e4mc gives it an address your friends can paste into Multiplayer, Direct
 Connection, from anywhere. Everyone needs the same modpack.
