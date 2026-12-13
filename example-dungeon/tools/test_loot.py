@@ -8,7 +8,10 @@ DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "kubejs", 
 CHESTS = os.path.join(DATA, "exampledungeon", "loot_tables", "chests")
 ENTITIES = os.path.join(DATA, "minecraft", "loot_tables", "entities")
 CHARMS = {"manacharms:" + c for c in ("dash_ring", "leap_ring", "shockwave_ring", "seeker_ring", "bloodthirst_ring",
-                                      "mending_ring", "mana_crystal", "flowing_charm", "glass_charm")}
+                                      "mending_ring", "mana_crystal", "flowing_charm", "glass_charm",
+                                      "strength_charm", "vitality_charm", "guardian_charm", "marksman_charm",
+                                      "berserker_charm", "ember_ring", "frost_ring", "vampire_ring", "thorns_ring",
+                                      "last_stand_ring", "bolt_ring")}
 
 
 def load(path):
@@ -62,6 +65,14 @@ class LootTest(unittest.TestCase):
         b = names(chest("boss"))
         self.assertTrue(CHARMS <= b)
         self.assertIn("minecraft:netherite_upgrade_smithing_template", b)
+
+    def test_every_charm_is_as_likely_as_the_others(self):
+        tables = [chest("armory"), chest("vault"), chest("boss"), load(os.path.join(ENTITIES, "vindicator.json"))]
+        for t in tables:
+            pool = next(p for p in t["pools"] if any(e.get("name") in CHARMS for e in p["entries"]))
+            got = {e["name"]: (e.get("weight"), e.get("quality")) for e in pool["entries"] if e.get("name") in CHARMS}
+            self.assertEqual(set(got), CHARMS)
+            self.assertEqual(len(set(got.values())), 1, got)
 
     def test_upgrade_templates_in_the_vault(self):
         self.assertIn("minecraft:netherite_upgrade_smithing_template", names(chest("vault")))

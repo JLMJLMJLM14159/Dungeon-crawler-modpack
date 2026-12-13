@@ -63,7 +63,7 @@ public final class Config {
             .defineInRange("bloodthirstMana", 10.0, 0.0, 100000.0);
     static { B.pop(); }
 
-    static { B.comment("Seeker Ring: press Seek (G) to see nearby mobs and chests through walls").push("seeker"); }
+    static { B.comment("Seeker Ring: press Seek (Z) to see nearby mobs and chests through walls").push("seeker"); }
     public static final ForgeConfigSpec.DoubleValue SEEKER_COST = B
             .comment("Mana per use.")
             .defineInRange("seekerCost", 30.0, 0.0, 100000.0);
@@ -107,6 +107,114 @@ public final class Config {
     public static final ForgeConfigSpec.DoubleValue GLASS_HEALTH = B
             .comment("Glass Charm: max health multiplier (0.5 = half).")
             .defineInRange("glassHealthMultiplier", 0.5, 0.05, 1.0);
+    static { B.pop(); }
+
+    static { B.comment("Strength Charm").push("strength"); }
+    public static final ForgeConfigSpec.DoubleValue STRENGTH_DAMAGE = B
+            .comment("Extra attack damage (2 = one heart).")
+            .defineInRange("strengthDamage", 2.0, 0.0, 1000.0);
+    static { B.pop(); }
+
+    static { B.comment("Vitality Charm").push("vitality"); }
+    public static final ForgeConfigSpec.DoubleValue VITALITY_HEALTH = B
+            .comment("Extra max health (2 = one heart).")
+            .defineInRange("vitalityHealth", 4.0, 0.0, 1000.0);
+    static { B.pop(); }
+
+    static { B.comment("Guardian Charm").push("guardian"); }
+    public static final ForgeConfigSpec.DoubleValue GUARDIAN_ARMOR = B
+            .comment("Extra armour points.")
+            .defineInRange("guardianArmor", 3.0, 0.0, 30.0);
+    public static final ForgeConfigSpec.DoubleValue GUARDIAN_TOUGHNESS = B
+            .comment("Extra armour toughness.")
+            .defineInRange("guardianToughness", 1.0, 0.0, 20.0);
+    static { B.pop(); }
+
+    static { B.comment("Marksman Charm").push("marksman"); }
+    public static final ForgeConfigSpec.DoubleValue MARKSMAN_BONUS = B
+            .comment("Extra damage for anything you shoot or throw (arrows, tridents, thrown weapons), as a fraction (0.25 = +25%).")
+            .defineInRange("marksmanBonus", 0.25, 0.0, 10.0);
+    static { B.pop(); }
+
+    static { B.comment("Berserker Charm: more damage, less health").push("berserker"); }
+    public static final ForgeConfigSpec.DoubleValue BERSERKER_DAMAGE = B
+            .comment("Extra attack damage, as a fraction of your attack damage, weapon included (0.4 = +40%).")
+            .defineInRange("berserkerDamage", 0.4, 0.0, 10.0);
+    public static final ForgeConfigSpec.DoubleValue BERSERKER_HEALTH = B
+            .comment("Max health taken away (2 = one heart).")
+            .defineInRange("berserkerHealthLoss", 4.0, 0.0, 18.0);
+    static { B.pop(); }
+
+    static { B.comment("Ember Ring: your melee hits set mobs on fire").push("ember"); }
+    public static final ForgeConfigSpec.DoubleValue EMBER_COST = B
+            .comment("Mana per hit.")
+            .defineInRange("emberCost", 4.0, 0.0, 100000.0);
+    public static final ForgeConfigSpec.IntValue EMBER_SECONDS = B
+            .comment("Seconds the mob burns.")
+            .defineInRange("emberSeconds", 4, 1, 60);
+    static { B.pop(); }
+
+    static { B.comment("Frost Ring: your melee hits slow mobs").push("frost"); }
+    public static final ForgeConfigSpec.DoubleValue FROST_COST = B
+            .comment("Mana per hit.")
+            .defineInRange("frostCost", 4.0, 0.0, 100000.0);
+    public static final ForgeConfigSpec.IntValue FROST_TICKS = B
+            .comment("Ticks of Slowness (20 = 1 second).")
+            .defineInRange("frostTicks", 60, 1, 1200);
+    public static final ForgeConfigSpec.IntValue FROST_LEVEL = B
+            .comment("Slowness level (2 = Slowness II).")
+            .defineInRange("frostLevel", 2, 1, 10);
+    static { B.pop(); }
+
+    static { B.comment("Vampire Ring: your melee hits heal you").push("vampire"); }
+    public static final ForgeConfigSpec.DoubleValue VAMPIRE_COST = B
+            .comment("Mana per hit.")
+            .defineInRange("vampireCost", 3.0, 0.0, 100000.0);
+    public static final ForgeConfigSpec.DoubleValue VAMPIRE_FRACTION = B
+            .comment("Share of the damage dealt that you get back as health (0.15 = 15%).")
+            .defineInRange("vampireFraction", 0.15, 0.0, 10.0);
+    static { B.pop(); }
+
+    static { B.comment("Thorns Ring: mobs that hit you get hurt back").push("thorns"); }
+    public static final ForgeConfigSpec.DoubleValue THORNS_COST = B
+            .comment("Mana each time it hits back.")
+            .defineInRange("thornsCost", 5.0, 0.0, 100000.0);
+    public static final ForgeConfigSpec.DoubleValue THORNS_DAMAGE = B
+            .comment("Damage dealt back (2 = one heart).")
+            .defineInRange("thornsDamage", 3.0, 0.0, 1000.0);
+    static { B.pop(); }
+
+    static { B.comment("Last Stand Ring: at low health, a burst of Resistance and Regeneration").push("laststand"); }
+    public static final ForgeConfigSpec.DoubleValue LAST_STAND_COST = B
+            .comment("Mana each time it triggers.")
+            .defineInRange("lastStandCost", 40.0, 0.0, 100000.0);
+    public static final ForgeConfigSpec.DoubleValue LAST_STAND_THRESHOLD = B
+            .comment("Triggers when a hit leaves you below this share of your max health (0.3 = 30%).")
+            .defineInRange("lastStandThreshold", 0.3, 0.01, 1.0);
+    public static final ForgeConfigSpec.IntValue LAST_STAND_TICKS = B
+            .comment("Ticks the effects last.")
+            .defineInRange("lastStandTicks", 100, 1, 6000);
+    public static final ForgeConfigSpec.IntValue LAST_STAND_LEVEL = B
+            .comment("Level of Resistance and Regeneration (2 = II).")
+            .defineInRange("lastStandLevel", 2, 1, 5);
+    public static final ForgeConfigSpec.IntValue LAST_STAND_COOLDOWN = B
+            .comment("Ticks before it can trigger again.")
+            .defineInRange("lastStandCooldownTicks", 600, 0, 72000);
+    static { B.pop(); }
+
+    static { B.comment("Bolt Ring: press Bolt (X) to shoot a magic bolt straight ahead").push("bolt"); }
+    public static final ForgeConfigSpec.DoubleValue BOLT_COST = B
+            .comment("Mana per bolt.")
+            .defineInRange("boltCost", 30.0, 0.0, 100000.0);
+    public static final ForgeConfigSpec.IntValue BOLT_COOLDOWN = B
+            .comment("Ticks between bolts.")
+            .defineInRange("boltCooldownTicks", 60, 0, 12000);
+    public static final ForgeConfigSpec.DoubleValue BOLT_DAMAGE = B
+            .comment("Damage to the first mob hit (2 = one heart).")
+            .defineInRange("boltDamage", 6.0, 0.0, 1000.0);
+    public static final ForgeConfigSpec.DoubleValue BOLT_RANGE = B
+            .comment("How far the bolt flies, in blocks.")
+            .defineInRange("boltRange", 24.0, 1.0, 128.0);
     static { B.pop(); }
 
     public static final ForgeConfigSpec SPEC = B.build();

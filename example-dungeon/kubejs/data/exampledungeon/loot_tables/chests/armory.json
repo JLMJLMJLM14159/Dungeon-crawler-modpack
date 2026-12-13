@@ -355,6 +355,72 @@
           "name": "manacharms:glass_charm",
           "weight": 8,
           "quality": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "manacharms:strength_charm",
+          "weight": 8,
+          "quality": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "manacharms:vitality_charm",
+          "weight": 8,
+          "quality": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "manacharms:guardian_charm",
+          "weight": 8,
+          "quality": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "manacharms:marksman_charm",
+          "weight": 8,
+          "quality": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "manacharms:berserker_charm",
+          "weight": 8,
+          "quality": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "manacharms:ember_ring",
+          "weight": 8,
+          "quality": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "manacharms:frost_ring",
+          "weight": 8,
+          "quality": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "manacharms:vampire_ring",
+          "weight": 8,
+          "quality": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "manacharms:thorns_ring",
+          "weight": 8,
+          "quality": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "manacharms:last_stand_ring",
+          "weight": 8,
+          "quality": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "manacharms:bolt_ring",
+          "weight": 8,
+          "quality": 1
         }
       ]
     }

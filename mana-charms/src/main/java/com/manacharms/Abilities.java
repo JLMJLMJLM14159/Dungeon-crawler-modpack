@@ -32,7 +32,7 @@ import java.util.UUID;
 
 /** What the active charms do when their key is pressed (server side). */
 public final class Abilities {
-    public static final int LEAP = 0, SHOCKWAVE = 1, SEEK = 2;
+    public static final int LEAP = 0, SHOCKWAVE = 1, SEEK = 2, BOLT = 3;
 
     /** Tag on the outline entities the Seeker Ring puts on containers (removed when they expire or the world loads). */
     static final String SEEKER_TAG = "manacharms_seeker";
@@ -48,6 +48,7 @@ public final class Abilities {
             case LEAP -> leap(player);
             case SHOCKWAVE -> shockwave(player);
             case SEEK -> seek(player);
+            case BOLT -> bolt(player);
             default -> {}
         }
     }
@@ -55,7 +56,8 @@ public final class Abilities {
     /** Can this player use a charm right now (worn, alive, not a spectator, off cooldown)? Doesn't start the cooldown. */
     private static boolean ready(ServerPlayer player, Item charm, String cooldownKey, int cooldown) {
         if (player.isSpectator() || !player.isAlive() || !Charms.wears(player, charm)) return false;
-        return player.level().getGameTime() - player.getPersistentData().getLong(cooldownKey) >= cooldown;
+        return CombatRules.offCooldown(player.getPersistentData().contains(cooldownKey), player.level().getGameTime(),
+                player.getPersistentData().getLong(cooldownKey), cooldown);
     }
 
     private static boolean pay(ServerPlayer player, double cost) {
@@ -85,6 +87,43 @@ public final class Abilities {
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ENDER_DRAGON_FLAP,
                 SoundSource.PLAYERS, 0.4f, 1.8f);
         level.sendParticles(ParticleTypes.CLOUD, player.getX(), player.getY(), player.getZ(), 10, 0.3, 0.05, 0.3, 0.01);
+    }
+
+    // ---- Bolt Ring: a magic bolt straight ahead ----
+
+    private static final String BOLT_LAST = "manacharms_last_bolt";
+
+    private static void bolt(ServerPlayer player) {
+        if (!ready(player, ManaCharms.BOLT_RING.get(), BOLT_LAST, Config.BOLT_COOLDOWN.get())) return;
+        if (!pay(player, Config.BOLT_COST.get())) return;
+        ServerLevel level = player.serverLevel();
+        player.getPersistentData().putLong(BOLT_LAST, level.getGameTime());
+
+        Vec3 from = player.getEyePosition();
+        Vec3 look = player.getLookAngle();
+        Vec3 to = from.add(look.scale(Config.BOLT_RANGE.get()));
+        // Stop at the first block in the way.
+        net.minecraft.world.phys.BlockHitResult wall = level.clip(new net.minecraft.world.level.ClipContext(from, to,
+                net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, player));
+        if (wall.getType() != net.minecraft.world.phys.HitResult.Type.MISS) to = wall.getLocation();
+        net.minecraft.world.phys.EntityHitResult hit = net.minecraft.world.entity.projectile.ProjectileUtil.getEntityHitResult(
+                level, player, from, to, new net.minecraft.world.phys.AABB(from, to).inflate(1),
+                e -> e instanceof LivingEntity l && l.isAlive() && !(e instanceof Player) && !e.isAlliedTo(player) && !e.isSpectator());
+        if (hit != null) {
+            // Where the bolt met the mob (the hit result itself only gives the mob's feet).
+            Vec3 start = from, end = to;
+            to = hit.getEntity().getBoundingBox().inflate(0.3).clip(start, end).orElse(hit.getEntity().getBoundingBox().getCenter());
+            hit.getEntity().hurt(level.damageSources().indirectMagic(player, player), Config.BOLT_DAMAGE.get().floatValue());
+        }
+
+        double length = from.distanceTo(to);
+        for (double d = 1; d < length; d += 0.5) {
+            Vec3 p = from.add(look.scale(d));
+            level.sendParticles(ParticleTypes.ELECTRIC_SPARK, p.x, p.y - 0.2, p.z, 1, 0.02, 0.02, 0.02, 0);
+        }
+        level.sendParticles(ParticleTypes.ELECTRIC_SPARK, to.x, to.y, to.z, 12, 0.2, 0.2, 0.2, 0.1);
+        level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.TRIDENT_THUNDER,
+                SoundSource.PLAYERS, 0.3f, 2.0f);
     }
 
     // ---- Shockwave Ring: knock back everything around you ----

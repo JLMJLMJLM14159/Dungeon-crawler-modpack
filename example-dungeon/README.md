@@ -35,14 +35,14 @@ Rooms replace Endless Generation's built-in placeholder rooms (same file names) 
 
 - **Mobs**: most mobs only turn up some of the time, and none appear in the rooms next to the start room. Each one rolls its equipment from a loot table when the room is built, so some carry a weapon and some don't. A weapon or armour piece has a 30% chance to drop (50% from vault guards) when you kill the mob, and it comes out damaged, so you can repair it in an anvil.
 - **Spiders and creepers** turn up all over the dungeon, so there's string for bows. A creeper's blast only breaks blocks players can break too (with Locked Blocks: the mine's stone and ore), so it can't blow holes in the dungeon.
-- **Mob drops**: zombies, husks and skeletons drop their vanilla drops. Vindicators killed by a player drop their usual emerald, and have a 5% chance of a random **enchanted book** (+1% per Looting level) and about a 4% chance of a **ring or charm** (more on deeper floors). The vindicator loot table replaces the vanilla one (`data/minecraft/loot_tables/entities/vindicator.json`), so it applies to vindicators everywhere in the world.
+- **Mob drops**: zombies, husks and skeletons drop their vanilla drops. Vindicators killed by a player drop their usual emerald, and have a 5% chance of a random **enchanted book** (+1% per Looting level) and about an 8% chance of a **ring or charm** (more on deeper floors). The vindicator loot table replaces the vanilla one (`data/minecraft/loot_tables/entities/vindicator.json`), so it applies to vindicators everywhere in the world.
 - **Chest loot** is mostly weapon materials: raw ores, ingots, sticks, leather, string, with diamonds and netherite scrap in the vault. **Crying obsidian** (for the Waystone): 25% of vault chests have 1-2, ore chests and barrels 8%, armory chests 6%, and every boss chest 1-2. All vanilla items, so they work with Truly Modular, Tetra or plain crafting.
-- **Rings and charms** (Mana Charms): 35% of vault chests, 8% of armory chests and 50% of boss chests have one of the
-  nine, each as likely as the others.
+- **Rings and charms** (Mana Charms): about 55% of vault chests, 16% of armory chests and 69% of boss chests have one
+  of the twenty, each as likely as the others.
 - **Boss chest**: once a floor's boss is dead, the far doorway of the boss arena opens into the exit room
   (`exit_portal`), with the crying obsidian way down in the middle and a **boss chest** (`chests/boss`): 4-6 rolls of
   diamonds, emeralds, gold and iron blocks, netherite scrap, ancient debris, golden apples and bottles o' enchanting,
-  an enchanted book at level 25-30, crying obsidian, a 50% chance of a ring or charm and a 30% chance of a **netherite
+  an enchanted book at level 25-30, crying obsidian, a 69% chance of a ring or charm and a 30% chance of a **netherite
   upgrade smithing template** (vault chests have one now and then too). Truly Modular armour can't be upgraded to
   netherite at its workbench, so the template is the way to do it at a smithing table.
 - **Better loot deeper down**: Endless Generation 1.11.0 gives players +1 Luck per floor after the first, and the

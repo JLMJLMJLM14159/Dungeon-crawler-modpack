@@ -21,7 +21,8 @@ execute as @a at @s if block ~ ~-1 ~ minecraft:crying_obsidian run start-dungeon
 Swap `minecraft:crying_obsidian` for the block you want as the pad. Don't put the pad where
 `/give-up` sends players (their bed, or world spawn), or they'd be sent straight back in.
 In a party the start pad works like the dungeon's pads (below): everyone at once, or half or more of the party for
-30 seconds. Offline members count towards the party's size.
+30 seconds. Offline members count towards the party's size. Members on the death screen count too, and are
+respawned and brought along when the run starts; someone who died standing on the pad still counts as on it.
 On a dedicated server, set `enable-command-block=true` in `server.properties`.
 
 - **A run ends** when you die, use `/give-up`, or leave the dungeon dimension (e.g. by `/tp` or a portal). Your next run starts fresh. (In a party it's per player: see Parties.)
@@ -45,7 +46,7 @@ On a dedicated server, set `enable-command-block=true` in `server.properties`.
   half or more of the party on one they count down 30 seconds (`padWaitSeconds`) and then work for everyone; the
   action bar shows how many are on it and the time left. Dead members watching aren't counted, so on your own a
   pad works at once. Members who are offline **are** counted, so nobody gets left behind by accident; if someone
-  isn't coming back, any member can `/party kick` them while they're offline.
+  isn't coming back, the leader can `/party kick` them.
 - Someone who logs back in after the boss room has opened is put straight into the boss room.
 - The boss room comes with a small **exit room** (an `exit` room), built at the same time behind another of its
   doorways (across from where you come in if there's space). That doorway stays walled up, and during the fight the
@@ -91,7 +92,7 @@ public address your friends can join from anywhere). Nobody needs cheats for the
 | `/party accept` | Joins the party you were invited to. |
 | `/party leave` | Leaves the party (and its run, if you're in it with others). If the leader leaves, the next member becomes leader. |
 | `/party list` (or `/party`) | Shows the members: leader, online or not, on which floor, dead and watching. |
-| `/party kick <player>` | Takes them out of the party and its run. Leader only, except that anyone in the party can kick a member who is offline. |
+| `/party kick <player>` | Leader only. Takes them out of the party and its run (online or not). |
 | `/party disband` | Leader only. Ends the party. A run that's going on carries on. |
 
 - **The party starts the run together** from the start pad (everyone on it, or half or more for 30 seconds), and it

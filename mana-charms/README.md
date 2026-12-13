@@ -1,14 +1,14 @@
 # Mana Charms (Forge 1.20.1)
 
-Rings and charms you wear in **Curios** slots that use **mana**: the **rings** are the active ones (keys and on-kill effects), the **charms** are passive (they raise your mana or change your health).
+Rings and charms you wear in **Curios** slots: the **rings** are the active ones (keys, on-hit and on-kill effects) and use **mana**, the **charms** are passive and free (they change your mana, health, damage or armour).
 
 Needs [Curios](https://modrinth.com/mod/curios) (5.4 or newer) and [Mana Bar](../mana-bar).
 
 - Everything is in the **Mana Charms** creative tab.
-- Players get **5 ring slots** and **2 charm slots** (`data/manacharms/curios/slots/ring.json` and `charm.json`; a
+- Players get **5 ring slots** and **3 charm slots** (`data/manacharms/curios/slots/ring.json` and `charm.json`; a
   datapack can change the sizes). Rings only go in ring slots, charms only in charm slots.
 - You can only wear **one of each**.
-- Keys can be changed in Options > Controls > Key Binds > Mana Charms. A ring's tooltip shows the key it's bound to.
+- Keys (C, V, Z and X) can be changed in Options > Controls > Key Binds > Mana Charms. A ring's tooltip shows the key it's bound to.
 - With too little mana you get "Not enough mana" and nothing happens.
 
 ## Rings and charms
@@ -21,9 +21,24 @@ Needs [Curios](https://modrinth.com/mod/curios) (5.4 or newer) and [Mana Bar](..
 | Seeker Ring | `seeker_ring` | ring | Press **Z**: mobs and chests/barrels within 12 blocks are outlined through walls for 8 s. 10 s cooldown. | 30 |
 | Bloodthirst Ring | `bloodthirst_ring` | ring | Each kill gives you 10 mana. | - |
 | Mending Ring | `mending_ring` | ring | Repairs the item in your main hand by 2 durability a second, for 1 mana a point, only while your mana is above half. | - |
+| Ember Ring | `ember_ring` | ring | Your melee hits set mobs on fire for 4 s. | 4 a hit |
+| Frost Ring | `frost_ring` | ring | Your melee hits give Slowness II for 3 s. | 4 a hit |
+| Vampire Ring | `vampire_ring` | ring | Your melee hits heal you for 15% of the damage dealt. | 3 a hit |
+| Thorns Ring | `thorns_ring` | ring | A mob that hits you takes 3 damage back. | 5 a hit |
+| Last Stand Ring | `last_stand_ring` | ring | When a hit leaves you below 30% health: Resistance II and Regeneration II for 5 s. Then not again for 30 s. | 40 |
+| Bolt Ring | `bolt_ring` | ring | Press **X** to shoot a magic bolt at what you're looking at (up to 24 blocks): 6 damage to the first mob hit. 3 s cooldown. | 30 |
 | Mana Crystal | `mana_crystal` | charm | +50 max mana. | - |
 | Flowing Charm | `flowing_charm` | charm | +50% mana regeneration. | - |
 | Glass Charm | `glass_charm` | charm | Doubles max mana, halves max health. | - |
+| Strength Charm | `strength_charm` | charm | +2 attack damage. | - |
+| Vitality Charm | `vitality_charm` | charm | +4 max health (2 hearts). | - |
+| Guardian Charm | `guardian_charm` | charm | +3 armour, +1 armour toughness. | - |
+| Marksman Charm | `marksman_charm` | charm | Arrows and anything else you shoot or throw (tridents, thrown weapons) do 25% more damage. | - |
+| Berserker Charm | `berserker_charm` | charm | +40% attack damage (weapon included), −4 max health. | - |
+
+"Melee hit" means you hit the mob yourself: arrows, ring damage and the other mobs a sweep catches don't set off Ember, Frost or Vampire, and neither does a hit a shield blocks. Vampire only counts the health the mob had left. With too
+little mana for an on-hit ring the hit still lands, the ring just does nothing (and says nothing). Thorns and Bolt
+deal magic damage, like Shockwave, so they never set off Thorns themselves.
 
 Ids are `manacharms:<id>`. Give one with Starter Kit (`{Count:1b,id:"manacharms:dash_ring"}`), or put it straight
 in a slot with `/curios replace ring 0 <player> with manacharms:dash_ring`.
@@ -46,6 +61,12 @@ Every number above is in it, in a section per charm:
 - `[seeker]` `seekerCost`, `seekerCooldownTicks`, `seekerRadius`, `seekerDurationTicks`, `seekerContainers`
 - `[mending]` `mendingPointsPerSecond`, `mendingManaPerPoint`, `mendingMinManaFraction`
 - `[passive]` `manaCrystalMaxMana`, `flowingRegenBonus`, `glassManaMultiplier`, `glassHealthMultiplier`
+- `[strength]` `strengthDamage`; `[vitality]` `vitalityHealth`; `[guardian]` `guardianArmor`, `guardianToughness`;
+  `[marksman]` `marksmanBonus`; `[berserker]` `berserkerDamage`, `berserkerHealthLoss`
+- `[ember]` `emberCost`, `emberSeconds`; `[frost]` `frostCost`, `frostTicks`, `frostLevel`; `[vampire]` `vampireCost`,
+  `vampireFraction`; `[thorns]` `thornsCost`, `thornsDamage`
+- `[laststand]` `lastStandCost`, `lastStandThreshold`, `lastStandTicks`, `lastStandLevel`, `lastStandCooldownTicks`
+- `[bolt]` `boltCost`, `boltCooldownTicks`, `boltDamage`, `boltRange`
 
 Mana itself (base max, regen) is set in Mana Bar's config. Passive charm changes apply the next time the charm is put on.
 

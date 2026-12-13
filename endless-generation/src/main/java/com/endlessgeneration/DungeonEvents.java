@@ -90,11 +90,13 @@ public final class DungeonEvents {
 
     /**
      * The start pad for parties: the run starts at once when every member who isn't in a run (online or not) is on
-     * it, or after padWaitSeconds with half or more on it. Members who are online come along either way.
+     * it, or after padWaitSeconds with half or more on it. Members who are online come along either way, and anyone on
+     * the death screen is respawned to come too (someone who died on the pad still counts as on it).
      */
     private static void startPadTick(MinecraftServer server, DungeonData data) {
         int now = server.getTickCount();
-        START_READY.values().removeIf(t -> now - t > 10);   // a start pad's command block runs every tick
+        // A start pad's command block runs every tick. Someone who died on the pad stays on it until it goes.
+        START_READY.entrySet().removeIf(e -> now - e.getValue() > 10 && !isDead(server, e.getKey()));
         java.util.Set<PartyBook.Party> parties = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
         for (UUID m : START_READY.keySet()) {
             PartyBook.Party party = data.parties.partyOf(m);
@@ -109,6 +111,8 @@ public final class DungeonEvents {
             RoomRules.Pad state = RoomRules.pad(standing, eligible.size(), waited, need);
             if (state == RoomRules.Pad.GO) {
                 START_WAIT.remove(party);
+                // Everyone on the death screen respawns and comes along.
+                for (UUID m : eligible) if (isDead(server, m)) respawn(server.getPlayerList().getPlayer(m));
                 ServerPlayer starter = START_READY.containsKey(party.leader()) ? server.getPlayerList().getPlayer(party.leader()) : null;
                 if (starter == null)
                     starter = eligible.stream().filter(START_READY::containsKey).map(m -> server.getPlayerList().getPlayer(m))
@@ -132,6 +136,16 @@ public final class DungeonEvents {
                 if (p != null) p.displayClientMessage(msg, true);
             }
         }
+    }
+
+    private static boolean isDead(MinecraftServer server, UUID id) {
+        ServerPlayer p = server.getPlayerList().getPlayer(id);
+        return p != null && p.isDeadOrDying();
+    }
+
+    /** Respawns a player who's on the death screen, as if they'd clicked Respawn. */
+    private static void respawn(ServerPlayer player) {
+        player.connection.player = player.getServer().getPlayerList().respawn(player, false);
     }
 
     /**

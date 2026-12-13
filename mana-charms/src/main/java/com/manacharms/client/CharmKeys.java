@@ -21,6 +21,7 @@ public final class CharmKeys {
     public static final KeyMapping DASH = key(ManaCharms.DASH_KEY, GLFW.GLFW_KEY_C);
     public static final KeyMapping SHOCKWAVE = key(ManaCharms.SHOCKWAVE_KEY, GLFW.GLFW_KEY_V);
     public static final KeyMapping SEEK = key(ManaCharms.SEEK_KEY, GLFW.GLFW_KEY_Z);
+    public static final KeyMapping BOLT = key(ManaCharms.BOLT_KEY, GLFW.GLFW_KEY_X);
 
     /** Was Jump held last tick (so holding it doesn't fire a leap the moment you leave the ground)? */
     private static boolean jumpWasDown;
@@ -42,6 +43,7 @@ public final class CharmKeys {
             event.register(DASH);
             event.register(SHOCKWAVE);
             event.register(SEEK);
+            event.register(BOLT);
         }
     }
 
@@ -59,6 +61,8 @@ public final class CharmKeys {
                 if (playing) Network.CHANNEL.sendToServer(new Network.AbilityPacket(Abilities.SHOCKWAVE));
             while (SEEK.consumeClick())
                 if (playing) Network.CHANNEL.sendToServer(new Network.AbilityPacket(Abilities.SEEK));
+            while (BOLT.consumeClick())
+                if (playing) Network.CHANNEL.sendToServer(new Network.AbilityPacket(Abilities.BOLT));
 
             // Leap Ring: a fresh press of Jump while in the air.
             boolean jumpDown = playing && mc.options.keyJump.isDown();

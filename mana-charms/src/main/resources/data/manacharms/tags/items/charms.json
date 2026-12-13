@@ -3,6 +3,11 @@
   "values": [
     "manacharms:mana_crystal",
     "manacharms:flowing_charm",
-    "manacharms:glass_charm"
+    "manacharms:glass_charm",
+    "manacharms:strength_charm",
+    "manacharms:vitality_charm",
+    "manacharms:guardian_charm",
+    "manacharms:marksman_charm",
+    "manacharms:berserker_charm"
   ]
 }

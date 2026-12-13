@@ -118,7 +118,7 @@ final class PartyCommands {
         UUID target = party == null ? null : party.members().stream()
                 .filter(m -> nameOf(server, m).equalsIgnoreCase(name)).findFirst().orElse(null);
         if (party != null && target == null) target = UUID.nameUUIDFromBytes(name.getBytes());   // nobody: NOT_MEMBER below
-        if (fail(ctx, party == null ? PartyBook.Result.NOT_IN_PARTY : data.parties.kick(p.getUUID(), target, server.getPlayerList().getPlayer(target) == null))) return 0;
+        if (fail(ctx, party == null ? PartyBook.Result.NOT_IN_PARTY : data.parties.kick(p.getUUID(), target))) return 0;
         data.setDirty();
         ServerPlayer kicked = server.getPlayerList().getPlayer(target);
         if (kicked != null) kicked.sendSystemMessage(msg("kicked_you", p.getDisplayName()).copy().withStyle(ChatFormatting.RED));

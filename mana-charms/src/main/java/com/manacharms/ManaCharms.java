@@ -47,6 +47,7 @@ public class ManaCharms {
     public static final String DASH_KEY = "key.manacharms.dash_key";
     public static final String SHOCKWAVE_KEY = "key.manacharms.shockwave_key";
     public static final String SEEK_KEY = "key.manacharms.seek_key";
+    public static final String BOLT_KEY = "key.manacharms.bolt_key";
 
     public static final RegistryObject<Item> DASH_RING = ring("dash_ring", Rarity.UNCOMMON, Config.DASH_COST,
             CharmItem.key(DASH_KEY), null);
@@ -60,6 +61,19 @@ public class ManaCharms {
             CharmItem.values(() -> Config.v(Config.BLOODTHIRST_MANA)), null);
     public static final RegistryObject<Item> MENDING_RING = ring("mending_ring", Rarity.RARE, null,
             CharmItem.values(() -> Config.v(Config.MENDING_COST)), null);
+    public static final RegistryObject<Item> EMBER_RING = ring("ember_ring", Rarity.UNCOMMON, Config.EMBER_COST,
+            CharmItem.values(() -> Config.v(Config.EMBER_SECONDS)), null);
+    public static final RegistryObject<Item> FROST_RING = ring("frost_ring", Rarity.UNCOMMON, Config.FROST_COST,
+            CharmItem.values(() -> Config.v(Config.FROST_TICKS) / 20.0), null);
+    public static final RegistryObject<Item> VAMPIRE_RING = ring("vampire_ring", Rarity.RARE, Config.VAMPIRE_COST,
+            CharmItem.values(() -> Math.round(Config.v(Config.VAMPIRE_FRACTION) * 100)), null);
+    public static final RegistryObject<Item> THORNS_RING = ring("thorns_ring", Rarity.UNCOMMON, Config.THORNS_COST,
+            CharmItem.values(() -> Config.v(Config.THORNS_DAMAGE)), null);
+    public static final RegistryObject<Item> LAST_STAND_RING = ring("last_stand_ring", Rarity.RARE, Config.LAST_STAND_COST,
+            CharmItem.values(() -> Math.round(Config.v(Config.LAST_STAND_THRESHOLD) * 100),
+                    () -> Config.v(Config.LAST_STAND_TICKS) / 20.0, () -> Config.v(Config.LAST_STAND_COOLDOWN) / 20.0), null);
+    public static final RegistryObject<Item> BOLT_RING = ring("bolt_ring", Rarity.RARE, Config.BOLT_COST,
+            CharmItem.key(BOLT_KEY), null);
     public static final RegistryObject<Item> MANA_CRYSTAL = charm("mana_crystal", Rarity.UNCOMMON, null, CharmItem.none(),
             (uuid, b) -> b.put(ManaBar.MAX_MANA.get(), new AttributeModifier(uuid, "Mana Crystal",
                     Config.v(Config.CRYSTAL_MANA), AttributeModifier.Operation.ADDITION)));
@@ -72,6 +86,33 @@ public class ManaCharms {
                         Config.v(Config.GLASS_MANA) - 1, AttributeModifier.Operation.MULTIPLY_TOTAL));
                 b.put(Attributes.MAX_HEALTH, new AttributeModifier(uuid, "Glass Charm",
                         Config.v(Config.GLASS_HEALTH) - 1, AttributeModifier.Operation.MULTIPLY_TOTAL));
+            });
+
+    public static final RegistryObject<Item> STRENGTH_CHARM = charm("strength_charm", Rarity.UNCOMMON, null,
+            CharmItem.values(() -> Config.v(Config.STRENGTH_DAMAGE)),
+            (uuid, b) -> b.put(Attributes.ATTACK_DAMAGE, new AttributeModifier(uuid, "Strength Charm",
+                    Config.v(Config.STRENGTH_DAMAGE), AttributeModifier.Operation.ADDITION)));
+    public static final RegistryObject<Item> VITALITY_CHARM = charm("vitality_charm", Rarity.UNCOMMON, null,
+            CharmItem.values(() -> Config.v(Config.VITALITY_HEALTH) / 2),
+            (uuid, b) -> b.put(Attributes.MAX_HEALTH, new AttributeModifier(uuid, "Vitality Charm",
+                    Config.v(Config.VITALITY_HEALTH), AttributeModifier.Operation.ADDITION)));
+    public static final RegistryObject<Item> GUARDIAN_CHARM = charm("guardian_charm", Rarity.UNCOMMON, null,
+            CharmItem.values(() -> Config.v(Config.GUARDIAN_ARMOR), () -> Config.v(Config.GUARDIAN_TOUGHNESS)),
+            (uuid, b) -> {
+                b.put(Attributes.ARMOR, new AttributeModifier(uuid, "Guardian Charm",
+                        Config.v(Config.GUARDIAN_ARMOR), AttributeModifier.Operation.ADDITION));
+                b.put(Attributes.ARMOR_TOUGHNESS, new AttributeModifier(uuid, "Guardian Charm",
+                        Config.v(Config.GUARDIAN_TOUGHNESS), AttributeModifier.Operation.ADDITION));
+            });
+    public static final RegistryObject<Item> MARKSMAN_CHARM = charm("marksman_charm", Rarity.UNCOMMON, null,
+            CharmItem.values(() -> Math.round(Config.v(Config.MARKSMAN_BONUS) * 100)), null);
+    public static final RegistryObject<Item> BERSERKER_CHARM = charm("berserker_charm", Rarity.EPIC, null,
+            CharmItem.values(() -> Math.round(Config.v(Config.BERSERKER_DAMAGE) * 100), () -> Config.v(Config.BERSERKER_HEALTH) / 2),
+            (uuid, b) -> {
+                b.put(Attributes.ATTACK_DAMAGE, new AttributeModifier(uuid, "Berserker Charm",
+                        Config.v(Config.BERSERKER_DAMAGE), AttributeModifier.Operation.MULTIPLY_BASE));
+                b.put(Attributes.MAX_HEALTH, new AttributeModifier(uuid, "Berserker Charm",
+                        -Config.v(Config.BERSERKER_HEALTH), AttributeModifier.Operation.ADDITION));
             });
 
     /** A ring (Curios ring slot): the active charms. */
@@ -99,5 +140,6 @@ public class ManaCharms {
         modBus.addListener((FMLCommonSetupEvent e) -> e.enqueueWork(Network::register));
         ModLoadingContext.get().registerConfig(ModConfig.Type.SERVER, Config.SPEC);
         MinecraftForge.EVENT_BUS.register(CharmEvents.class);
+        MinecraftForge.EVENT_BUS.register(CombatEvents.class);
     }
 }
