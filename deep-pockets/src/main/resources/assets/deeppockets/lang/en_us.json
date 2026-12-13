@@ -5,5 +5,6 @@
   "deeppockets.search": "Search",
   "deeppockets.cover": "In Deep Pockets",
   "deeppockets.total": "%s in storage",
-  "deeppockets.temp_hint": "Locked until you go down to the next floor, then it's yours. Lost if you die or give up."
+  "deeppockets.temp_hint": "Locked until you go down to the next floor, then it's yours. Die or give up and you lose half (rounded down).",
+  "deeppockets.temp_hint_tool": "Locked until you go down to the next floor, then it's yours. Die or give up and it loses half its durability (rounded down)."
 }

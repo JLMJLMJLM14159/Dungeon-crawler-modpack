@@ -72,7 +72,9 @@ A void world with a small base at 0 100 0: crafting tables, Truly Modular workbe
 
 - The dungeon isn't inside it: it comes from the KubeJS files, in every world.
 - Survival (also the default game mode for anyone joining), Normal difficulty, cheats off (new worlds are called "Survival").
-- Always midday with clear weather (`doDaylightCycle false`, `doWeatherCycle false`), so there's no bed. Phantoms are off (`doInsomnia false`).
+- Always night (midnight) with clear weather (`doDaylightCycle false`, `doWeatherCycle false`), so there's no bed. Phantoms are off (`doInsomnia false`).
+- No mobs spawn on their own (`doMobSpawning false`, and no wandering traders or pillager patrols). The game rules count in
+  the dungeon too, but that's fine: its mobs are put in each room when the room is built, not spawned naturally.
 - Pair it with Sturdy Anvils so the anvil never wears out.
 - Put it in the instance's `config` folder. Forced Template World then copies it for every new world.
 

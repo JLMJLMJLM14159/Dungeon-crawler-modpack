@@ -285,7 +285,7 @@ public final class PocketsPanel {
             List<Component> lines = new ArrayList<>(Screen.getTooltipFromItem(Minecraft.getInstance(), hovered.key()));
             lines.add(Component.translatable("deeppockets.total", hovered.total()).withStyle(ChatFormatting.GRAY));
             if (hovered.section() == Section.TEMP)
-                lines.add(Component.translatable("deeppockets.temp_hint").withStyle(ChatFormatting.RED));
+                lines.add(Component.translatable(hovered.key().isDamageableItem() ? "deeppockets.temp_hint_tool" : "deeppockets.temp_hint").withStyle(ChatFormatting.RED));
             g.pose().pushPose();
             g.pose().translate(0, 0, 400);
             g.renderTooltip(font, lines, Optional.empty(), hovered.key(), e.getMouseX(), e.getMouseY());
