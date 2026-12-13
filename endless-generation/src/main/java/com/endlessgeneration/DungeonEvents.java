@@ -456,6 +456,14 @@ public final class DungeonEvents {
             FloorLuck.apply(p, inRun ? RoomRules.luck(r.floor, Config.LUCK_PER_FLOOR.get()) : 0);
         }
 
+        // The pads, once per run (before rooms are built, so a floor change happens before anything else this tick).
+        java.util.Set<Run> runs = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+        for (ServerPlayer p : dungeon.players()) {
+            Run r = data.runs.get(p.getUUID());
+            if (r != null && r.isActive(p.getUUID())) runs.add(r);
+        }
+        for (Run r : runs) if (padTick(dungeon, data, r)) data.setDirty();
+
         List<RoomLibrary.RoomTemplate> library = null;
         for (ServerPlayer player : dungeon.players()) {
             Run run = data.runs.get(player.getUUID());
@@ -470,7 +478,7 @@ public final class DungeonEvents {
                 run.deepest = room.depth;
                 data.setDirty();
             }
-            if (bossTick(dungeon, data, run, room, player)) continue; // went down to the next floor
+            bossTick(dungeon, data, run, room, player);
             // Build the room the player is in, plus the rooms one door further, so they never see the void.
             List<Run.PlacedRoom> toExpand = new java.util.ArrayList<>();
             if (!room.expanded) toExpand.add(room);
@@ -493,24 +501,25 @@ public final class DungeonEvents {
 
     // ------------------------------------------------------------------ floors and bosses
 
-    /**
-     * The floor's boss room: spawns the boss when a player first walks in, opens the way down once every boss mob
-     * is dead, and takes the player to the next floor when they stand on it. Returns true if the floor changed.
-     */
-    private static boolean bossTick(ServerLevel level, DungeonData data, Run run, Run.PlacedRoom here, ServerPlayer player) {
+    private static Run.PlacedRoom bossRoom(Run run) {
         Run.PlacedRoom room = null;
         for (Run.PlacedRoom r : run.rooms) if (r.boss) room = r;
-        if (room == null) return false;
-        if (room.bossState == 0 && room == here && (!Config.LOCK_BOSS_ROOM.get() || clearOfDoors(room, player))) {
+        return room;
+    }
+
+    /**
+     * The floor's boss room: starts the fight when a player walks in (boss rooms without a pad, see {@link #padTick})
+     * and opens the way down once every boss mob is dead.
+     */
+    private static void bossTick(ServerLevel level, DungeonData data, Run run, Run.PlacedRoom here, ServerPlayer player) {
+        Run.PlacedRoom room = bossRoom(run);
+        if (room == null) return;
+        if (room.bossState == 0 && room.bossPad == null && room == here && (!Config.LOCK_BOSS_ROOM.get() || clearOfDoors(room, player))) {
             // The whole party fights the boss: bring the others in before the doors close.
             for (ServerPlayer o : activeOnline(level.getServer(), run))
                 if (o != player && run.roomAt(Math.floorDiv(o.getBlockX(), RoomLibrary.CELL), Math.floorDiv(o.getBlockZ(), RoomLibrary.CELL)) != room)
                     o.teleportTo(level, player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot());
-            if (Config.LOCK_BOSS_ROOM.get()) {
-                lockRoom(level, room);
-                tellRun(level.getServer(), run, Component.translatable("endlessgeneration.boss.locked"));
-            }
-            wakeBoss(level, run, room, player);
+            startFight(level, run, room, player);
             data.setDirty();
         }
         if (room.bossState == 1 && room.bossMobs.stream().allMatch(id -> {
@@ -528,37 +537,81 @@ public final class DungeonEvents {
             // No exit room: it appeared in the boss room, so whoever is on it has to step off and back on.
             if (exitRoom == null)
                 for (ServerPlayer o : activeOnline(level.getServer(), run))
-                    if (onTheWayDown(o, centre)) STEP_OFF_FIRST.add(o.getUUID());
+                    if (onPad(o, centre)) STEP_OFF_FIRST.add(o.getUUID());
             tellRun(level.getServer(), run, Component.translatable(exitRoom != null ? "endlessgeneration.boss.dead_exit" : "endlessgeneration.boss.dead",
                     exit.getBlock().getName().getString().toLowerCase(java.util.Locale.ROOT), run.floor + 1));
             data.setDirty();
         }
-        Run.PlacedRoom way = exitRoom(run, room);
-        if (room.bossState == 2 && way == here) {
-            BlockPos centre = roomCentre(way);
-            boolean on = onTheWayDown(player, centre);
-            if (!on) STEP_OFF_FIRST.remove(player.getUUID());
-            else if (!STEP_OFF_FIRST.contains(player.getUUID())) {
-                // The whole party goes down together, so everyone still playing has to be standing on it.
-                List<ServerPlayer> playing = activeOnline(level.getServer(), run);
-                int standing = (int) playing.stream()
-                        .filter(o -> onTheWayDown(o, centre) && !STEP_OFF_FIRST.contains(o.getUUID())).count();
-                if (RoomRules.everyoneOnTheWayDown(standing, playing.size())) {
-                    nextFloor(level, data, run, player);
-                    return true;
+    }
+
+    private static void startFight(ServerLevel level, Run run, Run.PlacedRoom room, ServerPlayer player) {
+        if (Config.LOCK_BOSS_ROOM.get()) {
+            lockRoom(level, room);
+            tellRun(level.getServer(), run, Component.translatable("endlessgeneration.boss.locked"));
+        }
+        wakeBoss(level, run, room, player);
+    }
+
+    /** How long (ticks) each run's pad has had half or more of the party on it. */
+    private static final Map<Run, Integer> PAD_WAIT = new java.util.IdentityHashMap<>();
+
+    /**
+     * The pads: before the fight, the one outside the boss room takes the party in; after it, the way down takes them
+     * to the next floor. Either works at once with every member still playing on it, or after padWaitSeconds with
+     * half or more on it. Called once per run every 5 ticks. Returns true if anything changed.
+     */
+    private static boolean padTick(ServerLevel level, DungeonData data, Run run) {
+        Run.PlacedRoom room = bossRoom(run);
+        boolean toBoss = room != null && room.bossState == 0 && room.bossPad != null && room.bossEntry != null;
+        boolean down = room != null && room.bossState == 2;
+        if (!toBoss && !down) {
+            PAD_WAIT.remove(run);
+            return false;
+        }
+        BlockPos centre = toBoss ? room.bossPad : roomCentre(exitRoom(run, room));
+        List<ServerPlayer> playing = activeOnline(level.getServer(), run);
+        for (ServerPlayer o : playing) if (!onPad(o, centre)) STEP_OFF_FIRST.remove(o.getUUID());
+        int standing = (int) playing.stream().filter(o -> onPad(o, centre) && !STEP_OFF_FIRST.contains(o.getUUID())).count();
+        int need = Config.PAD_WAIT_SECONDS.get() * 20, waited = PAD_WAIT.getOrDefault(run, 0);
+        String key = toBoss ? "endlessgeneration.pad.boss." : "endlessgeneration.pad.exit.";
+        switch (RoomRules.pad(standing, playing.size(), waited, need)) {
+            case IDLE -> {
+                PAD_WAIT.remove(run);
+                if (standing > 0) {
+                    Component msg = Component.translatable(key + "need", standing, playing.size(), Config.PAD_WAIT_SECONDS.get());
+                    for (ServerPlayer o : playing) o.displayClientMessage(msg, true);
                 }
-                Component waiting = Component.translatable("endlessgeneration.exit.waiting", standing, playing.size());
-                for (ServerPlayer o : playing) o.displayClientMessage(waiting, true);
+                return false;
+            }
+            case COUNTING -> {
+                PAD_WAIT.put(run, waited + 5);
+                int left = (need - waited + 19) / 20;
+                Component msg = Component.translatable(key + "counting", standing, playing.size(), left);
+                for (ServerPlayer o : playing) o.displayClientMessage(msg, true);
+                return false;
+            }
+            default -> {
+                PAD_WAIT.remove(run);
+                if (toBoss) {
+                    // Everyone still playing goes in, wherever they are, facing into the room.
+                    BlockPos in = room.bossEntry;
+                    BlockPos mid = roomCentre(room);
+                    float yaw = (float) (Math.toDegrees(Math.atan2(-(mid.getX() - in.getX()), mid.getZ() - in.getZ())));
+                    for (ServerPlayer o : playing) o.teleportTo(level, in.getX() + 0.5, in.getY(), in.getZ() + 0.5, yaw, 0);
+                    startFight(level, run, room, playing.get(0));
+                } else {
+                    nextFloor(level, data, run, playing.get(0));
+                }
+                return true;
             }
         }
-        return false;
     }
 
     /** Players who were standing where the way down appeared: they have to step off it once before it takes them. */
     private static final java.util.Set<UUID> STEP_OFF_FIRST = new java.util.HashSet<>();
 
-    /** Standing on the 3×3 way down centred on {@code centre}. */
-    private static boolean onTheWayDown(ServerPlayer p, BlockPos centre) {
+    /** Standing on the 3×3 pad (or way down) centred on {@code centre}. */
+    private static boolean onPad(ServerPlayer p, BlockPos centre) {
         return p.onGround() && Math.abs(p.getBlockX() - centre.getX()) <= 1 && Math.abs(p.getBlockZ() - centre.getZ()) <= 1
                 && p.getY() < centre.getY() + 1.5;
     }

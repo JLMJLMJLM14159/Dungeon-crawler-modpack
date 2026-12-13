@@ -62,9 +62,20 @@ public final class Config {
             .define("protectRooms", true);
 
     public static final ForgeConfigSpec.BooleanValue LOCK_BOSS_ROOM = BUILDER
-            .comment("If true, the boss room's doorway is walled up behind the player when they walk in, so the boss",
-                     "has to be fought. (The way out is the exit that opens when the boss dies.)")
+            .comment("If true, the boss room's way in is walled up as soon as the room is built, and a pad in front of it",
+                     "(bossPadBlock) is the only way in; during the fight every doorway is walled up. If false, players walk",
+                     "in through the doorway and it stays open.")
             .define("lockBossRoom", true);
+
+    public static final ForgeConfigSpec.ConfigValue<String> BOSS_PAD_BLOCK = BUILDER
+            .comment("With lockBossRoom on, the boss room's way in is walled up for good and a 3x3 pad of this block is laid",
+                     "in front of it. Standing on the pad takes the party into the boss room.")
+            .define("bossPadBlock", "minecraft:gilded_blackstone");
+
+    public static final ForgeConfigSpec.IntValue PAD_WAIT_SECONDS = BUILDER
+            .comment("The boss room's pad and the way down work at once when every player in the run stands on them, or after",
+                     "this many seconds with half or more of them on.")
+            .defineInRange("padWaitSeconds", 30, 0, 600);
 
     public static final ForgeConfigSpec.DoubleValue LUCK_PER_FLOOR = BUILDER
             .comment("Luck players get in the dungeon per floor after the first (floor 3 = +2 with 1.0). Loot table entries",

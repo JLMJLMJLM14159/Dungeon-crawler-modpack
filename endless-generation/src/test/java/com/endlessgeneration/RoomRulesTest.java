@@ -76,10 +76,22 @@ class RoomRulesTest {
     }
 
     @Test
-    void theWayDownWaitsForEveryPlayer() {
-        assertTrue(RoomRules.everyoneOnTheWayDown(1, 1));
-        assertFalse(RoomRules.everyoneOnTheWayDown(2, 3));
-        assertTrue(RoomRules.everyoneOnTheWayDown(3, 3));
-        assertFalse(RoomRules.everyoneOnTheWayDown(0, 0));
+    void aPadGoesAtOnceWhenEveryoneIsOnIt() {
+        assertEquals(RoomRules.Pad.GO, RoomRules.pad(1, 1, 0, 600));
+        assertEquals(RoomRules.Pad.GO, RoomRules.pad(3, 3, 0, 600));
+    }
+
+    @Test
+    void halfThePartyOnAPadStartsTheCountdown() {
+        assertEquals(RoomRules.Pad.COUNTING, RoomRules.pad(2, 4, 0, 600));
+        assertEquals(RoomRules.Pad.COUNTING, RoomRules.pad(2, 3, 595, 600));
+        assertEquals(RoomRules.Pad.GO, RoomRules.pad(2, 4, 600, 600));
+    }
+
+    @Test
+    void fewerThanHalfOnAPadDoesNothing() {
+        assertEquals(RoomRules.Pad.IDLE, RoomRules.pad(1, 3, 9999, 600));
+        assertEquals(RoomRules.Pad.IDLE, RoomRules.pad(0, 2, 9999, 600));
+        assertEquals(RoomRules.Pad.IDLE, RoomRules.pad(0, 0, 9999, 600));
     }
 }

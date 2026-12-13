@@ -39,6 +39,11 @@ public final class Run {
         public int bossState;
         /** Boss rooms: the mobs that have to die to open the way down. */
         public final List<UUID> bossMobs = new ArrayList<>();
+        /**
+         * Boss rooms: the middle of the 3x3 pad outside the walled-up way in, and where players appear inside when
+         * it works. Null for boss rooms built before the pad (players walk in through the doorway instead).
+         */
+        public BlockPos bossPad, bossEntry;
 
         PlacedRoom(String id, String type, int minCellX, int minCellZ, int cellsX, int cellsZ,
                    BoundingBox box, int depth, List<Door> doors, boolean expanded) {
@@ -69,6 +74,8 @@ public final class Run {
                 ListTag mobs = new ListTag();
                 for (UUID id : bossMobs) mobs.add(net.minecraft.nbt.NbtUtils.createUUID(id));
                 t.put("bossMobs", mobs);
+                if (bossPad != null) t.putLong("bossPad", bossPad.asLong());
+                if (bossEntry != null) t.putLong("bossEntry", bossEntry.asLong());
             }
             ListTag d = new ListTag();
             for (Door door : doors) {
@@ -96,6 +103,8 @@ public final class Run {
             room.boss = t.getBoolean("boss");
             room.bossState = t.getInt("bossState");
             for (Tag id : t.getList("bossMobs", Tag.TAG_INT_ARRAY)) room.bossMobs.add(net.minecraft.nbt.NbtUtils.loadUUID(id));
+            if (t.contains("bossPad")) room.bossPad = BlockPos.of(t.getLong("bossPad"));
+            if (t.contains("bossEntry")) room.bossEntry = BlockPos.of(t.getLong("bossEntry"));
             return room;
         }
     }

@@ -22,7 +22,7 @@ Rooms replace Endless Generation's built-in placeholder rooms (same file names) 
 | `room_crypt` | 1 | 2 skeletons, sometimes a zombie or a spider | supply chest |
 | `loot_vault` | 1 | 2 armed and armoured guards | vault chest, 2 ore barrels |
 | `rest_campfire` | 1 | none | food barrel |
-| `boss_arena` (2×2 chunks, 8 tall) | 1 | the floor's boss (a wither), spawned when you walk in. The ceiling is low enough that it stays in sword reach | none. Has a second doorway, opposite the first, that stays bricked up until the boss is dead and then opens into the exit room |
+| `boss_arena` (2×2 chunks, 8 tall) | 1 | the floor's boss (a wither). You get in by standing on the gold pad in front of its walled-up doorway (Endless Generation 1.13.0+). The ceiling is low enough that it stays in sword reach | none. Has a second doorway, opposite the first, that stays bricked up until the boss is dead and then opens into the exit room |
 | `exit_portal` | 1 | none; built with the boss arena, behind its second doorway, which opens when the boss dies | boss chest, crying obsidian way down in a gilded ring |
 | `room_library` | 1 | zombie, skeleton, sometimes a spider | library chest (paper, books, sometimes an enchanted book), bookshelves, lecterns |
 | `room_barracks` (2 chunks) | 1 | 2 zombies, skeleton, sometimes a vindicator, a creeper or a spider | armory chest, 2 supply barrels, bunks |

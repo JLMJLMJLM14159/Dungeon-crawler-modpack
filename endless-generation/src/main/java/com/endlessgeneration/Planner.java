@@ -163,6 +163,8 @@ public final class Planner {
             exit.expanded = true;
             seal(level, room.doors.get(plan.bossDoor()));
         }
+        // The way in is walled up for good. A pad in front of it, in the room before, lets the party in.
+        if (Config.LOCK_BOSS_ROOM.get()) placePad(level, room, door);
         // Mobs saved in the boss room count as bosses too (the configured boss is added when a player walks in).
         net.minecraft.world.phys.AABB area = new net.minecraft.world.phys.AABB(room.box.minX(), room.box.minY(), room.box.minZ(),
                 room.box.maxX() + 1, room.box.maxY() + 1, room.box.maxZ() + 1);
@@ -174,6 +176,30 @@ public final class Planner {
         run.recomputeDepths();
         EndlessGeneration.LOGGER.debug("Boss room {} placed at cell {},{} on floor {}", p.template.id(), p.minCellX, p.minCellZ, run.floor);
         return true;
+    }
+
+    /**
+     * Walls up the boss room's way in (behind {@code door}, a door of the room before it) and lays a 3x3 pad on that
+     * room's floor in front of it. Standing on the pad is the only way into the boss room.
+     */
+    private static void placePad(ServerLevel level, Run.PlacedRoom room, Run.Door door) {
+        for (Run.Door d : room.doors) {
+            if (d.nextCellX() != door.cellX() || d.nextCellZ() != door.cellZ() || d.facing() != door.facing().getOpposite()) continue;
+            seal(level, d);
+            room.bossEntry = d.pos().relative(door.facing(), 4).above();
+            break;
+        }
+        room.bossPad = door.pos().relative(door.facing().getOpposite(), 2);
+        BlockState pad = padBlock();
+        for (int dx = -1; dx <= 1; dx++)
+            for (int dz = -1; dz <= 1; dz++) level.setBlock(room.bossPad.offset(dx, 0, dz), pad, Block.UPDATE_CLIENTS);
+    }
+
+    /** The block the boss room's pad is made of (config bossPadBlock). */
+    static BlockState padBlock() {
+        net.minecraft.resources.ResourceLocation id = net.minecraft.resources.ResourceLocation.tryParse(Config.BOSS_PAD_BLOCK.get());
+        Block block = id == null ? Blocks.AIR : net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(id);
+        return (block == Blocks.AIR ? Blocks.GILDED_BLACKSTONE : block).defaultBlockState();
     }
 
     /** An exit room that fits behind one of a boss room's doors, before either is placed. */

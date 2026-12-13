@@ -68,8 +68,17 @@ public final class RoomRules {
         return Math.max(0, floor - 1) * perFloor;
     }
 
-    /** A party goes down only once every member still playing is standing on the way down. */
-    static boolean everyoneOnTheWayDown(int standing, int playing) {
-        return playing > 0 && standing >= playing;
+    /** What a pad (the boss room's way in, or the way down) does this moment. */
+    public enum Pad { IDLE, COUNTING, GO }
+
+    /**
+     * A pad works at once when every member still playing stands on it. With half or more on it, it counts down and
+     * works after {@code need} ticks of that; with fewer it does nothing.
+     */
+    public static Pad pad(int standing, int playing, int waited, int need) {
+        if (playing <= 0 || standing <= 0) return Pad.IDLE;
+        if (standing >= playing) return Pad.GO;
+        if (standing * 2 < playing) return Pad.IDLE;
+        return waited >= need ? Pad.GO : Pad.COUNTING;
     }
 }

@@ -35,16 +35,20 @@ On a dedicated server, set `enable-command-block=true` in `server.properties`.
   That direction goes `floorSize` rooms out (6 on floor 1, then `floorSizePerFloor` = 2 more each floor, up to
   `floorSizeMax` = 30). The other three directions only go **half as far**, so if you head the wrong way you hit
   the edge quickly.
-- Walking into the boss room walls up its doorway behind you (`lockBossRoom`, on by default) and spawns the boss (`bossMobs`, a **wither** for now) in the middle of it. There's no way back: the only way out is down.
+- The boss room's way in is **walled up for good** as soon as it's built (`lockBossRoom`, on by default). In the room in
+  front of it there's a 3×3 **pad** of gilded blackstone (`bossPadBlock`). Standing on it takes you (and your whole
+  party) into the boss room, and the boss (`bossMobs`, a **wither** for now) appears in the middle of it. There's no
+  way back: the only way out is down.
+- **Pads** (the boss room's pad and the way down) work straight away when everyone still playing stands on them. With
+  half or more of the party on one they count down 30 seconds (`padWaitSeconds`) and then work for everyone; the
+  action bar shows how many are on it and the time left. Dead members watching and members who are offline aren't
+  counted, so on your own a pad works at once.
 - The boss room comes with a small **exit room** (an `exit` room), built at the same time behind another of its
   doorways (across from where you come in if there's space). That doorway stays walled up, and during the fight the
   way you came in is walled up too. When every boss is dead, only the exit room's doorway opens. A 3×3 of **crying
   obsidian** (`exitBlock`) is in the middle of the exit room: stand on it to go down to the next floor. With no `exit`
   rooms, or no space for one, the crying obsidian appears in the middle of the boss room instead, and anyone standing
   there when it appears has to step off and back on.
-- **Everyone goes down together**: in a party, every member still playing has to stand on the way down at once.
-  Until then it shows how many are on it (`2/3 players standing on the way down`). Dead members watching and members
-  who are offline aren't counted.
 - **Better loot deeper down**: in a run, players get +1 **Luck** per floor after the first (`lootLuckPerFloor`).
   Loot tables whose entries have a `quality` give the better entries more often (the example dungeon's tables do).
   It's removed when you leave the dungeon.
@@ -89,9 +93,8 @@ public address your friends can join from anywhere). Nobody needs cheats for the
 - **The leader starts the run** (start pad or `/start-dungeon`) and **brings in every member** who is online and not
   in a run of their own. Other members can't start one while they're in the party. The run starts on the
   **leader's checkpoint** floor.
-- **The party shares one dungeon**: the same rooms, the same boss and the same way down. Walking into the boss room
-  brings the other members in with you before the doors close. Whoever steps on the crying obsidian takes the whole
-  party down.
+- **The party shares one dungeon**: the same rooms, the same boss and the same way down. The boss room's pad and
+  the way down take the whole party at once (see Pads above).
 - **When you die** and someone in the party is still playing, you **watch** (spectator mode) until they beat the
   boss. When they go down, you come back on the new floor (with what you were carrying, unless an inventory add-on
   takes some of it away), in your old game mode and refilled.
@@ -139,7 +142,7 @@ The type is the first part of the file name, before the first `_`. For example, 
 
 A room with only one doorway is a dead end. Dead ends are only picked while the floor still has at least 2 other unexplored doorways, so it can never close itself off. Doorways that lead past the floor's edge are bricked up, except where the boss room goes. If a floor ever runs out of doorways before the boss room is built, the boss room goes behind the last one.
 
-Give a boss room a second doorway (opposite the first is best) for the exit room. Boss rooms with space behind a second doorway for an exit room are picked over ones without. A boss room has no mobs saved in it normally: the boss from `bossMobs` is spawned when a player walks in. Mobs you do save in a boss room count as bosses too and have to die before the way down opens. Make boss rooms tall enough for the boss, but not much taller: a wither is 3.5 blocks tall and flies up to the ceiling, so with more than about 6 blocks of air inside it's out of sword reach. The built-in arena has 6.
+Give a boss room a second doorway (opposite the first is best) for the exit room. Boss rooms with space behind a second doorway for an exit room are picked over ones without. A boss room has no mobs saved in it normally: the boss from `bossMobs` is spawned when the party comes in through the pad. Mobs you do save in a boss room count as bosses too and have to die before the way down opens. Make boss rooms tall enough for the boss, but not much taller: a wither is 3.5 blocks tall and flies up to the ceiling, so with more than about 6 blocks of air inside it's out of sword reach. The built-in arena has 6, and two doorways; the mod also includes a plain `exit_portal` room (no chest).
 
 ### Rooms for deeper floors
 

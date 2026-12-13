@@ -66,22 +66,24 @@ public class DungeonMapScreen extends Screen {
                 room == null ? "?" : room.depth(), ClientMap.deepest());
         g.drawCenteredString(font, info, width / 2, 18, 0xA0A0A0);
 
-        // Legend
-        int n = TYPE_KEYS.length + 1;
+        // Legend, in two rows so it fits on narrow windows.
+        int n = TYPE_KEYS.length + 1, perRow = (n + 1) / 2;
         int[] widths = new int[n];
         Component[] labels = new Component[n];
-        int total = 0;
         for (int i = 0; i < n; i++) {
             labels[i] = Component.translatable("endlessgenerationmap.map.type." + (i < TYPE_KEYS.length ? TYPE_KEYS[i] : "unexplored"));
             widths[i] = 12 + font.width(labels[i]) + 10;
-            total += widths[i];
         }
-        int x = (width - total) / 2, y = bottom + 6;
-        for (int i = 0; i < n; i++) {
-            int colour = i < TYPE_KEYS.length ? MapRenderer.TYPE_COLOURS[i] : MapRenderer.UNEXPLORED;
-            g.fill(x, y, x + 8, y + 8, colour);
-            g.drawString(font, labels[i], x + 12, y, 0xFFFFFF, false);
-            x += widths[i];
+        for (int row = 0; row * perRow < n; row++) {
+            int from = row * perRow, to = Math.min(n, from + perRow), total = 0;
+            for (int i = from; i < to; i++) total += widths[i];
+            int x = (width - total) / 2, y = bottom + 3 + row * 11;
+            for (int i = from; i < to; i++) {
+                int colour = i < TYPE_KEYS.length ? MapRenderer.TYPE_COLOURS[i] : MapRenderer.UNEXPLORED;
+                g.fill(x, y, x + 8, y + 8, colour);
+                g.drawString(font, labels[i], x + 12, y, 0xFFFFFF, false);
+                x += widths[i];
+            }
         }
         super.render(g, mouseX, mouseY, partialTick);
     }
