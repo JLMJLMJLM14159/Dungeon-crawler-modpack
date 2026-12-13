@@ -30,7 +30,9 @@ things you already owned.
 | Endless Generation (EG) | `endless-generation` | 2, 9 |
 | Deep Pockets (DP) | `deep-pockets` | 3, 5, 6a, 8 |
 | Sturdy Anvils | `sturdy-anvils` | 10 |
-| Example dungeon | `example-dungeon` | 2 (light), 5 (room), 6, 7 |
+| Example dungeon | `example-dungeon` | 2 (light), 5 (room), 6, 7, 11a, 11b, 12 |
+| Dungeon Orbs (new) | `dungeon-orbs` | 11c |
+| Locked Blocks (data only, in example dungeon) | `example-dungeon` | 12 (spawner breakable) |
 
 Each change is released as usual: a release note per mod, then CI, the download page and the updater.
 
@@ -196,6 +198,71 @@ the same way every time a room is built.
 - **Truly Modular:** must check that its items honour `Unbreakable`. If they don't, the seal must make them never lose
   durability some other way (e.g. cancel their damage). Test with a Truly Modular sword and a bow.
 
+### 11. Mob drops: no junk, bonus loot, orbs
+
+**Why:** mobs were just "blockers to loot" that didn't help you.
+
+**11a. Junk filtered** (example dungeon, loot-table overrides under `kubejs/data/minecraft/loot_tables/entities/`):
+- Removed:
+  - rotten flesh: zombie, husk, drowned, zombie villager
+  - carrot and potato: zombie rare drops
+  - spider eye: spider, cave spider
+  - wither skeleton skull: wither skeleton
+- Everything else stays, because it's a Truly Modular material or useful: bone, string, gunpowder, blaze rod, emerald,
+  copper, arrows, coal, iron ingot, totem.
+- Equipment drops are unchanged.
+- The overrides apply world-wide, which is fine: the base has no mobs.
+
+**11b. Bonus loot** (example dungeon): every dungeon mob table gets an extra pool, only when killed by a player.
+- About 10% total chance per kill:
+  - iron ingot, gold ingot, emerald, diamond (diamond gets more common with luck, the same `quality` approach as chests)
+  - enchanted book about 2%, ring or charm about 1.5% (all 20 equally likely), crying obsidian about 1%
+- Goes to Temporary like other loot.
+- Spawner mobs (12) get **no** bonus loot. Use a condition that checks the mob wasn't spawned by a spawner, e.g. a
+  `ForgeData` flag set by EG/Orbs on spawner spawns. Builder's choice of mechanism.
+
+**11c. Dungeon Orbs (new small mod, `dungeon-orbs`, Forge 1.20.1)**
+- **Drops:** orb entities drop only from mobs killed in the dungeon dimension, by a player or the player's projectile.
+- **Movement:** they float towards the nearest player like XP orbs (same attraction feel) and are used up on touch.
+  They never enter any inventory.
+- **Kinds** (each kill rolls once, at most one orb):
+
+  | Orb | Chance | Effect |
+  |---|---|---|
+  | Health | 8% | heals 6 health (3 hearts) |
+  | Mana | 6% | +40 mana, via Mana Bar's API; only drops if Mana Bar is installed |
+  | Buff | 3% | Strength I or Speed I (50/50) for 20 s |
+
+- **Lifetime:** orbs vanish after 30 s.
+- **Config:** all chances, amounts and the lifetime are config values.
+- **Spawner mobs:** they drop no orbs. Mobs that came from a spawner are recognised with Forge's `MobSpawnEvent` /
+  spawn type `SPAWNER` and flagged.
+- **Looks:** small glowing orbs, red (health), blue (mana), gold (buff), rendered like XP orbs.
+- **Release:** it gets its own repo folder, its own release notes and a download page card, and goes into the updater
+  and mrpack lists like the other mods.
+
+### 12. Nether fortress room (example dungeon, Locked Blocks list)
+
+- **The room:** `room_f3_nether`, 2×2 chunks, from **floor 3**, rare (about as rare as `loot_vault`).
+- **Look:** a mini nether fortress.
+  - nether brick walls and floors
+  - a nether-brick bridge with fences over a fenced lava moat (no falling in by accident)
+  - netherrack and magma patches, soul sand with soul fire
+  - well lit: glowstone and shroomlight in the ceiling, plus the lava
+- **Blaze spawner:** a real `minecraft:spawner` set to blazes, with vanilla spawner settings, on a raised platform in
+  the middle.
+  - Add `minecraft:spawner` to Locked Blocks' `breakable` tag, so players can break it to stop it.
+  - Confirm in game that `doMobSpawning false` (base template) doesn't stop spawners.
+- **Mobs** (saved in the room, with the usual chance and min_depth data):
+  - 2–3 wither skeletons
+  - 2 magma cubes
+  - sometimes a zombified piglin: plain piglins would turn into zombified ones in this dimension anyway
+- **Chest:** one `nether` chest, a new table `exampledungeon:chests/nether`:
+  - blaze rods, nether quartz, gold ingots and nuggets, magma blocks
+  - rarely netherite scrap
+  - a ring or charm about 30% of the time
+- **README:** the room goes in the example dungeon's room table.
+
 ## Removed during design
 
 These were discussed and dropped:
@@ -212,6 +279,8 @@ These were discussed and dropped:
 - The sort group order in 8.
 - Boss numbers: 35% health on floor 1, +20% per floor; half damage on floor 1, +15% per floor.
 - Charm chances: supply 12%, library 15%, armory 30%.
+- Orbs as a new mod (Dungeon Orbs). Its chances: 8/6/3%. Its amounts: 3 hearts, 40 mana, 20 s.
+- Nether room from floor 3, and spawner mobs give no orbs or bonus loot.
 
 ## Left to the builder
 
