@@ -41,8 +41,14 @@ menu that has your inventory in it (your inventory, chests, crafting tables, fur
 The panel sits to the right of the inventory (and of chests and other containers), out of the way of the Curios slots;
 it only moves to the left when there's no room on the right.
 
-- Storage is always **sorted**: weapons, armour, tools, ammo, food, potions, charms, materials, blocks, then
-  everything else. Inside each group items go A–Z, and the most worn copy of an item comes first.
+- Storage is **sorted**: by default weapons, armour, tools, ammo, food, potions, charms, materials, blocks, then
+  everything else. Inside each group items go A–Z, and the most worn copy of an item comes first. Change it in
+  `config/deeppockets-common.toml` (restart the game or server after editing):
+  - `sortMode`: `KIND` (the default), `NAME` (A–Z only), `COUNT` (biggest stacks first, then A–Z) or `OFF` (not
+    sorted; new items go at the end).
+  - `groupOrder`: the order of the kinds for `KIND`, e.g. `["FOOD", "WEAPON"]` puts food first, then weapons, then
+    the rest in the usual order. Kinds: `WEAPON`, `ARMOUR`, `TOOL`, `AMMO`, `FOOD`, `POTION`, `CHARM`, `MATERIAL`,
+    `BLOCK`, `OTHER`.
 - **Click** a slot: take a stack onto your cursor. **Right-click**: half a stack.
 - **Shift-click** a slot: move a stack to where shift-click would send it (into the open chest, into the Modular
   Workbench's material slot, onto the hotbar, ...).

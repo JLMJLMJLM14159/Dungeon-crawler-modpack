@@ -1,6 +1,5 @@
 package com.deeppockets;
 
-import com.deeppockets.core.SortOrder;
 import com.deeppockets.core.SortOrder.Group;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
@@ -8,7 +7,6 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.*;
 
-import java.util.Comparator;
 import java.util.Set;
 
 /** Which kind of item a stack is, for sorting the pockets panel. */
@@ -18,11 +16,6 @@ public final class ItemGroups {
             tag("forge", "nuggets"), tag("forge", "dusts"), tag("forge", "rods"));
     private static final Set<Item> MATERIALS = Set.of(Items.STRING, Items.LEATHER, Items.FLINT, Items.BONE, Items.FEATHER,
             Items.GUNPOWDER, Items.BLAZE_ROD, Items.SLIME_BALL, Items.ENDER_PEARL);
-
-    /** Pockets order: group, then name A–Z, then most worn first. */
-    public static final Comparator<ItemStack> ORDER = (a, b) -> SortOrder.compare(
-            of(a), a.getHoverName().getString(), a.getDamageValue(),
-            of(b), b.getHoverName().getString(), b.getDamageValue());
 
     private ItemGroups() {}
 

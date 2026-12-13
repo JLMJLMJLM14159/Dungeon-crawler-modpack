@@ -29,9 +29,14 @@ public final class Storage {
 
     public static void changed(ServerPlayer p) {
         Pockets pk = PocketsData.of(p);
-        java.util.Comparator<com.deeppockets.core.StackList.Entry<ItemStack>> order = (a, b) -> ItemGroups.ORDER.compare(a.key(), b.key());
-        pk.safe.sort(order);
-        pk.temp.sort(order);
+        com.deeppockets.core.SortOrder.Settings sort = Config.sort();
+        if (sort.sorts()) {
+            java.util.Comparator<com.deeppockets.core.StackList.Entry<ItemStack>> order = (a, b) -> sort.compare(
+                    ItemGroups.of(a.key()), a.key().getHoverName().getString(), a.key().getDamageValue(), a.count(),
+                    ItemGroups.of(b.key()), b.key().getHoverName().getString(), b.key().getDamageValue(), b.count());
+            pk.safe.sort(order);
+            pk.temp.sort(order);
+        }
         PocketsData.get(p.getServer()).setDirty();
         DIRTY.add(p.getUUID());
     }
