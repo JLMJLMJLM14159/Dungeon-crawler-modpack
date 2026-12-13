@@ -36,11 +36,15 @@ On a dedicated server, set `enable-command-block=true` in `server.properties`.
   `floorSizeMax` = 30). The other three directions only go **half as far**, so if you head the wrong way you hit
   the edge quickly.
 - Walking into the boss room walls up its doorway behind you (`lockBossRoom`, on by default) and spawns the boss (`bossMobs`, a **wither** for now) in the middle of it. There's no way back: the only way out is down.
-- When every boss is dead, a wall of the boss room opens into a small **exit room** (an `exit` room, built
-  then, on the side opposite where you came in if there's space). A 3×3 of **crying obsidian** (`exitBlock`) is in the
-  middle of it: stand on it to go down to the next floor. The exit room only appears after the fight, so you can't be
-  standing on the way down when it opens. With no `exit` rooms, or no space for one, the crying obsidian appears in the
-  middle of the boss room instead.
+- The boss room comes with a small **exit room** (an `exit` room), built at the same time behind another of its
+  doorways (across from where you come in if there's space). That doorway stays walled up, and during the fight the
+  way you came in is walled up too. When every boss is dead, only the exit room's doorway opens. A 3×3 of **crying
+  obsidian** (`exitBlock`) is in the middle of the exit room: stand on it to go down to the next floor. With no `exit`
+  rooms, or no space for one, the crying obsidian appears in the middle of the boss room instead, and anyone standing
+  there when it appears has to step off and back on.
+- **Everyone goes down together**: in a party, every member still playing has to stand on the way down at once.
+  Until then it shows how many are on it (`2/3 players standing on the way down`). Dead members watching and members
+  who are offline aren't counted.
 - **Better loot deeper down**: in a run, players get +1 **Luck** per floor after the first (`lootLuckPerFloor`).
   Loot tables whose entries have a `quality` give the better entries more often (the example dungeon's tables do).
   It's removed when you leave the dungeon.
@@ -131,11 +135,11 @@ The type is the first part of the file name, before the first `_`. For example, 
 | `loot` | From 3 rooms deep (weight 8). |
 | `rest` | Once 12 rooms have been built since the last rest room (weight 40). |
 | `boss` | Once per floor, at the floor's edge in the boss direction. It may stick out past the edge. The mod includes `boss_arena` (32×32, 8 tall). If there are no boss rooms, an ordinary `room` is used instead. |
-| `exit` | Never picked on its own. Built behind a boss room doorway once the boss dies; the doorway is opened up. Give it one doorway. The example dungeon includes `exit_portal` (16×16). |
+| `exit` | Never picked on its own. Built with the boss room, behind one of its other doorways, which stays walled up until the boss is dead. Give it one doorway. The example dungeon includes `exit_portal` (16×16). |
 
 A room with only one doorway is a dead end. Dead ends are only picked while the floor still has at least 2 other unexplored doorways, so it can never close itself off. Doorways that lead past the floor's edge are bricked up, except where the boss room goes. If a floor ever runs out of doorways before the boss room is built, the boss room goes behind the last one.
 
-Give a boss room a second doorway (opposite the first is best) for the exit room to open from; it stays bricked up until the boss is dead. A boss room has no mobs saved in it normally: the boss from `bossMobs` is spawned when a player walks in. Mobs you do save in a boss room count as bosses too and have to die before the way down opens. Make boss rooms tall enough for the boss, but not much taller: a wither is 3.5 blocks tall and flies up to the ceiling, so with more than about 6 blocks of air inside it's out of sword reach. The built-in arena has 6.
+Give a boss room a second doorway (opposite the first is best) for the exit room. Boss rooms with space behind a second doorway for an exit room are picked over ones without. A boss room has no mobs saved in it normally: the boss from `bossMobs` is spawned when a player walks in. Mobs you do save in a boss room count as bosses too and have to die before the way down opens. Make boss rooms tall enough for the boss, but not much taller: a wither is 3.5 blocks tall and flies up to the ceiling, so with more than about 6 blocks of air inside it's out of sword reach. The built-in arena has 6.
 
 ### Rooms for deeper floors
 

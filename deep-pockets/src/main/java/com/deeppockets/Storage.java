@@ -203,7 +203,7 @@ public final class Storage {
         }
     }
 
-    /** Beat the boss: Temporary becomes Safe and every mark goes. */
+    /** Went down a floor: Temporary becomes Safe and every mark goes. */
     public static void promote(ServerPlayer p) {
         Pockets pk = PocketsData.of(p);
         pk.safe.addAll(pk.temp);

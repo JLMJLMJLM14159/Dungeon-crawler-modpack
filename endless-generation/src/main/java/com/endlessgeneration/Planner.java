@@ -134,6 +134,7 @@ public final class Planner {
         List<RoomLibrary.RoomTemplate> candidates = forFloor.stream().filter(t -> t.type().equals("boss")).toList();
         if (candidates.isEmpty()) candidates = forFloor.stream().filter(t -> t.type().equals("room")).toList();
         if (candidates.isEmpty()) candidates = forFloor.stream().filter(t -> !t.type().equals("start") && !t.type().equals("exit")).toList();
+        List<RoomLibrary.RoomTemplate> exits = forFloor.stream().filter(t -> t.type().equals("exit")).toList();
         Direction entryFacing = door.facing().getOpposite();
         List<Placement> options = new ArrayList<>();
         for (RoomLibrary.RoomTemplate t : candidates)
@@ -144,9 +145,24 @@ public final class Planner {
                     if (fits(run, p)) options.add(p);
                 }
         if (options.isEmpty()) return false;
+        // Prefer a boss room with space behind it for an exit room.
+        java.util.Map<Placement, List<ExitPlan>> plans = new java.util.HashMap<>();
+        for (Placement o : options) plans.put(o, exitPlans(run, o, door, exits));
+        List<Placement> withExit = options.stream().filter(o -> !plans.get(o).isEmpty()).toList();
+        if (!withExit.isEmpty()) options = withExit;
         Placement p = options.get(random.nextInt(options.size()));
         Run.PlacedRoom room = place(level, run, p.template, p, depth, random);
         room.boss = true;
+        // The exit room is built now, behind a walled-up doorway that only opens once the boss is dead.
+        List<ExitPlan> mine = plans.get(p);
+        if (!mine.isEmpty()) {
+            Direction best = mine.get(0).facing();
+            List<ExitPlan> same = mine.stream().filter(e -> e.facing() == best).toList();
+            ExitPlan plan = same.get(random.nextInt(same.size()));
+            Run.PlacedRoom exit = place(level, run, plan.exit().template, plan.exit(), depth + 1, random);
+            exit.expanded = true;
+            seal(level, room.doors.get(plan.bossDoor()));
+        }
         // Mobs saved in the boss room count as bosses too (the configured boss is added when a player walks in).
         net.minecraft.world.phys.AABB area = new net.minecraft.world.phys.AABB(room.box.minX(), room.box.minY(), room.box.minZ(),
                 room.box.maxX() + 1, room.box.maxY() + 1, room.box.maxZ() + 1);
@@ -160,11 +176,72 @@ public final class Planner {
         return true;
     }
 
+    /** An exit room that fits behind one of a boss room's doors, before either is placed. */
+    record ExitPlan(int bossDoor, Direction facing, Placement exit) {}
+
     /**
-     * Once the boss is dead: builds an exit_ room behind one of the boss room's other doors (across from the entrance
+     * Every way an exit_ room fits behind a boss room placed at {@code boss} (entered through {@code entrance}):
+     * not through the entrance, not over the boss room, and across from the entrance first (then the sides).
+     */
+    private static List<ExitPlan> exitPlans(Run run, Placement boss, Run.Door entrance, List<RoomLibrary.RoomTemplate> exits) {
+        List<ExitPlan> out = new ArrayList<>();
+        if (exits.isEmpty()) return out;
+        List<Run.Door> doors = doorsOf(boss);
+        List<Direction> facings = doors.stream().map(Run.Door::facing).distinct().toList();
+        for (Direction facing : RoomRules.exitDoorOrder(facings, entrance.facing().getOpposite())) {
+            for (int i = 0; i < doors.size(); i++) {
+                Run.Door d = doors.get(i);
+                if (d.facing() != facing || (d.nextCellX() == entrance.cellX() && d.nextCellZ() == entrance.cellZ())) continue;
+                for (RoomLibrary.RoomTemplate t : exits)
+                    for (Rotation rotation : Rotation.values())
+                        for (RoomLibrary.LocalDoor local : t.doors()) {
+                            if (rotation.rotate(local.facing()) != facing.getOpposite()) continue;
+                            Placement e = placementAnchoredAt(t, rotation, d.nextCellX(), d.nextCellZ(), local);
+                            if (fits(run, e) && !overlaps(e, boss)) out.add(new ExitPlan(i, facing, e));
+                        }
+            }
+        }
+        return out;
+    }
+
+    /** Where a placement's doors will be, worked out the same way {@link #place} does. */
+    private static List<Run.Door> doorsOf(Placement p) {
+        List<Run.Door> doors = new ArrayList<>();
+        for (RoomLibrary.LocalDoor local : p.template.doors()) {
+            BlockPos pos = StructureTemplate.calculateRelativePosition(p.settings, local.pos()).offset(p.origin);
+            doors.add(new Run.Door(Math.floorDiv(pos.getX(), RoomLibrary.CELL), Math.floorDiv(pos.getZ(), RoomLibrary.CELL),
+                    p.settings.getRotation().rotate(local.facing()), pos));
+        }
+        return doors;
+    }
+
+    private static boolean overlaps(Placement a, Placement b) {
+        return a.minCellX < b.minCellX + b.cellsX && b.minCellX < a.minCellX + a.cellsX
+                && a.minCellZ < b.minCellZ + b.cellsZ && b.minCellZ < a.minCellZ + a.cellsZ;
+    }
+
+    /**
+     * Once the boss is dead: opens the doorway into the floor's exit room. Floors started before exit rooms were
+     * built with the boss room have none yet, so one is built now instead. Returns the exit room, or null if there
+     * isn't one (the way down then goes in the boss room).
+     */
+    public static Run.PlacedRoom openExit(ServerLevel level, Run run, Run.PlacedRoom boss, List<RoomLibrary.RoomTemplate> library) {
+        for (Run.PlacedRoom r : run.rooms) {
+            if (!r.type.equals("exit")) continue;
+            for (Run.Door d : boss.doors)
+                if (run.roomAt(d.nextCellX(), d.nextCellZ()) == r) {
+                    open(level, d, r);
+                    return r;
+                }
+        }
+        return placeExit(level, run, boss, library);
+    }
+
+    /**
+     * Builds an exit_ room behind one of the boss room's other doors (across from the entrance
      * if it fits) and opens that doorway. Returns the exit room, or null if there's no exit_ room or nowhere it fits.
      */
-    public static Run.PlacedRoom placeExit(ServerLevel level, Run run, Run.PlacedRoom boss, List<RoomLibrary.RoomTemplate> library) {
+    private static Run.PlacedRoom placeExit(ServerLevel level, Run run, Run.PlacedRoom boss, List<RoomLibrary.RoomTemplate> library) {
         List<RoomLibrary.RoomTemplate> exits = library.stream()
                 .filter(t -> t.type().equals("exit") && RoomRules.allowedOn(t.minFloor(), run.floor)).toList();
         if (exits.isEmpty()) return null;

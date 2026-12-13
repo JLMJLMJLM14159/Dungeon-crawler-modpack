@@ -519,25 +519,48 @@ public final class DungeonEvents {
         })) {
             room.bossState = 2;
             BlockState exit = exitBlock();
-            // The way down goes in an exit room built behind the far wall, so nobody is already standing on it.
-            Run.PlacedRoom exitRoom = Planner.placeExit(level, run, room, RoomLibrary.load(level.getServer()));
+            // The way down is in the exit room, built with the boss room and walled off until now, so nobody can
+            // already be standing on it.
+            Run.PlacedRoom exitRoom = Planner.openExit(level, run, room, RoomLibrary.load(level.getServer()));
             BlockPos centre = roomCentre(exitRoom != null ? exitRoom : room);
             for (int dx = -1; dx <= 1; dx++)
                 for (int dz = -1; dz <= 1; dz++) level.setBlock(centre.offset(dx, 0, dz), exit, Block.UPDATE_ALL);
+            // No exit room: it appeared in the boss room, so whoever is on it has to step off and back on.
+            if (exitRoom == null)
+                for (ServerPlayer o : activeOnline(level.getServer(), run))
+                    if (onTheWayDown(o, centre)) STEP_OFF_FIRST.add(o.getUUID());
             tellRun(level.getServer(), run, Component.translatable(exitRoom != null ? "endlessgeneration.boss.dead_exit" : "endlessgeneration.boss.dead",
                     exit.getBlock().getName().getString().toLowerCase(java.util.Locale.ROOT), run.floor + 1));
             data.setDirty();
         }
         Run.PlacedRoom way = exitRoom(run, room);
-        if (room.bossState == 2 && way == here && player.onGround()) {
+        if (room.bossState == 2 && way == here) {
             BlockPos centre = roomCentre(way);
-            if (Math.abs(player.getBlockX() - centre.getX()) <= 1 && Math.abs(player.getBlockZ() - centre.getZ()) <= 1
-                    && player.getY() < centre.getY() + 1.5) {
-                nextFloor(level, data, run, player);
-                return true;
+            boolean on = onTheWayDown(player, centre);
+            if (!on) STEP_OFF_FIRST.remove(player.getUUID());
+            else if (!STEP_OFF_FIRST.contains(player.getUUID())) {
+                // The whole party goes down together, so everyone still playing has to be standing on it.
+                List<ServerPlayer> playing = activeOnline(level.getServer(), run);
+                int standing = (int) playing.stream()
+                        .filter(o -> onTheWayDown(o, centre) && !STEP_OFF_FIRST.contains(o.getUUID())).count();
+                if (RoomRules.everyoneOnTheWayDown(standing, playing.size())) {
+                    nextFloor(level, data, run, player);
+                    return true;
+                }
+                Component waiting = Component.translatable("endlessgeneration.exit.waiting", standing, playing.size());
+                for (ServerPlayer o : playing) o.displayClientMessage(waiting, true);
             }
         }
         return false;
+    }
+
+    /** Players who were standing where the way down appeared: they have to step off it once before it takes them. */
+    private static final java.util.Set<UUID> STEP_OFF_FIRST = new java.util.HashSet<>();
+
+    /** Standing on the 3×3 way down centred on {@code centre}. */
+    private static boolean onTheWayDown(ServerPlayer p, BlockPos centre) {
+        return p.onGround() && Math.abs(p.getBlockX() - centre.getX()) <= 1 && Math.abs(p.getBlockZ() - centre.getZ()) <= 1
+                && p.getY() < centre.getY() + 1.5;
     }
 
     /** Where the way down is: the floor's exit room, or the boss room itself if there's none. */

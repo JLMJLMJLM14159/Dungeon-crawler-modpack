@@ -23,7 +23,7 @@ Rooms replace Endless Generation's built-in placeholder rooms (same file names) 
 | `loot_vault` | 1 | 2 armed and armoured guards | vault chest, 2 ore barrels |
 | `rest_campfire` | 1 | none | food barrel |
 | `boss_arena` (2×2 chunks, 8 tall) | 1 | the floor's boss (a wither), spawned when you walk in. The ceiling is low enough that it stays in sword reach | none. Has a second doorway, opposite the first, that stays bricked up until the boss is dead and then opens into the exit room |
-| `exit_portal` | 1 | none; built behind the boss arena when the boss dies | boss chest, crying obsidian way down in a gilded ring |
+| `exit_portal` | 1 | none; built with the boss arena, behind its second doorway, which opens when the boss dies | boss chest, crying obsidian way down in a gilded ring |
 | `room_library` | 1 | zombie, skeleton, sometimes a spider | library chest (paper, books, sometimes an enchanted book), bookshelves, lecterns |
 | `room_barracks` (2 chunks) | 1 | 2 zombies, skeleton, sometimes a vindicator, a creeper or a spider | armory chest, 2 supply barrels, bunks |
 | `room_f2_cistern` | 2 | 2 drowned, sometimes a spider | supply chest; a walkway over a shallow pool |
@@ -39,7 +39,7 @@ Rooms replace Endless Generation's built-in placeholder rooms (same file names) 
 - **Chest loot** is mostly weapon materials: raw ores, ingots, sticks, leather, string, with diamonds and netherite scrap in the vault. **Crying obsidian** (for the Waystone): 25% of vault chests have 1-2, ore chests and barrels 8%, armory chests 6%, and every boss chest 1-2. All vanilla items, so they work with Truly Modular, Tetra or plain crafting.
 - **Rings and charms** (Mana Charms): 35% of vault chests, 8% of armory chests and 50% of boss chests have one of the
   nine, each as likely as the others.
-- **Boss chest**: once a floor's boss is dead, the wall opposite the way you came in opens into the exit room
+- **Boss chest**: once a floor's boss is dead, the far doorway of the boss arena opens into the exit room
   (`exit_portal`), with the crying obsidian way down in the middle and a **boss chest** (`chests/boss`): 4-6 rolls of
   diamonds, emeralds, gold and iron blocks, netherite scrap, ancient debris, golden apples and bottles o' enchanting,
   an enchanted book at level 25-30, crying obsidian, a 50% chance of a ring or charm and a 30% chance of a **netherite
@@ -47,8 +47,9 @@ Rooms replace Endless Generation's built-in placeholder rooms (same file names) 
   netherite at its workbench, so the template is the way to do it at a smithing table.
 - **Better loot deeper down**: Endless Generation 1.11.0 gives players +1 Luck per floor after the first, and the
   chest tables use it: diamonds, emeralds, gold, netherite, better weapons, books, charms and templates come up more
-  often the deeper you are, and cobblestone, stone swords and coal less often. No torches in chests any more, since
-  they can't be placed in the dungeon.
+  often the deeper you are, and cobblestone, stone swords and coal less often.
+- **No torches**, since they can't be placed in the dungeon: none in chests, and the torch and soul torch crafting
+  recipes are switched off (`data/minecraft/recipes/`). Torches built into rooms stay.
 - **Enchanted books in chests**: armoury chests have a 25% chance of one, supply and rest chests 10%. The vault always has one enchanted at level 15-30 (treasure enchantments like Mending included), and sometimes a second at level 25-30.
 - **The mine** uses a room processor list (`worldgen/processor_list/rooms/room_mine.json`) that turns the placeholder purple wool into stone or ore: coal, iron, copper, gold, redstone, lapis, sometimes diamond. About 4 in 10 blocks are ore.
 - **With Locked Blocks**, the files make plain stone breakable (`data/lockedblocks/tags/blocks/breakable.json`; ores are breakable already). Players can dig through the mine walls to find ores, but the mine's walls and ceiling are deepslate, which stays locked, so they can't dig out. No other room uses plain stone.
@@ -60,6 +61,7 @@ kubejs/data/
 │   └── worldgen/processor_list/rooms/room_mine.json
 ├── lockedblocks/tags/blocks/breakable.json  stone (for Locked Blocks)
 ├── minecraft/loot_tables/entities/          vindicator (emerald, book and charm drops)
+├── minecraft/recipes/                       torch, soul_torch (switched off)
 └── exampledungeon/loot_tables/
     ├── chests/     start, supplies, ores, armory, vault, rest, library, boss
     └── equipment/  melee, miner, ranged, axe, guard   (what mobs hold)
@@ -67,7 +69,7 @@ kubejs/data/
 
 ### `template/forcedtemplateworld.zip`: the base
 
-A void world with a small base at 0 100 0: crafting tables, Truly Modular workbench, anvil, smithing table, grindstone, furnace, blast furnace and a chest with a stone sword, bread and torches. A sign explains `/start-dungeon` and `/give-up`.
+A void world with a small base at 0 100 0: crafting tables, Truly Modular workbench, anvil, smithing table, grindstone, furnace, blast furnace. A sign explains `/start-dungeon` and `/give-up`.
 
 - The dungeon isn't inside it: it comes from the KubeJS files, in every world.
 - Survival (also the default game mode for anyone joining), Normal difficulty, cheats off (new worlds are called "Survival").

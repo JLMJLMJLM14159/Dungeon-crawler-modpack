@@ -67,4 +67,9 @@ public final class RoomRules {
     public static double luck(int floor, double perFloor) {
         return Math.max(0, floor - 1) * perFloor;
     }
+
+    /** A party goes down only once every member still playing is standing on the way down. */
+    static boolean everyoneOnTheWayDown(int standing, int playing) {
+        return playing > 0 && standing >= playing;
+    }
 }

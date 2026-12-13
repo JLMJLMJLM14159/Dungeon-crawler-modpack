@@ -34,6 +34,12 @@ def chance(table, item):
 
 
 class LootTest(unittest.TestCase):
+    def test_torch_recipes_are_switched_off(self):
+        for name in ("torch", "soul_torch"):
+            path = os.path.join(DATA, "minecraft", "recipes", name + ".json")
+            self.assertTrue(os.path.exists(path), path)
+            self.assertEqual(load(path)["conditions"], [{"type": "forge:false"}])
+
     def test_no_torches(self):
         for path in glob.glob(os.path.join(CHESTS, "*.json")):
             self.assertNotIn("minecraft:torch", names(load(path)), path)

@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import net.minecraft.core.Direction;
 import java.util.List;
@@ -72,5 +73,13 @@ class RoomRulesTest {
         assertEquals(4.0, RoomRules.luck(5, 1.0));
         assertEquals(1.0, RoomRules.luck(3, 0.5));
         assertEquals(0.0, RoomRules.luck(9, 0.0));
+    }
+
+    @Test
+    void theWayDownWaitsForEveryPlayer() {
+        assertTrue(RoomRules.everyoneOnTheWayDown(1, 1));
+        assertFalse(RoomRules.everyoneOnTheWayDown(2, 3));
+        assertTrue(RoomRules.everyoneOnTheWayDown(3, 3));
+        assertFalse(RoomRules.everyoneOnTheWayDown(0, 0));
     }
 }

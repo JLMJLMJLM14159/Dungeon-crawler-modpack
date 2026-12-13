@@ -27,7 +27,7 @@ final class EgBridge {
         Storage.changed(e.getPlayer());
     }
 
-    /** The floor's boss is dead: what you found is yours. */
+    /** Went down to the next floor (posted on arrival, not when the boss dies): what you found is yours. */
     @SubscribeEvent
     public static void onFloorCleared(DungeonRunEvent.FloorCleared e) {
         Storage.promote(e.getPlayer());

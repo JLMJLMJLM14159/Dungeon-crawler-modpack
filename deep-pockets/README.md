@@ -19,7 +19,8 @@ menu that has your inventory in it (your inventory, chests, crafting tables, fur
   hotbar, wear them, craft with them or shoot them until they're safe. Clicking a loot item in a dungeon chest puts
   it straight into Temporary.
 - **Die or give up** and Temporary is gone.
-- **Beat the floor's boss** and Temporary moves into Safe: those items are yours for good.
+- **Go down to the next floor** (step on the way down after beating the boss) and Temporary moves into Safe: those
+  items are yours for good. Loot from the boss room and its chest is included.
 - Outside the dungeon (or without Endless Generation installed) everything is Safe.
 
 ## Using the panel
