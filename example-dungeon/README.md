@@ -68,7 +68,7 @@ kubejs/data/
 
 ### `template/forcedtemplateworld.zip`: the base
 
-A void world with a small base at 0 100 0: crafting tables, Truly Modular workbench, anvil, smithing table, grindstone, furnace, blast furnace. A sign explains `/start-dungeon` and `/give-up`.
+A void world with a small base at 0 100 0: crafting tables, Truly Modular workbench, enchanting table, anvil, smithing table, grindstone, furnaces, blast furnaces. The start pad is a crying obsidian doorway marked **ENTER**, a few blocks west of spawn: walk into it to start a run (a command block under it runs `start-dungeon`).
 
 - The dungeon isn't inside it: it comes from the KubeJS files, in every world.
 - Survival (also the default game mode for anyone joining), Normal difficulty, cheats off (new worlds are called "Survival").
