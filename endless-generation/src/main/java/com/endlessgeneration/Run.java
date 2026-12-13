@@ -116,6 +116,8 @@ public final class Run {
     /** Rooms of the current floor. */
     public final List<PlacedRoom> rooms = new ArrayList<>();
     public int roomsSinceRest;
+    /** How long (ticks) half or more of the party has been on the current pad; saved so a restart doesn't reset it. */
+    public int padWait;
     /** Deepest room depth the player has been in on this floor. */
     public int deepest;
     /** Current floor, starting at 1. */
@@ -173,6 +175,7 @@ public final class Run {
         byCell.clear();
         deepest = 0;
         roomsSinceRest = 0;
+        padWait = 0;
         net.minecraft.util.RandomSource random = net.minecraft.util.RandomSource.create(seed);
         bossDirection = Direction.Plane.HORIZONTAL.getRandomDirection(random);
         floorSize = Math.min(Config.FLOOR_SIZE_MAX.get(), Config.FLOOR_SIZE.get() + Config.FLOOR_SIZE_PER_FLOOR.get() * (floor - 1));
@@ -276,6 +279,7 @@ public final class Run {
         t.putInt("slot", slot);
         t.putLong("seed", seed);
         t.putInt("roomsSinceRest", roomsSinceRest);
+        t.putInt("padWait", padWait);
         t.putInt("deepest", deepest);
         t.putInt("floor", floor);
         t.putInt("area", area);
@@ -309,6 +313,7 @@ public final class Run {
             run.beginFloor(1, 0, run.seed);
         }
         run.roomsSinceRest = t.getInt("roomsSinceRest");
+        run.padWait = t.getInt("padWait");
         for (Tag tag : t.getList("rooms", Tag.TAG_COMPOUND)) run.add(PlacedRoom.load((CompoundTag) tag));
         run.recomputeDepths();
         run.deepest = t.contains("deepest") ? t.getInt("deepest")

@@ -552,9 +552,6 @@ public final class DungeonEvents {
         wakeBoss(level, run, room, player);
     }
 
-    /** How long (ticks) each run's pad has had half or more of the party on it. */
-    private static final Map<Run, Integer> PAD_WAIT = new java.util.IdentityHashMap<>();
-
     /**
      * The pads: before the fight, the one outside the boss room takes the party in; after it, the way down takes them
      * to the next floor. Either works at once with every member still playing on it, or after padWaitSeconds with
@@ -565,33 +562,35 @@ public final class DungeonEvents {
         boolean toBoss = room != null && room.bossState == 0 && room.bossPad != null && room.bossEntry != null;
         boolean down = room != null && room.bossState == 2;
         if (!toBoss && !down) {
-            PAD_WAIT.remove(run);
-            return false;
+            if (run.padWait == 0) return false;
+            run.padWait = 0;
+            return true;
         }
         BlockPos centre = toBoss ? room.bossPad : roomCentre(exitRoom(run, room));
         List<ServerPlayer> playing = activeOnline(level.getServer(), run);
         for (ServerPlayer o : playing) if (!onPad(o, centre)) STEP_OFF_FIRST.remove(o.getUUID());
         int standing = (int) playing.stream().filter(o -> onPad(o, centre) && !STEP_OFF_FIRST.contains(o.getUUID())).count();
-        int need = Config.PAD_WAIT_SECONDS.get() * 20, waited = PAD_WAIT.getOrDefault(run, 0);
+        int need = Config.PAD_WAIT_SECONDS.get() * 20, waited = run.padWait;
         String key = toBoss ? "endlessgeneration.pad.boss." : "endlessgeneration.pad.exit.";
         switch (RoomRules.pad(standing, playing.size(), waited, need)) {
             case IDLE -> {
-                PAD_WAIT.remove(run);
+                boolean was = run.padWait != 0;
+                run.padWait = 0;
                 if (standing > 0) {
                     Component msg = Component.translatable(key + "need", standing, playing.size(), Config.PAD_WAIT_SECONDS.get());
                     for (ServerPlayer o : playing) o.displayClientMessage(msg, true);
                 }
-                return false;
+                return was;
             }
             case COUNTING -> {
-                PAD_WAIT.put(run, waited + 5);
+                run.padWait = waited + 5;
                 int left = (need - waited + 19) / 20;
                 Component msg = Component.translatable(key + "counting", standing, playing.size(), left);
                 for (ServerPlayer o : playing) o.displayClientMessage(msg, true);
-                return false;
+                return true;
             }
             default -> {
-                PAD_WAIT.remove(run);
+                run.padWait = 0;
                 if (toBoss) {
                     // Everyone still playing goes in, wherever they are, facing into the room.
                     BlockPos in = room.bossEntry;

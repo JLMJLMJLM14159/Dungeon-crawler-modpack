@@ -14,7 +14,7 @@
   "endlessgeneration.floor.title": "Floor %s",
   "endlessgeneration.floor.subtitle": "Find the boss room and kill the boss",
   "endlessgeneration.boss.awake": "The boss of floor %s is here! Kill it to open the way down.",
-  "endlessgeneration.boss.locked": "The door slams shut behind you.",
+  "endlessgeneration.boss.locked": "The doors seal behind you.",
   "endlessgeneration.boss.dead": "The boss is dead! Everyone stand on the %s in the middle of the room to go down to floor %s.",
   "endlessgeneration.boss.dead_exit": "The boss is dead! A way has opened: everyone stand on the %s in the next room to go down to floor %s.",
   "endlessgeneration.pad.exit.counting": "%s/%s players on the way down: going down in %ss",
