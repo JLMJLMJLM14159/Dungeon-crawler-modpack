@@ -55,13 +55,24 @@ class RoomsTest(unittest.TestCase):
         self.assertEqual(len(find(built()["rest_campfire"], "deeppockets:strongbox")), 1)
 
     def test_mine_is_quick(self):
-        for name in ("room_mine",):
-            mine = built()[name]
-            ores = find(mine, "minecraft:purple_wool")
-            self.assertTrue(8 <= len(ores) <= 12, (name, len(ores)))
-            for (x, y, z) in ores:   # every ore touches the room's air
-                around = [(x + 1, y, z), (x - 1, y, z), (x, y, z + 1), (x, y, z - 1)]
-                self.assertTrue(any(p not in mine.blocks for p in around), (name, x, y, z))
+        mine = built()["room_mine"]
+        ores = find(mine, "minecraft:purple_wool")
+        stone = find(mine, "minecraft:stone")
+        self.assertTrue(18 <= len(ores) <= 24, len(ores))
+        self.assertGreaterEqual(len(ores) / (len(ores) + len(stone)), 0.18)   # at least about 1 in 5 of the mineable blocks
+        for (x, y, z) in ores:   # every ore touches the tunnel's air (sideways or from below)
+            around = [(x + 1, y, z), (x - 1, y, z), (x, y, z + 1), (x, y, z - 1), (x, y - 1, z)]
+            open_ = lambda p: p not in mine.blocks or mine.blocks[p][0] in ("minecraft:rail", "minecraft:lantern")
+            self.assertTrue(any(open_(p) for p in around), (x, y, z))
+
+    def test_mine_is_a_narrow_low_tunnel(self):
+        mine = built()["room_mine"]
+        air = [(x, y, z) for x in range(2, 14) for y in range(1, mine.h - 1) for z in range(1, 15)
+               if (x, y, z) not in mine.blocks]
+        outside = [p for p in air if not (p[2] in (7, 8) and p[1] <= 3)]
+        self.assertLessEqual(len(outside), 2, outside)   # only the chest nook is outside the 2-wide, 3-high tunnel
+        for x in range(2, 14):                            # and the tunnel goes all the way through
+            self.assertNotIn((x, 1, 7), [p for p in mine.blocks if mine.blocks[p][0] != "minecraft:rail"])
 
     def test_mine_ore_weights(self):
         here = os.path.join(HERE, "..", "kubejs", "data", "endlessgeneration", "worldgen", "processor_list", "rooms")

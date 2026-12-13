@@ -229,30 +229,42 @@ def main():
     arm.add(12, 4, mob('creeper', 0.25, min_depth=3))
     arm.lights(); arm.save('room_armory')
 
-    # Mine: quick. One layer of stone over the locked deepslate walls, with 10 ore spots in it (purple wool becomes
-    # ore; see processor_list/rooms/room_mine.json).
-    for name in ('room_mine',):
-        mine = Room(16, 16)
-        mine.shell('minecraft:cobblestone', 'minecraft:deepslate', 'minecraft:deepslate')   # locked outer walls and ceiling
-        mine.door('e'); mine.door('w')
-        for x in range(1, 15):
-            for z in (1, 14): mine.box(x, 1, z, x, 5, z, 'minecraft:stone')
-        for x, y, z in ((2, 1, 1), (4, 2, 1), (7, 1, 1), (10, 3, 1), (13, 1, 1),
-                        (3, 3, 14), (6, 1, 14), (9, 2, 14), (11, 1, 14), (13, 3, 14)):
-            mine.set(x, y, z, 'minecraft:purple_wool')
-        for x in (3, 8, 12):     # mine supports
-            for z in (4, 11):
-                mine.box(x, 1, z, x, 4, z, 'minecraft:oak_fence', {'east': 'false', 'west': 'false', 'north': 'false', 'south': 'false', 'waterlogged': 'false'})
-            mine.box(x, 5, 4, x, 5, 11, 'minecraft:oak_planks')
-        for x in range(1, 15): mine.set(x, 1, 7, 'minecraft:rail', {'shape': 'east_west', 'waterlogged': 'false'})
-        mine.chest(5, 9, 'ores', 'north')
-        mine.add(6, 5, mob('zombie', 0.7, 'miner'))
-        mine.add(11, 6, mob('skeleton', 0.5, 'ranged'))
-        mine.add(3, 8, mob('spider', 0.4))
-        mine.add(13, 8, mob('creeper', 0.25, min_depth=3))   # its blast only breaks the stone and ore
-        for x in (3, 8, 12):     # lanterns hang from the beams
-            mine.set(x, 4, 7, 'minecraft:lantern', {'hanging': 'true', 'waterlogged': 'false'})
-        mine.save(name)
+    # Mine: a narrow, low tunnel (2 wide, 3 high) between the east and west doorways, cut through locked deepslate.
+    # Its walls and ceiling are one layer of stone with about 1 in 3 blocks ore (purple wool becomes ore; see
+    # processor_list/rooms/room_mine.json).
+    mine = Room(16, 16)
+    mine.shell('minecraft:cobblestone', 'minecraft:deepslate', 'minecraft:deepslate')   # locked outer walls and ceiling
+    mine.box(1, 1, 1, 14, mine.h - 2, 14, 'minecraft:deepslate')
+    mine.door('e'); mine.door('w')
+    for x in (1, 14):                                       # doorway-sized mouths at each end
+        for y in range(1, 5):
+            for z in range(6, 10): mine.clear(x, y, z)
+    supports = (4, 8, 12)
+    spots = []
+    for x in range(2, 14):
+        for y in range(1, 4):
+            for z in (7, 8): mine.clear(x, y, z)            # the tunnel
+            for z in (6, 9):
+                mine.set(x, y, z, 'minecraft:stone'); spots.append((x, y, z))
+        for z in (7, 8):
+            mine.set(x, 4, z, 'minecraft:stone'); spots.append((x, 4, z))
+    for x in supports:                                      # wooden supports
+        for y in range(1, 4):
+            for z in (6, 9): mine.set(x, y, z, 'minecraft:stripped_oak_log', {'axis': 'y'})
+        for z in (7, 8): mine.set(x, 4, z, 'minecraft:oak_planks')
+    mine.clear(6, 1, 9); mine.clear(6, 2, 9)                # the chest's nook
+    mine.chest(6, 10, 'ores', 'north')
+    import random
+    spots = [p for p in spots if p[0] not in supports and p[:1] + p[2:] != (6, 9)]
+    for p in random.Random(7).sample(spots, 21): mine.set(*p, 'minecraft:purple_wool')
+    for x in range(1, 15): mine.set(x, 1, 8, 'minecraft:rail', {'shape': 'east_west', 'waterlogged': 'false'})
+    for x, z in ((4, 7), (8, 8), (12, 7)):                  # lanterns hang from the supports, above head height
+        mine.set(x, 3, z, 'minecraft:lantern', {'hanging': 'true', 'waterlogged': 'false'})
+    mine.add(6, 7, mob('zombie', 0.7, 'miner'))
+    mine.add(11, 7, mob('skeleton', 0.5, 'ranged'))
+    mine.add(3, 8, mob('spider', 0.4))
+    mine.add(13, 7, mob('creeper', 0.25, min_depth=3))     # its blast only breaks the stone and ore
+    mine.save('room_mine')
 
     # Crypt: skeletons and a bone chest.
     crypt = Room(16, 16)

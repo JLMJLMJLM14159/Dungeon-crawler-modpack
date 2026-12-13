@@ -18,7 +18,7 @@ Rooms replace Endless Generation's built-in placeholder rooms (same file names) 
 | `corridor_straight`, `_corner`, `_t`, `_cross` | 1 | sometimes a zombie or a spider, rarely a creeper | none |
 | `room_hall` (2 chunks) | 1 | 2 zombies, skeleton, husk, sometimes a spider or a creeper | 2 supply chests |
 | `room_armory` | 1 | zombie, sometimes a vindicator or a creeper | 2 armory chests, smithing table, grindstone |
-| `room_mine` | 1 | zombie with a pickaxe or shovel, sometimes a skeleton, a spider or a creeper | ore chest; one layer of stone over deepslate with 10 ores in it, quick to mine |
+| `room_mine` | 1 | zombie with a pickaxe or shovel, sometimes a skeleton, a spider or a creeper | ore chest in a nook; a narrow, low tunnel (2 wide, 3 high) through deepslate, its walls and ceiling one layer of stone with 21 ores in it, quick to mine |
 | `room_crypt` | 1 | 2 skeletons, sometimes a zombie or a spider | supply chest |
 | `loot_vault` | 1 | 2 armed and armoured guards | vault chest, 2 ore barrels |
 | `rest_campfire` | 1 | none | food barrel, and a Deep Pockets **strongbox**: click it and everyone in your party gets their Temporary moved to Safe (then it's gone) |
@@ -53,8 +53,8 @@ Rooms replace Endless Generation's built-in placeholder rooms (same file names) 
 - **No torches to find**, since they can't be placed in the dungeon: no chest, mob or starting kit gives them. You can
   still craft them.
 - **Enchanted books in chests**: armoury chests have a 25% chance of one, supply and rest chests 10%. The vault always has one enchanted at level 15-30 (treasure enchantments like Mending included), and sometimes a second at level 25-30.
-- **The mine** uses a room processor list (`worldgen/processor_list/rooms/room_mine.json`) that turns its 10 purple wool spots into ore: iron 30%, gold 20%, coal and copper 15% each, diamond and emerald 10% each. With Deep Pockets, what you mine is Safe.
-- **With Locked Blocks**, the files make plain stone breakable and spawners breakable (`data/lockedblocks/tags/blocks/breakable.json`; ores are breakable already). Players can dig through the mine walls to find ores, but the mine's walls and ceiling are deepslate, which stays locked, so they can't dig out. No other room uses plain stone.
+- **The mine** uses a room processor list (`worldgen/processor_list/rooms/room_mine.json`) that turns its 21 purple wool spots (about 1 in 3 of the tunnel's mineable blocks) into ore: iron 30%, gold 20%, coal and copper 15% each, diamond and emerald 10% each. With Deep Pockets, what you mine is Safe.
+- **With Locked Blocks**, the files make plain stone breakable and spawners breakable (`data/lockedblocks/tags/blocks/breakable.json`; ores are breakable already). Players mine the tunnel's stone walls and ceiling for ores, but behind them is deepslate, which stays locked, so they can't dig out. No other room uses plain stone.
 
 ```
 kubejs/data/
