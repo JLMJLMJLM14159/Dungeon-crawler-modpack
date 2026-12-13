@@ -7,8 +7,8 @@ import net.minecraft.core.Direction;
 
 /** Draws the dungeon map: one square per cell (chunk), rooms coloured by type, open doors as gaps between them. */
 public final class MapRenderer {
-    /** Colours by room type, in the order of RoomLibrary.TYPES: start, corridor, room, loot, rest, boss. */
-    public static final int[] TYPE_COLOURS = {0xFF4E9A4E, 0xFF8C8577, 0xFFB39762, 0xFFE2B63A, 0xFF4C8CD0, 0xFFC0392B};
+    /** Colours by room type, in the order of RoomLibrary.TYPES: start, corridor, room, loot, rest, boss, exit. */
+    public static final int[] TYPE_COLOURS = {0xFF4E9A4E, 0xFF8C8577, 0xFFB39762, 0xFFE2B63A, 0xFF4C8CD0, 0xFFC0392B, 0xFF9B4DCA};
     public static final int UNEXPLORED = 0xFF4A4A4A;
     private static final int BACKGROUND = 0xD0101010;
     private static final int DOOR = 0xFFE8E0CC;

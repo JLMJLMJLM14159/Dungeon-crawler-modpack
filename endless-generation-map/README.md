@@ -5,7 +5,7 @@ An add-on for **Endless Generation**: a map of your dungeon run, drawn chunk by 
 ## Using it
 
 - **Press M** in the dungeon to open the map. One square is one 16×16 cell (a chunk).
-- **Rooms you've been in** are coloured by type: start, corridor, room, loot, rest, boss.
+- **Rooms you've been in** are coloured by type: start, corridor, room, loot, rest, boss, and purple for the exit room with the way down.
 - **Grey rooms** are ones behind an open door that you haven't entered yet.
 - **Open doorways** are the light gaps between rooms. Bricked-up doorways aren't shown.
 - **The white arrow** is you, pointing the way you face.

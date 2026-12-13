@@ -12,7 +12,7 @@ import net.minecraft.util.Mth;
 
 /** Full-screen dungeon map. Drag to move around, scroll to zoom, M or Esc to close. */
 public class DungeonMapScreen extends Screen {
-    private static final String[] TYPE_KEYS = {"start", "corridor", "room", "loot", "rest", "boss"};
+    private static final String[] TYPE_KEYS = {"start", "corridor", "room", "loot", "rest", "boss", "exit"};
     private static float zoom = 16; // remembered between openings
 
     private double centreX, centreZ;

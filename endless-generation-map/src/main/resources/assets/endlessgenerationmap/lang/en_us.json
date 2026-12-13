@@ -13,5 +13,6 @@
   "endlessgenerationmap.map.type.loot": "Loot",
   "endlessgenerationmap.map.type.rest": "Rest",
   "endlessgenerationmap.map.type.boss": "Boss",
+  "endlessgenerationmap.map.type.exit": "Way down",
   "endlessgenerationmap.map.type.unexplored": "Not explored"
 }

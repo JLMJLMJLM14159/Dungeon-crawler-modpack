@@ -48,8 +48,8 @@ Rooms replace Endless Generation's built-in placeholder rooms (same file names) 
 - **Better loot deeper down**: Endless Generation 1.11.0 gives players +1 Luck per floor after the first, and the
   chest tables use it: diamonds, emeralds, gold, netherite, better weapons, books, charms and templates come up more
   often the deeper you are, and cobblestone, stone swords and coal less often.
-- **No torches**, since they can't be placed in the dungeon: none in chests, and the torch and soul torch crafting
-  recipes are switched off (`data/minecraft/recipes/`). Torches built into rooms stay.
+- **No torches to find**, since they can't be placed in the dungeon: no chest, mob or starting kit gives them. You can
+  still craft them.
 - **Enchanted books in chests**: armoury chests have a 25% chance of one, supply and rest chests 10%. The vault always has one enchanted at level 15-30 (treasure enchantments like Mending included), and sometimes a second at level 25-30.
 - **The mine** uses a room processor list (`worldgen/processor_list/rooms/room_mine.json`) that turns the placeholder purple wool into stone or ore: coal, iron, copper, gold, redstone, lapis, sometimes diamond. About 4 in 10 blocks are ore.
 - **With Locked Blocks**, the files make plain stone breakable (`data/lockedblocks/tags/blocks/breakable.json`; ores are breakable already). Players can dig through the mine walls to find ores, but the mine's walls and ceiling are deepslate, which stays locked, so they can't dig out. No other room uses plain stone.
@@ -61,7 +61,6 @@ kubejs/data/
 │   └── worldgen/processor_list/rooms/room_mine.json
 ├── lockedblocks/tags/blocks/breakable.json  stone (for Locked Blocks)
 ├── minecraft/loot_tables/entities/          vindicator (emerald, book and charm drops)
-├── minecraft/recipes/                       torch, soul_torch (switched off)
 └── exampledungeon/loot_tables/
     ├── chests/     start, supplies, ores, armory, vault, rest, library, boss
     └── equipment/  melee, miner, ranged, axe, guard   (what mobs hold)
