@@ -66,6 +66,7 @@ H = 7                 # default height: floor y=0, inside y=1..5, ceiling y=6
 DOOR = range(6, 10)   # middle 4 blocks of a 16-wide wall
 DOOR_H = range(1, 5)  # 4 tall
 CHEST = 'exampledungeon:chests/'
+BUILT = {}            # name -> Room, filled by save (the tests read it)
 
 class Room:
     def __init__(self, sx, sz, h=H):
@@ -141,6 +142,7 @@ class Room:
         write_nbt(os.path.join(OUT, name + '.nbt'), {
             'DataVersion': Int(DATA_VERSION), 'size': [Int(self.sx), Int(self.h), Int(self.sz)],
             'palette': palette, 'blocks': blocks, 'entities': self.entities})
+        BUILT[name] = self
         print(f'{name}: {self.sx}x{self.h}x{self.sz}, {len(blocks)} blocks, {len(self.entities)} mobs')
 
 # --- rooms --------------------------------------------------------------
@@ -227,28 +229,30 @@ def main():
     arm.add(12, 4, mob('creeper', 0.25, min_depth=3))
     arm.lights(); arm.save('room_armory')
 
-    # Mine: ore walls (purple wool becomes stone or ore; see processor_list/rooms/room_mine.json).
-    mine = Room(16, 16)
-    mine.shell('minecraft:cobblestone', 'minecraft:deepslate', 'minecraft:deepslate')   # locked outer walls and ceiling
-    mine.door('e'); mine.door('w')
-    mine.box(1, 1, 1, 14, 5, 3, 'minecraft:purple_wool')
-    mine.box(1, 1, 12, 14, 5, 14, 'minecraft:purple_wool')
-    for x in range(1, 15):   # ore in the ceiling too
-        for z in (4, 11): mine.set(x, 5, z, 'minecraft:purple_wool')
-    for x in (3, 8, 12):     # mine supports
-        for z in (4, 11):
-            mine.box(x, 1, z, x, 4, z, 'minecraft:oak_fence', {'east': 'false', 'west': 'false', 'north': 'false', 'south': 'false', 'waterlogged': 'false'})
-        mine.box(x, 5, 4, x, 5, 11, 'minecraft:oak_planks')
-    for x in range(1, 15): mine.set(x, 1, 7, 'minecraft:rail', {'shape': 'east_west', 'waterlogged': 'false'})
-    mine.chest(5, 9, 'ores', 'north')
-    mine.set(10, 1, 9, 'minecraft:iron_ore'); mine.set(11, 1, 9, 'minecraft:coal_ore')
-    mine.add(6, 5, mob('zombie', 0.7, 'miner'))
-    mine.add(11, 6, mob('skeleton', 0.5, 'ranged'))
-    mine.add(3, 8, mob('spider', 0.4))
-    mine.add(13, 8, mob('creeper', 0.25, min_depth=3))   # its blast only breaks the stone and ore
-    for x in (3, 8, 12):     # lanterns hang from the beams
-        mine.set(x, 4, 7, 'minecraft:lantern', {'hanging': 'true', 'waterlogged': 'false'})
-    mine.save('room_mine')
+    # Mine: quick. One layer of stone over the locked deepslate walls, with 10 ore spots in it (purple wool becomes
+    # ore; see processor_list/rooms/room_mine.json, and room_f3_mine.json, which adds crying obsidian from floor 3).
+    for name in ('room_mine', 'room_f3_mine'):
+        mine = Room(16, 16)
+        mine.shell('minecraft:cobblestone', 'minecraft:deepslate', 'minecraft:deepslate')   # locked outer walls and ceiling
+        mine.door('e'); mine.door('w')
+        for x in range(1, 15):
+            for z in (1, 14): mine.box(x, 1, z, x, 5, z, 'minecraft:stone')
+        for x, y, z in ((2, 1, 1), (4, 2, 1), (7, 1, 1), (10, 3, 1), (13, 1, 1),
+                        (3, 3, 14), (6, 1, 14), (9, 2, 14), (11, 1, 14), (13, 3, 14)):
+            mine.set(x, y, z, 'minecraft:purple_wool')
+        for x in (3, 8, 12):     # mine supports
+            for z in (4, 11):
+                mine.box(x, 1, z, x, 4, z, 'minecraft:oak_fence', {'east': 'false', 'west': 'false', 'north': 'false', 'south': 'false', 'waterlogged': 'false'})
+            mine.box(x, 5, 4, x, 5, 11, 'minecraft:oak_planks')
+        for x in range(1, 15): mine.set(x, 1, 7, 'minecraft:rail', {'shape': 'east_west', 'waterlogged': 'false'})
+        mine.chest(5, 9, 'ores', 'north')
+        mine.add(6, 5, mob('zombie', 0.7, 'miner'))
+        mine.add(11, 6, mob('skeleton', 0.5, 'ranged'))
+        mine.add(3, 8, mob('spider', 0.4))
+        mine.add(13, 8, mob('creeper', 0.25, min_depth=3))   # its blast only breaks the stone and ore
+        for x in (3, 8, 12):     # lanterns hang from the beams
+            mine.set(x, 4, 7, 'minecraft:lantern', {'hanging': 'true', 'waterlogged': 'false'})
+        mine.save(name)
 
     # Crypt: skeletons and a bone chest.
     crypt = Room(16, 16)
@@ -279,6 +283,7 @@ def main():
     rest.door('n'); rest.door('s')
     rest.set(7, 1, 7, 'minecraft:campfire', {'facing': 'north', 'lit': 'true', 'signal_fire': 'false', 'waterlogged': 'false'})
     rest.chest(3, 3, 'rest', block='barrel')
+    rest.set(9, 1, 7, 'deeppockets:strongbox')   # Deep Pockets: click it to make the party's finds safe
     rest.lights(); rest.save('rest_campfire')
 
     # Boss arena: big, and only 8 tall (6 blocks of air) so a wither can't fly out of reach. No mobs saved in it: Endless Generation
@@ -289,7 +294,12 @@ def main():
     boss.door('s', 0); boss.door('n', 0)
     for x, z in ((6, 6), (25, 6), (6, 25), (25, 25)):
         boss.box(x, 1, z, x + 1, 6, z + 1, 'minecraft:polished_blackstone')
-    boss.lights('minecraft:shroomlight'); boss.save('boss_arena')
+    boss.lights('minecraft:shroomlight')
+    for x in range(2, boss.sx - 1, 4):   # invisible light blocks at head height (no collision), so the whole arena is bright
+        for z in range(2, boss.sz - 1, 4):
+            if (x, 3, z) not in boss.blocks:
+                boss.set(x, 3, z, 'minecraft:light', {'level': '15', 'waterlogged': 'false'})
+    boss.save('boss_arena')
 
     # Exit room: built behind the boss arena once the boss is dead. Endless Generation puts the way down (crying
     # obsidian) on a 3x3 in the middle; a 16-wide room has no middle block, so the gilded ring is 6 wide and the 3x3
@@ -423,6 +433,62 @@ def main():
     ov.add(10, 10, mob('vindicator', 1.0, 'guard', 0.5))
     ov.add(8, 6, mob('evoker', 0.4))
     ov.lights('minecraft:shroomlight'); ov.save('loot_f4_obsidian')
+
+    # Challenge room (every floor, as rare as a vault: the loot_ type): step on the pressure plate in the middle to
+    # start three waves of mobs (Endless Generation 1.16.0+). Beat them and the lodestone turns into the reward chest.
+    ch = Room(16, 16)
+    ch.shell('minecraft:polished_blackstone', 'minecraft:polished_blackstone_bricks', 'minecraft:polished_blackstone_bricks')
+    ch.door('n')
+    for i in range(3, 13):
+        for j in (3, 12): ch.set(i, 0, j, 'minecraft:chiseled_polished_blackstone'); ch.set(j, 0, i, 'minecraft:chiseled_polished_blackstone')
+    ch.set(7, 1, 7, 'minecraft:polished_blackstone_pressure_plate', {'powered': 'false'})
+    ch.set(7, 1, 14, 'minecraft:lodestone')
+    ch.lights(); ch.save('loot_challenge')
+
+    # Nether fortress (floor 3+, as rare as a vault): a blaze spawner on a platform in a fenced lava moat. Breaking the
+    # spawner stops it (Locked Blocks: spawners are breakable).
+    ne = Room(32, 32, h=9)
+    ne.shell('minecraft:nether_bricks', 'minecraft:nether_bricks', 'minecraft:nether_bricks')
+    for x in range(1, 31):
+        for z in range(1, 31):
+            k = (x * 7 + z * 13) % 17
+            if k < 3: ne.set(x, 0, z, 'minecraft:netherrack')
+            elif k == 3: ne.set(x, 0, z, 'minecraft:magma_block')
+    for x, z in ((3, 3), (28, 3), (3, 28), (28, 28)):        # soul fire in the corners
+        ne.box(x - 1, 0, z - 1, x + 1, 0, z + 1, 'minecraft:soul_sand')
+        ne.set(x, 1, z, 'minecraft:soul_fire')
+    fence = lambda: ('minecraft:nether_brick_fence', {'east': 'false', 'west': 'false', 'north': 'false', 'south': 'false', 'waterlogged': 'false'})
+    for x in range(8, 24):
+        for z in range(8, 24):
+            edge = x in (8, 23) or z in (8, 23)
+            inner = 11 <= x <= 20 and 11 <= z <= 20
+            if edge:                                          # curb with a fence on it
+                ne.set(x, 1, z, 'minecraft:nether_bricks'); ne.set(x, 2, z, *fence())
+            elif inner:                                       # the raised platform
+                ne.box(x, 1, z, x, 2, z, 'minecraft:nether_bricks')
+                if x in (11, 20) or z in (11, 20): ne.set(x, 3, z, *fence())
+            else: ne.set(x, 1, z, 'minecraft:lava', {'level': '0'})
+    for x in range(14, 18):                                   # the bridge, from the north
+        ne.clear(x, 2, 8)
+        ne.set(x, 1, 7, 'minecraft:nether_brick_stairs', {'facing': 'south', 'half': 'bottom', 'shape': 'straight', 'waterlogged': 'false'})
+        ne.set(x, 2, 8, 'minecraft:nether_brick_stairs', {'facing': 'south', 'half': 'bottom', 'shape': 'straight', 'waterlogged': 'false'})
+        for z in (9, 10): ne.box(x, 1, z, x, 2, z, 'minecraft:nether_bricks')
+        ne.clear(x, 3, 11)
+    for z in (9, 10):
+        for x in (14, 17): ne.set(x, 3, z, *fence())
+    ne.set(15, 3, 15, 'minecraft:spawner', None, {'id': 'minecraft:mob_spawner', 'SpawnData': {'entity': {'id': 'minecraft:blaze'}}})
+    ne.door('n', 0); ne.door('e', 1)
+    ne.lights()
+    for (x, y, z), (n, _, _) in list(ne.blocks.items()):
+        if y == ne.h - 1 and n == 'minecraft:glowstone' and (x + z) % 8 == 0: ne.set(x, y, z, 'minecraft:shroomlight')
+    ne.chest(28, 16, 'nether', 'west')
+    ne.add(4, 8, mob('wither_skeleton', 1.0, 'melee', 0.3))
+    ne.add(27, 22, mob('wither_skeleton', 0.8, 'melee', 0.3))
+    ne.add(6, 25, mob('wither_skeleton', 0.6, 'melee', 0.3))
+    ne.add(25, 5, mob('magma_cube', 0.6))
+    ne.add(16, 27, mob('magma_cube', 0.6))
+    ne.add(4, 16, mob('zombified_piglin', 0.3))
+    ne.save('loot_f3_nether')
 
 if __name__ == '__main__':
     main()
