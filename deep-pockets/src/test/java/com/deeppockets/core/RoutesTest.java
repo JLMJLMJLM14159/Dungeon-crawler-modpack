@@ -31,4 +31,12 @@ class RoutesTest {
         assertTrue(Routes.canHold(false));
         assertFalse(Routes.canHold(true));   // on the hotbar, armour, offhand or cursor: back into Temporary
     }
+
+    @Test
+    void shiftClickedOutOfAContainer() {
+        assertEquals(SAFE, Routes.fromContainer(false, false, false));  // outside a run
+        assertEquals(TEMP, Routes.fromContainer(true, false, false));   // a dungeon chest, furnace output...
+        assertEquals(SAFE, Routes.fromContainer(true, true, false));    // a reward chest (safeLootTables)
+        assertEquals(TEMP, Routes.fromContainer(true, true, true));     // a temporary item put into the reward chest
+    }
 }

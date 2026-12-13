@@ -28,6 +28,10 @@ public final class Storage {
     private Storage() {}
 
     public static void changed(ServerPlayer p) {
+        Pockets pk = PocketsData.of(p);
+        java.util.Comparator<com.deeppockets.core.StackList.Entry<ItemStack>> order = (a, b) -> ItemGroups.ORDER.compare(a.key(), b.key());
+        pk.safe.sort(order);
+        pk.temp.sort(order);
         PocketsData.get(p.getServer()).setDirty();
         DIRTY.add(p.getUUID());
     }
@@ -51,6 +55,15 @@ public final class Storage {
 
     /** Picked up, looted or given. Tops up matching stacks on the hotbar first, like vanilla; the rest is stored. */
     public static void pickup(ServerPlayer p, ItemStack s) {
+        if (SafeEntities.PICKING_SAFE.get()) {   // an owned (Safe) drop or projectile: Safe, whoever picks it up
+            Marks.unmark(s);
+            Inventory inv = p.getInventory();
+            topUp(inv.getSelected(), s);
+            topUp(inv.offhand.get(0), s);
+            for (int i = 0; i < 9 && !s.isEmpty(); i++) topUp(inv.items.get(i), s);
+            store(p, s, Section.SAFE);
+            return;
+        }
         boolean run = Runs.inRun(p);
         if (run) Marks.mark(s);   // so it only joins stacks that are temporary too
         else Marks.unmark(s);

@@ -191,7 +191,27 @@ public final class QuickLoot {
             if (!rest.isEmpty()) left = true;
         }
         sp.closeContainer();
+        refreshLootrLook(sp, be);
         feedback(sp, level, be, state, moved, left);
+    }
+
+    /**
+     * Lootr draws a container as opened for the players in its openers list, but the client only redraws it when
+     * Lootr's own model packet arrives. Opening and closing in one tick leaves the block state unchanged, so nothing
+     * redraws it: send the block entity data (with this player in the openers list), then Lootr's model packet.
+     */
+    private static void refreshLootrLook(ServerPlayer sp, BlockEntity be) {
+        net.minecraft.network.protocol.Packet<?> data = be.getUpdatePacket();
+        if (data != null) sp.connection.send(data);
+        try {
+            Object msg = Class.forName("noobanidus.mods.lootr.network.UpdateModelData")
+                    .getConstructor(BlockPos.class).newInstance(be.getBlockPos());
+            Class.forName("noobanidus.mods.lootr.network.PacketHandler")
+                    .getMethod("sendToInternal", Object.class, ServerPlayer.class).invoke(null, msg, sp);
+        } catch (ReflectiveOperationException | LinkageError e) {
+            BlockState state = be.getBlockState();
+            be.getLevel().sendBlockUpdated(be.getBlockPos(), state, state, Block.UPDATE_CLIENTS);
+        }
     }
 
     /**

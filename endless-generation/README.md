@@ -57,8 +57,11 @@ On a dedicated server, set `enable-command-block=true` in `server.properties`.
 - **Better loot deeper down**: in a run, players get +1 **Luck** per floor after the first (`lootLuckPerFloor`).
   Loot tables whose entries have a `quality` give the better entries more often (the example dungeon's tables do).
   It's removed when you leave the dungeon.
-- **Every floor is harder**: all dungeon mobs, bosses included, get +25% health (`mobHealthPerFloor`) and
-  +15% attack damage (`mobDamagePerFloor`) for each floor after the first.
+- **Every floor is harder**: dungeon mobs get +25% health (`mobHealthPerFloor`) and +15% attack damage
+  (`mobDamagePerFloor`) for each floor after the first.
+- **Bosses** scale on their own: 35% of their normal health on floor 1, +20% a floor after that
+  (`bossHealthFloor1`, `bossHealthPerFloor`), and half their normal damage on floor 1, +15% a floor
+  (`bossDamageFloor1`, `bossDamagePerFloor`). A floor 1 wither has about 105 health instead of 300.
 - Depth (shown in messages and on the map) counts from the current floor's start room.
 - **Dying ends the run.** The next run starts again on floor 1, or on your checkpoint floor (see Waystone).
 - **Refills**: entering the dungeon, going down a floor and going home refill your health, hunger and (with Mana Bar)
@@ -78,6 +81,9 @@ up) on floor 1, outside a run, or on a floor no deeper than your checkpoint.
 - **Mob info**: every dungeon mob carries its floor in its Forge data (`endlessgeneration_floor`, plus
   `endlessgeneration_boss` for bosses), for add-ons to read. **Endless Generation Mob Info** shows it above the mob
   with TES.
+- **Spawner mobs**: any mob that comes out of a mob spawner gets `endlessgeneration_spawner: 1b` in its Forge data
+  (dungeon or not). Loot tables can leave them out of bonus drops with an inverted `entity_properties` condition on
+  `{ForgeData:{endlessgeneration_spawner:1b}}`.
 - **Blocks are protected**: explosions and mobs (like the wither) can't break blocks in the dungeon. Turn this off
   with `protectRooms = false`.
 
@@ -121,6 +127,10 @@ Before a run starts it posts `DungeonRunEvent.Starting` (cancellable; `getPlayer
 starting it first). Call `refuse(message)` to stop the run: nothing is built, nobody moves, and that player sees the message. Dungeon
 Skills uses this to keep players out until they've picked a class.
 
+`com.endlessgeneration.api.DungeonParties` says who a player shares their run with: `runMateIds(player)` (everyone in
+the run, the player included, online or not; the player alone without a party; empty outside a run) and
+`runMates(player)` (the online ones).
+
 ### Map
 
 The map is a separate add-on, **Endless Generation Map**. Install it next to this mod to get a chunk-by-chunk map (M) and a minimap of your run. This mod still remembers which rooms you've been in, so the add-on can be added in the middle of a run.
@@ -147,6 +157,16 @@ The type is the first part of the file name, before the first `_`. For example, 
 | `rest` | Once 12 rooms have been built since the last rest room (weight 40). |
 | `boss` | Once per floor, at the floor's edge in the boss direction. It may stick out past the edge. The mod includes `boss_arena` (32×32, 8 tall). If there are no boss rooms, an ordinary `room` is used instead. |
 | `exit` | Never picked on its own. Built with the boss room, behind one of its other doorways, which stays walled up until the boss is dead. Give it one doorway. The example dungeon includes `exit_portal` (16×16). |
+
+**Challenge rooms** are rooms whose name starts with `room_challenge` (picked like other rooms) or `loot_challenge`
+(as rare as loot rooms). Save one
+`challengeStartBlock` (a polished blackstone pressure plate by default) and one `challengeRewardMarker` (a lodestone)
+in the room. Stepping on the plate starts the waves: `challengeWaves` mobs (3, then 4, then 5), picked from
+`challengeMobs` (`"mob@first floor"`, so wither skeletons only from floor 3), scaled like other dungeon mobs. Kill each
+wave to get the next. Beat them all and the lodestone becomes a chest facing the plate, with loot table
+`challengeLootTable` (`exampledungeon:chests/challenge`); with Lootr everyone gets their own copy. If nobody in the run
+is within `challengeLeaveDistance` (24) blocks of the plate, the challenge is abandoned (the mobs stay) and can be
+started again. Each room can only be won once.
 
 A room with only one doorway is a dead end. Dead ends are only picked while the floor still has at least 2 other unexplored doorways, so it can never close itself off. Doorways that lead past the floor's edge are bricked up, except where the boss room goes. If a floor ever runs out of doorways before the boss room is built, the boss room goes behind the last one.
 

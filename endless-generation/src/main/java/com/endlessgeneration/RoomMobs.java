@@ -59,6 +59,32 @@ final class RoomMobs {
         mob.setHealth(mob.getMaxHealth());
     }
 
+    private static final java.util.UUID BOSS_HEALTH_ID = java.util.UUID.fromString("c3a71e52-0b9d-4f6e-a2c8-5e1d7b9f3a33");
+
+    /**
+     * Makes the mob one of its floor's bosses: no per-floor mob scaling, instead health times
+     * {@link BossScaling#health} (config bossHealth*), full health, and the boss mark that scales its damage.
+     */
+    static void makeBoss(Mob mob, int floor) {
+        for (var attribute : java.util.List.of(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH,
+                net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE)) {
+            var instance = mob.getAttribute(attribute);
+            if (instance != null) {
+                instance.removeModifier(HEALTH_ID);
+                instance.removeModifier(DAMAGE_ID);
+            }
+        }
+        var health = mob.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);
+        if (health != null) {
+            health.removeModifier(BOSS_HEALTH_ID);
+            health.addPermanentModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(BOSS_HEALTH_ID,
+                    "Dungeon boss health", BossScaling.health(floor, Config.BOSS_HEALTH_FLOOR1.get(), Config.BOSS_HEALTH_PER_FLOOR.get()) - 1,
+                    net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.MULTIPLY_TOTAL));
+        }
+        mob.setHealth(mob.getMaxHealth());
+        mob.getPersistentData().putBoolean(EndlessGeneration.MOB_BOSS, true);
+    }
+
     private static void addMultiplier(Mob mob, net.minecraft.world.entity.ai.attributes.Attribute attribute, java.util.UUID id,
                                       String name, double amount) {
         var instance = mob.getAttribute(attribute);

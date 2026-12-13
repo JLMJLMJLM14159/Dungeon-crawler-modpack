@@ -91,6 +91,11 @@ public final class StackList<K> {
         return taken;
     }
 
+    /** Puts the entries in the given order (stable: equal entries keep their order). */
+    public void sort(java.util.Comparator<Entry<K>> order) {
+        entries.sort(order);
+    }
+
     /** Moves every entry of {@code other} into this list. */
     public void addAll(StackList<K> other) {
         for (Entry<K> e : other.entries) add(e.key, e.count);

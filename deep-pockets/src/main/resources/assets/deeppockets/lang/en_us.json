@@ -6,5 +6,8 @@
   "deeppockets.cover": "In Deep Pockets",
   "deeppockets.total": "%s in storage",
   "deeppockets.temp_hint": "Locked until you go down to the next floor, then it's yours. Die or give up and you lose half (rounded down).",
-  "deeppockets.temp_hint_tool": "Locked until you go down to the next floor, then it's yours. Die or give up and it loses half its durability (rounded down)."
+  "deeppockets.temp_hint_tool": "Locked until you go down to the next floor, then it's yours. Die or give up and it loses half its durability (rounded down).",
+  "block.deeppockets.strongbox": "Strongbox",
+  "deeppockets.strongbox.used": "The strongbox keeps your finds safe.",
+  "deeppockets.strongbox.no_run": "Only works during a run"
 }

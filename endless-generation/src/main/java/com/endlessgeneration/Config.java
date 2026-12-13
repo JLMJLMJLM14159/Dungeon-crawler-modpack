@@ -50,12 +50,28 @@ public final class Config {
             .define("exitBlock", "minecraft:crying_obsidian");
 
     public static final ForgeConfigSpec.DoubleValue HEALTH_PER_FLOOR = BUILDER
-            .comment("Extra health for every dungeon mob (bosses too) per floor after the first. 0.25 = +25% on floor 2, +50% on floor 3...")
+            .comment("Extra health for every dungeon mob (not bosses: see bossHealth*) per floor after the first. 0.25 = +25% on floor 2, +50% on floor 3...")
             .defineInRange("mobHealthPerFloor", 0.25, 0, 100);
 
     public static final ForgeConfigSpec.DoubleValue DAMAGE_PER_FLOOR = BUILDER
-            .comment("Extra attack damage for every dungeon mob per floor after the first.")
+            .comment("Extra attack damage for every dungeon mob (not bosses: see bossDamage*) per floor after the first.")
             .defineInRange("mobDamagePerFloor", 0.15, 0, 100);
+
+    public static final ForgeConfigSpec.DoubleValue BOSS_HEALTH_FLOOR1 = BUILDER
+            .comment("Boss health on floor 1, as a share of its normal health. 0.35 = 35%.")
+            .defineInRange("bossHealthFloor1", 0.35, 0, 100);
+
+    public static final ForgeConfigSpec.DoubleValue BOSS_HEALTH_PER_FLOOR = BUILDER
+            .comment("Boss health added per floor after the first, as a share of its normal health. 0.20 = +20% a floor.")
+            .defineInRange("bossHealthPerFloor", 0.20, 0, 100);
+
+    public static final ForgeConfigSpec.DoubleValue BOSS_DAMAGE_FLOOR1 = BUILDER
+            .comment("Damage the boss deals on floor 1, as a share of its normal damage. 0.5 = half.")
+            .defineInRange("bossDamageFloor1", 0.5, 0, 100);
+
+    public static final ForgeConfigSpec.DoubleValue BOSS_DAMAGE_PER_FLOOR = BUILDER
+            .comment("Boss damage added per floor after the first, as a share of its normal damage. 0.15 = +15% a floor.")
+            .defineInRange("bossDamagePerFloor", 0.15, 0, 100);
 
     public static final ForgeConfigSpec.BooleanValue PROTECT_ROOMS = BUILDER
             .comment("If true, explosions and mobs (e.g. a wither) can't break blocks in the dungeon.")
@@ -86,6 +102,33 @@ public final class Config {
             .comment("If false, members of the same party can't hurt each other: hits, arrows and other projectiles, magic and",
                      "anything else that comes from a party member. Players who aren't in the same party aren't affected.")
             .define("partyFriendlyFire", false);
+
+    public static final ForgeConfigSpec.ConfigValue<String> CHALLENGE_START_BLOCK = BUILDER
+            .comment("Challenge rooms (rooms named room_challenge* or loot_challenge*): stepping on this block, saved in the room, starts the waves.")
+            .define("challengeStartBlock", "minecraft:polished_blackstone_pressure_plate");
+
+    public static final ForgeConfigSpec.ConfigValue<String> CHALLENGE_REWARD_MARKER = BUILDER
+            .comment("Challenge rooms: this block, saved in the room, becomes the reward chest once every wave is beaten.")
+            .define("challengeRewardMarker", "minecraft:lodestone");
+
+    public static final ForgeConfigSpec.ConfigValue<String> CHALLENGE_LOOT_TABLE = BUILDER
+            .comment("Challenge rooms: loot table of the reward chest.")
+            .define("challengeLootTable", "exampledungeon:chests/challenge");
+
+    public static final ForgeConfigSpec.ConfigValue<java.util.List<? extends Integer>> CHALLENGE_WAVES = BUILDER
+            .comment("Challenge rooms: how many mobs come in each wave, in order.")
+            .defineListAllowEmpty("challengeWaves", java.util.List.of(3, 4, 5), o -> o instanceof Integer i && i > 0);
+
+    public static final ForgeConfigSpec.IntValue CHALLENGE_LEAVE_DISTANCE = BUILDER
+            .comment("Challenge rooms: if nobody in the run is this close to the start block, the challenge is abandoned",
+                     "(the mobs stay) and can be started again.")
+            .defineInRange("challengeLeaveDistance", 24, 4, 256);
+
+    public static final ForgeConfigSpec.ConfigValue<java.util.List<? extends String>> CHALLENGE_MOBS = BUILDER
+            .comment("Challenge rooms: the mobs the waves are picked from, as \"mob@first floor\" (the floor it starts showing up on).")
+            .defineListAllowEmpty("challengeMobs", java.util.List.of("minecraft:zombie@1", "minecraft:skeleton@1",
+                    "minecraft:spider@1", "minecraft:husk@2", "minecraft:stray@2", "minecraft:wither_skeleton@3",
+                    "minecraft:vindicator@3"), o -> o instanceof String);
 
     public static final ForgeConfigSpec SPEC = BUILDER.build();
 

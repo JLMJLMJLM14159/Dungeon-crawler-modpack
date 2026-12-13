@@ -49,9 +49,16 @@ public final class Events {
     @SubscribeEvent
     public static void onLogin(PlayerEvent.PlayerLoggedInEvent e) {
         if (!(e.getEntity() instanceof ServerPlayer p)) return;
+        // A run-mate used a strongbox while this player was away: only counts if the run is still going.
+        PocketsData all = PocketsData.get(p.getServer());
+        if (all.pending.take(p.getUUID())) {
+            all.setDirty();
+            if (Runs.inRun(p)) Storage.promote(p);
+        }
         // A run that ended while this player was away (without beating the floor): half of its finds are kept.
         if (!Runs.inRun(p) && !PocketsData.of(p).temp.entries().isEmpty()) Storage.wipe(p);
         Storage.sweep(p);
+        Storage.changed(p);   // sorts what was saved before pockets were sorted
         Net.CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), SyncPacket.of(p));
     }
 
@@ -66,10 +73,37 @@ public final class Events {
         if (e.getEntity() instanceof Player) e.getDrops().removeIf(item -> Marks.isMarked(item.getItem()));
     }
 
+    /** Players whose last right-clicked container was filled from a loot table in safeLootTables (a reward). */
+    private static final java.util.Set<java.util.UUID> SAFE_OPEN = new java.util.HashSet<>();
+
+    /** The menu each player has open from a reward chest (its container id). */
+    private static final java.util.Map<java.util.UUID, Integer> REWARD_MENU = new java.util.HashMap<>();
+
+    /** Whether this open menu came from a reward chest (safeLootTables). */
+    public static boolean isRewardMenu(ServerPlayer p, net.minecraft.world.inventory.AbstractContainerMenu menu) {
+        Integer id = REWARD_MENU.get(p.getUUID());
+        return id != null && id == menu.containerId;
+    }
+
+    /** Read the loot table before opening: a vanilla chest forgets it as soon as it's opened. */
+    @SubscribeEvent
+    public static void onRightClickBlock(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickBlock e) {
+        if (!(e.getEntity() instanceof ServerPlayer p)) return;
+        net.minecraft.world.level.block.entity.BlockEntity be = p.level().getBlockEntity(e.getPos());
+        String table = be == null ? "" : be.saveWithoutMetadata().getString("LootTable");
+        if (!table.isEmpty() && Config.SAFE_LOOT_TABLES.get().contains(table)) SAFE_OPEN.add(p.getUUID());
+        else SAFE_OPEN.remove(p.getUUID());
+    }
+
     /** In a run, everything in a chest (or barrel, or anything like it) in the dungeon is what you found there. */
     @SubscribeEvent
     public static void onOpen(PlayerContainerEvent.Open e) {
         if (!(e.getEntity() instanceof ServerPlayer p) || !Runs.inRun(p)) return;
+        if (SAFE_OPEN.remove(p.getUUID())) {   // a reward chest: its items are Safe
+            REWARD_MENU.put(p.getUUID(), e.getContainer().containerId);
+            return;
+        }
+        REWARD_MENU.remove(p.getUUID());
         for (Slot s : e.getContainer().slots) {
             if (isLoot(s.container) && s.hasItem() && !Marks.isMarked(s.getItem())) {
                 Marks.mark(s.getItem());

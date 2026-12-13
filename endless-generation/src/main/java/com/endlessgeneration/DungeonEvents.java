@@ -552,6 +552,7 @@ public final class DungeonEvents {
             if (r != null && r.isActive(p.getUUID())) runs.add(r);
         }
         for (Run r : runs) if (padTick(dungeon, data, r)) data.setDirty();
+        if (server.getTickCount() % 20 == 0) for (Run r : runs) if (ChallengeRoom.tick(dungeon, r)) data.setDirty();
 
         List<RoomLibrary.RoomTemplate> library = null;
         for (ServerPlayer player : dungeon.players()) {
@@ -745,9 +746,8 @@ public final class DungeonEvents {
             if (e instanceof net.minecraft.world.entity.Mob mob) {
                 mob.finalizeSpawn(level, level.getCurrentDifficultyAt(centre), net.minecraft.world.entity.MobSpawnType.EVENT, null, null);
                 mob.setPersistenceRequired();
-                RoomMobs.scale(mob, run.floor);
                 RoomMobs.tag(mob, run);
-                mob.getPersistentData().putBoolean(EndlessGeneration.MOB_BOSS, true);
+                RoomMobs.makeBoss(mob, run.floor);
             }
             level.addFreshEntity(e);
             room.bossMobs.add(e.getUUID());
@@ -931,6 +931,25 @@ public final class DungeonEvents {
     }
 
     /** Party members can't hurt each other (partyFriendlyFire): the attacker is whoever caused it, so arrows count too. */
+    /** Mobs from spawners are marked, so loot tables and add-ons can leave them out (no bonus drops for farming). */
+    @SubscribeEvent
+    public static void onSpawnerMob(net.minecraftforge.event.entity.living.MobSpawnEvent.FinalizeSpawn e) {
+        if (e.getSpawnType() == net.minecraft.world.entity.MobSpawnType.SPAWNER) {
+            e.getEntity().getPersistentData().putBoolean(EndlessGeneration.MOB_SPAWNER, true);
+        }
+    }
+
+    /** A boss hits as hard as its floor allows (config bossDamage*). Covers its projectiles and summons' owner too. */
+    @SubscribeEvent
+    public static void onBossHurts(net.minecraftforge.event.entity.living.LivingHurtEvent e) {
+        Entity attacker = e.getSource().getEntity();
+        if (attacker == null) return;
+        var data = attacker.getPersistentData();
+        if (!data.getBoolean(EndlessGeneration.MOB_BOSS)) return;
+        e.setAmount((float) (e.getAmount() * BossScaling.damage(data.getInt(EndlessGeneration.MOB_FLOOR),
+                Config.BOSS_DAMAGE_FLOOR1.get(), Config.BOSS_DAMAGE_PER_FLOOR.get())));
+    }
+
     @SubscribeEvent
     public static void onFriendlyFire(LivingAttackEvent e) {
         if (Config.PARTY_FRIENDLY_FIRE.get() || !(e.getEntity() instanceof ServerPlayer target)) return;

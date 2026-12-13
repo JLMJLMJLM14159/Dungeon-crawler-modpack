@@ -18,7 +18,8 @@ at a time, with a boss at the end of each floor.
 | [`optional-template-world`](optional-template-world) | Adds a "Template World" world type that copies a prepared world from a zip. |
 | [`forced-template-world`](forced-template-world) | Every new world is a copy of a template world zip. |
 | [`locked-blocks`](locked-blocks) | Players can't break or place blocks, apart from a configurable list. |
-| [`sturdy-anvils`](sturdy-anvils) | Anvils never get damaged. |
+| [`sturdy-anvils`](sturdy-anvils) | Anvils never get damaged. The Everlasting Seal (nether star + gold ingot) makes gear unbreakable in an anvil. |
+| [`dungeon-orbs`](dungeon-orbs) | Mobs killed in the dungeon sometimes drop orbs that float to you: health, mana or a short buff. |
 | [`exact-spawn`](exact-spawn) | Players without a bed appear exactly at the world spawn, not on the roof above it. |
 | [`mana-bar`](mana-bar) | A mana bar for every player, with attributes, `/mana` commands and an API for other mods. |
 | [`mana-charms`](mana-charms) | Curios rings that use mana (dash, double jump, shockwave, seeker, bloodthirst, mending, ember, frost, vampire, thorns, last stand, bolt) and free passive charms (max mana, regen, glass, strength, vitality, guardian, marksman, berserker). Needs Mana Bar and Curios. |
@@ -27,7 +28,7 @@ at a time, with a boss at the end of each floor.
 | [`workbench-steps`](workbench-steps) | A step-by-step screen for Truly Modular's Modular Workbench (client-only). |
 | [`dungeon-theme`](dungeon-theme) | Every menu in the game gets the dark dungeon look (client-only). |
 | [`broken-weapon-icons`](broken-weapon-icons) | Broken weapons from Lukas' Weapon Leveling show the weapon with a crack, instead of a blank icon (client-only). |
-| [`deep-pockets`](deep-pockets) | The main inventory becomes a big storage (512 per slot) in two parts: Safe, and Temporary for what you find in a dungeon run, locked until you go down to the next floor; die or give up and you keep half of it (tools keep half their durability). |
+| [`deep-pockets`](deep-pockets) | The main inventory becomes a big storage (512 per slot) in two parts: Safe, and Temporary for what you find in a dungeon run, locked until you go down to the next floor; die or give up and you keep half of it (tools keep half their durability). Safe items stay Safe when dropped or thrown, a strongbox in rest rooms makes the party's finds Safe, and both parts are always sorted. |
 | [`dungeon-skills`](dungeon-skills) | Class skill trees (press K) on [Pufferfish's Skills](https://modrinth.com/mod/skills): a permanent Tank/Rogue and subclass pick with perks, and class and subclass trees that level up in each run and reset when it ends. Needs Pufferfish's Skills 0.19.2. |
 
 Every folder has its own README with the details. All of them are Forge 1.20.1 mods (or data for them).

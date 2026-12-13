@@ -2,7 +2,9 @@ package com.deeppockets;
 
 import com.endlessgeneration.DungeonData;
 import com.endlessgeneration.Run;
+import com.endlessgeneration.api.DungeonParties;
 import com.endlessgeneration.api.DungeonRunEvent;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
@@ -20,6 +22,20 @@ final class EgBridge {
     static boolean inRun(ServerPlayer p) {
         Run run = DungeonData.get(p.getServer()).runs.get(p.getUUID());
         return run != null && run.isActive(p.getUUID());
+    }
+
+    /** A strongbox was used: every run-mate's Temporary becomes Safe; offline mates get it when they log in. */
+    static void strongbox(ServerPlayer user) {
+        for (UUID id : DungeonParties.runMateIds(user)) {
+            ServerPlayer mate = user.getServer().getPlayerList().getPlayer(id);
+            if (mate == null) {
+                PocketsData.get(user.getServer()).pending.add(id);
+                PocketsData.get(user.getServer()).setDirty();
+                continue;
+            }
+            Storage.promote(mate);
+            mate.sendSystemMessage(Component.translatable("deeppockets.strongbox.used"));
+        }
     }
 
     @SubscribeEvent

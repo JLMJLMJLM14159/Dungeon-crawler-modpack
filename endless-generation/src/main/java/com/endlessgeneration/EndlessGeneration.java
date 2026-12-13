@@ -27,6 +27,8 @@ public class EndlessGeneration {
      */
     public static final String MOB_FLOOR = MOD_ID + "_floor";
     public static final String MOB_BOSS = MOD_ID + "_boss";
+    /** Persistent-data boolean on mobs that came from a mob spawner. */
+    public static final String MOB_SPAWNER = MOD_ID + "_spawner";
     /** The seed of the floor the mob belongs to (long). Used to remove mobs left over from floors that are gone. */
     public static final String MOB_RUN = MOD_ID + "_run";
 
