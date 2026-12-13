@@ -43,7 +43,7 @@ repositories {
 
 dependencies {
     annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
-    modCompileOnly 'com.endlessgeneration:endlessgeneration:1.20.1-1.9.0'
+    modCompileOnly 'com.endlessgeneration:endlessgeneration:1.20.1-1.16.0'
     testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }

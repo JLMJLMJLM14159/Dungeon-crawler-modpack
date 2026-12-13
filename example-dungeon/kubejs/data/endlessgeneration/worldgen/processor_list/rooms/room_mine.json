@@ -6,14 +6,12 @@
         {
           "input": "minecraft:purple_wool",
           "outputs": {
-            "minecraft:stone": 58,
-            "minecraft:coal_ore": 12,
-            "minecraft:iron_ore": 12,
-            "minecraft:copper_ore": 8,
-            "minecraft:gold_ore": 3,
-            "minecraft:redstone_ore": 2,
-            "minecraft:lapis_ore": 2,
-            "minecraft:diamond_ore": 1
+            "minecraft:coal_ore": 15,
+            "minecraft:iron_ore": 30,
+            "minecraft:gold_ore": 20,
+            "minecraft:diamond_ore": 10,
+            "minecraft:emerald_ore": 10,
+            "minecraft:copper_ore": 15
           }
         }
       ]

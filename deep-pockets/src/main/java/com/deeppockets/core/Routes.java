@@ -16,6 +16,14 @@ public final class Routes {
         return inRun && marked ? Section.TEMP : Section.SAFE;
     }
 
+    /**
+     * Shift-clicked out of a container's slot straight into storage. During a run that's a find (Temporary), unless
+     * the container is a reward chest (safeLootTables): then it keeps what it was, like putting away.
+     */
+    public static Section fromContainer(boolean inRun, boolean rewardMenu, boolean marked) {
+        return rewardMenu ? putAway(inRun, marked) : pickup(inRun);
+    }
+
     /** Temporary items stay in storage until they're safe: they can be seen, not taken out. */
     public static boolean canTakeOut(Section from) {
         return from == Section.SAFE;

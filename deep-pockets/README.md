@@ -24,12 +24,25 @@ menu that has your inventory in it (your inventory, chests, crafting tables, fur
 - **Go down to the next floor** (step on the way down after beating the boss) and Temporary moves into Safe: those
   items are yours for good. Loot from the boss room and its chest is included.
 - Outside the dungeon (or without Endless Generation installed) everything is Safe.
+- **Reward chests:** chests filled from a loot table listed in `safeLootTables` (`config/deeppockets-common.toml`,
+  default `exampledungeon:chests/challenge`) give Safe items even during a run, also when emptied with Quick Loot: you earned them.
+- **Strongbox** (`deeppockets:strongbox`, placed by dungeon builders, for example in a rest room): right-click it
+  during a run and everyone in your run gets their Temporary moved into Safe ("The strongbox keeps your finds safe.").
+  Then the strongbox is gone. A run-mate who's offline gets it when they log back in, if the run is still going.
+  Outside a run it does nothing ("Only works during a run").
+- **Safe stays Safe.** In a run, a Safe item you drop, a Safe arrow or trident you throw or shoot, and the drops of
+  blocks you mine stay Safe while they lie in the world. Whoever picks one up gets it in their Safe. These items
+  don't stack on the ground with other people's items. If you die, give up or go down a floor, the ones still lying in loaded chunks come back
+  to your Safe as they are. The mark lives on the dropped item in the world, not on the item, so it still stacks
+  normally once picked up.
 
 ## Using the panel
 
 The panel sits to the right of the inventory (and of chests and other containers), out of the way of the Curios slots;
 it only moves to the left when there's no room on the right.
 
+- Storage is always **sorted**: weapons, armour, tools, ammo, food, potions, charms, materials, blocks, then
+  everything else. Inside each group items go A–Z, and the most worn copy of an item comes first.
 - **Click** a slot: take a stack onto your cursor. **Right-click**: half a stack.
 - **Shift-click** a slot: move a stack to where shift-click would send it (into the open chest, into the Modular
   Workbench's material slot, onto the hotbar, ...).

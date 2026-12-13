@@ -19,6 +19,24 @@ def load(path):
         return json.load(f)
 
 
+MOBS = ("zombie", "husk", "drowned", "zombie_villager", "spider", "cave_spider", "wither_skeleton", "skeleton",
+        "stray", "creeper", "blaze", "magma_cube", "zombified_piglin", "evoker", "vindicator")
+
+
+def all_names(node):
+    """Every item name anywhere in a loot table, including nested and alternative entries."""
+    out = set()
+    if isinstance(node, dict):
+        if isinstance(node.get("name"), str):
+            out.add(node["name"])
+        for v in node.values():
+            out |= all_names(v)
+    elif isinstance(node, list):
+        for v in node:
+            out |= all_names(v)
+    return out
+
+
 def chest(name):
     return load(os.path.join(CHESTS, name + ".json"))
 
@@ -50,9 +68,31 @@ class LootTest(unittest.TestCase):
         self.assertAlmostEqual(chance(chest("ores"), "minecraft:crying_obsidian"), 0.08)
         self.assertAlmostEqual(chance(chest("armory"), "minecraft:crying_obsidian"), 0.06)
 
-    def test_zombies_husks_skeletons_drop_vanilla_loot(self):
-        for mob in ("zombie", "husk", "skeleton"):
-            self.assertFalse(os.path.exists(os.path.join(ENTITIES, mob + ".json")), mob)
+    def test_charm_chances(self):
+        want = {"supplies": 0.12, "library": 0.15, "armory": 0.30, "challenge": 0.40, "nether": 0.30}
+        for t, p in want.items():
+            pool = next(q for q in chest(t)["pools"] if any(e.get("name") in CHARMS for e in q["entries"]))
+            w = [e.get("weight", 1) for e in pool["entries"]]
+            c = sum(e.get("weight", 1) for e in pool["entries"] if e.get("name") in CHARMS)
+            self.assertAlmostEqual(c / sum(w), p, delta=0.02, msg=t)
+
+    def test_junk_removed(self):
+        junk = {"minecraft:rotten_flesh", "minecraft:spider_eye", "minecraft:carrot", "minecraft:potato",
+                "minecraft:wither_skeleton_skull"}
+        for path in glob.glob(os.path.join(ENTITIES, "*.json")):
+            self.assertFalse(junk & all_names(load(path)), path)
+        for mob in MOBS:
+            self.assertTrue(os.path.exists(os.path.join(ENTITIES, mob + ".json")), mob)
+
+    def test_bonus_pool_present(self):
+        for mob in MOBS:
+            t = load(os.path.join(ENTITIES, mob + ".json"))
+            ok = False
+            for p in t["pools"]:
+                conds = json.dumps(p.get("conditions", []))
+                if "killed_by_player" in conds and "endlessgeneration_spawner" in conds and "random_chance" in conds:
+                    ok = True
+            self.assertTrue(ok, mob)
 
     def test_vindicators_keep_rare_drops_and_charms_but_no_trims(self):
         v = names(load(os.path.join(ENTITIES, "vindicator.json")))
@@ -67,7 +107,8 @@ class LootTest(unittest.TestCase):
         self.assertIn("minecraft:netherite_upgrade_smithing_template", b)
 
     def test_every_charm_is_as_likely_as_the_others(self):
-        tables = [chest("armory"), chest("vault"), chest("boss"), load(os.path.join(ENTITIES, "vindicator.json"))]
+        tables = [chest(t) for t in ("supplies", "library", "armory", "vault", "boss", "challenge", "nether")]
+        tables.append(load(os.path.join(ENTITIES, "vindicator.json")))
         for t in tables:
             pool = next(p for p in t["pools"] if any(e.get("name") in CHARMS for e in p["entries"]))
             got = {e["name"]: (e.get("weight"), e.get("quality")) for e in pool["entries"] if e.get("name") in CHARMS}

@@ -44,6 +44,11 @@ public final class Run {
          * it works. Null for boss rooms built before the pad (players walk in through the doorway instead).
          */
         public BlockPos bossPad, bossEntry;
+        /** Challenge rooms (room_challenge* or loot_challenge*): where the start block and the reward marker are. Null for other rooms. */
+        public BlockPos challengeStart, challengeMarker;
+        public ChallengeRules.State challengeState = ChallengeRules.State.READY;
+        /** Challenge rooms: the current wave's mobs. */
+        public final List<UUID> challengeMobs = new ArrayList<>();
 
         PlacedRoom(String id, String type, int minCellX, int minCellZ, int cellsX, int cellsZ,
                    BoundingBox box, int depth, List<Door> doors, boolean expanded) {
@@ -77,6 +82,17 @@ public final class Run {
                 if (bossPad != null) t.putLong("bossPad", bossPad.asLong());
                 if (bossEntry != null) t.putLong("bossEntry", bossEntry.asLong());
             }
+            if (challengeStart != null) {
+                CompoundTag c = new CompoundTag();
+                c.putLong("start", challengeStart.asLong());
+                if (challengeMarker != null) c.putLong("marker", challengeMarker.asLong());
+                c.putString("state", challengeState.kind().name());
+                c.putInt("wave", challengeState.wave());
+                ListTag mobs = new ListTag();
+                for (UUID id : challengeMobs) mobs.add(net.minecraft.nbt.NbtUtils.createUUID(id));
+                c.put("mobs", mobs);
+                t.put("challenge", c);
+            }
             ListTag d = new ListTag();
             for (Door door : doors) {
                 CompoundTag dt = new CompoundTag();
@@ -105,6 +121,15 @@ public final class Run {
             for (Tag id : t.getList("bossMobs", Tag.TAG_INT_ARRAY)) room.bossMobs.add(net.minecraft.nbt.NbtUtils.loadUUID(id));
             if (t.contains("bossPad")) room.bossPad = BlockPos.of(t.getLong("bossPad"));
             if (t.contains("bossEntry")) room.bossEntry = BlockPos.of(t.getLong("bossEntry"));
+            if (t.contains("challenge", Tag.TAG_COMPOUND)) {
+                CompoundTag ch = t.getCompound("challenge");
+                room.challengeStart = BlockPos.of(ch.getLong("start"));
+                if (ch.contains("marker")) room.challengeMarker = BlockPos.of(ch.getLong("marker"));
+                ChallengeRules.Kind kind = ChallengeRules.Kind.valueOf(ch.getString("state"));
+                room.challengeState = kind == ChallengeRules.Kind.WAVE ? ChallengeRules.State.wave(ch.getInt("wave"))
+                        : kind == ChallengeRules.Kind.DONE ? ChallengeRules.State.DONE : ChallengeRules.State.READY;
+                for (Tag id : ch.getList("mobs", Tag.TAG_INT_ARRAY)) room.challengeMobs.add(net.minecraft.nbt.NbtUtils.loadUUID(id));
+            }
             return room;
         }
     }

@@ -18,11 +18,13 @@ Rooms replace Endless Generation's built-in placeholder rooms (same file names) 
 | `corridor_straight`, `_corner`, `_t`, `_cross` | 1 | sometimes a zombie or a spider, rarely a creeper | none |
 | `room_hall` (2 chunks) | 1 | 2 zombies, skeleton, husk, sometimes a spider or a creeper | 2 supply chests |
 | `room_armory` | 1 | zombie, sometimes a vindicator or a creeper | 2 armory chests, smithing table, grindstone |
-| `room_mine` | 1 | zombie with a pickaxe or shovel, sometimes a skeleton, a spider or a creeper | ore chest; 3-block-thick walls of stone and random ore inside a deepslate shell |
+| `room_mine` | 1 | zombie with a pickaxe or shovel, sometimes a skeleton, a spider or a creeper | ore chest; one layer of stone over deepslate with 10 ores in it, quick to mine |
 | `room_crypt` | 1 | 2 skeletons, sometimes a zombie or a spider | supply chest |
 | `loot_vault` | 1 | 2 armed and armoured guards | vault chest, 2 ore barrels |
-| `rest_campfire` | 1 | none | food barrel |
-| `boss_arena` (2×2 chunks, 8 tall) | 1 | the floor's boss (a wither). You get in by standing on the gold pad in front of its walled-up doorway (Endless Generation 1.13.0+). The ceiling is low enough that it stays in sword reach | none. Has a second doorway, opposite the first, that stays bricked up until the boss is dead and then opens into the exit room |
+| `rest_campfire` | 1 | none | food barrel, and a Deep Pockets **strongbox**: click it and everyone in your party gets their Temporary moved to Safe (then it's gone) |
+| `boss_arena` (2×2 chunks, 8 tall) | 1 | the floor's boss (a wither). You get in by standing on the gold pad in front of its walled-up doorway (Endless Generation 1.13.0+). The ceiling is low enough that it stays in sword reach. Invisible light blocks keep the whole arena bright | none. Has a second doorway, opposite the first, that stays bricked up until the boss is dead and then opens into the exit room |
+| `loot_challenge` | 1 (as rare as a vault) | none until you step on the pressure plate in the middle: then 3 waves of mobs (3, 4, 5) | when the last wave dies the lodestone turns into a **challenge chest** (`chests/challenge`: diamonds, emeralds, netherite scrap, books, sometimes an upgrade template, 40% ring or charm). Its loot goes straight to Safe. Once per room; walk away and it's called off (Endless Generation 1.16.0+) |
+| `loot_f3_nether` (2×2 chunks) | 3 (as rare as a vault) | 2-3 wither skeletons, 2 magma cubes, sometimes a zombified piglin, and a **blaze spawner** on a platform in a fenced lava moat (break it to stop the blazes) | nether chest (`chests/nether`: blaze rods, quartz, gold, magma blocks, rarely netherite scrap, 30% ring or charm) |
 | `exit_portal` | 1 | none; built with the boss arena, behind its second doorway, which opens when the boss dies | boss chest, crying obsidian way down in a gilded ring |
 | `room_library` | 1 | zombie, skeleton, sometimes a spider | library chest (paper, books, sometimes an enchanted book), bookshelves, lecterns |
 | `room_barracks` (2 chunks) | 1 | 2 zombies, skeleton, sometimes a vindicator, a creeper or a spider | armory chest, 2 supply barrels, bunks |
@@ -35,9 +37,9 @@ Rooms replace Endless Generation's built-in placeholder rooms (same file names) 
 
 - **Mobs**: most mobs only turn up some of the time, and none appear in the rooms next to the start room. Each one rolls its equipment from a loot table when the room is built, so some carry a weapon and some don't. A weapon or armour piece has a 30% chance to drop (50% from vault guards) when you kill the mob, and it comes out damaged, so you can repair it in an anvil.
 - **Spiders and creepers** turn up all over the dungeon, so there's string for bows. A creeper's blast only breaks blocks players can break too (with Locked Blocks: the mine's stone and ore), so it can't blow holes in the dungeon.
-- **Mob drops**: zombies, husks and skeletons drop their vanilla drops. Vindicators killed by a player drop their usual emerald, and have a 5% chance of a random **enchanted book** (+1% per Looting level) and about an 8% chance of a **ring or charm** (more on deeper floors). The vindicator loot table replaces the vanilla one (`data/minecraft/loot_tables/entities/vindicator.json`), so it applies to vindicators everywhere in the world.
+- **Mob drops**: no junk. Rotten flesh, carrots and potatoes, spider eyes and wither skeleton skulls are gone; the rest of the vanilla drops stay. Every mob killed by a player also has a 10% chance of a **bonus drop**: iron, gold, an emerald or a diamond, about 2% an enchanted book, 1.5% a ring or charm and 1% crying obsidian. Mobs from a spawner (the nether room's blazes) and challenge-wave mobs never give a bonus. Vindicators also keep their emerald, 5% book and ~8% ring or charm. These tables replace the vanilla ones (`data/minecraft/loot_tables/entities/`), so they apply everywhere in the world.
 - **Chest loot** is mostly weapon materials: raw ores, ingots, sticks, leather, string, with diamonds and netherite scrap in the vault. **Crying obsidian** (for the Waystone): 25% of vault chests have 1-2, ore chests and barrels 8%, armory chests 6%, and every boss chest 1-2. All vanilla items, so they work with Truly Modular, Tetra or plain crafting.
-- **Rings and charms** (Mana Charms): about 55% of vault chests, 16% of armory chests and 69% of boss chests have one
+- **Rings and charms** (Mana Charms): about 55% of vault chests, 69% of boss chests, 40% of challenge chests, 30% of armory and nether chests, 15% of library chests and 12% of supply chests have one
   of the twenty, each as likely as the others.
 - **Boss chest**: once a floor's boss is dead, the far doorway of the boss arena opens into the exit room
   (`exit_portal`), with the crying obsidian way down in the middle and a **boss chest** (`chests/boss`): 4-6 rolls of
@@ -51,8 +53,8 @@ Rooms replace Endless Generation's built-in placeholder rooms (same file names) 
 - **No torches to find**, since they can't be placed in the dungeon: no chest, mob or starting kit gives them. You can
   still craft them.
 - **Enchanted books in chests**: armoury chests have a 25% chance of one, supply and rest chests 10%. The vault always has one enchanted at level 15-30 (treasure enchantments like Mending included), and sometimes a second at level 25-30.
-- **The mine** uses a room processor list (`worldgen/processor_list/rooms/room_mine.json`) that turns the placeholder purple wool into stone or ore: coal, iron, copper, gold, redstone, lapis, sometimes diamond. About 4 in 10 blocks are ore.
-- **With Locked Blocks**, the files make plain stone breakable (`data/lockedblocks/tags/blocks/breakable.json`; ores are breakable already). Players can dig through the mine walls to find ores, but the mine's walls and ceiling are deepslate, which stays locked, so they can't dig out. No other room uses plain stone.
+- **The mine** uses a room processor list (`worldgen/processor_list/rooms/room_mine.json`) that turns its 10 purple wool spots into ore: iron 30%, gold 20%, coal and copper 15% each, diamond and emerald 10% each. With Deep Pockets, what you mine is Safe.
+- **With Locked Blocks**, the files make plain stone breakable and spawners breakable (`data/lockedblocks/tags/blocks/breakable.json`; ores are breakable already). Players can dig through the mine walls to find ores, but the mine's walls and ceiling are deepslate, which stays locked, so they can't dig out. No other room uses plain stone.
 
 ```
 kubejs/data/
@@ -60,9 +62,9 @@ kubejs/data/
 │   ├── structures/rooms/*.nbt                 rooms
 │   └── worldgen/processor_list/rooms/room_mine.json
 ├── lockedblocks/tags/blocks/breakable.json  stone (for Locked Blocks)
-├── minecraft/loot_tables/entities/          vindicator (emerald, book and charm drops)
+├── minecraft/loot_tables/entities/          mob drops: junk removed, bonus drops
 └── exampledungeon/loot_tables/
-    ├── chests/     start, supplies, ores, armory, vault, rest, library, boss
+    ├── chests/     start, supplies, ores, armory, vault, rest, library, boss, challenge, nether
     └── equipment/  melee, miner, ranged, axe, guard   (what mobs hold)
 ```
 

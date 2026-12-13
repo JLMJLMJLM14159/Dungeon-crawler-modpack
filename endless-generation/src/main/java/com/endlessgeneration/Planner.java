@@ -171,7 +171,7 @@ public final class Planner {
         for (net.minecraft.world.entity.Mob mob : level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, area,
                 net.minecraft.world.entity.Entity::isAlive)) {
             room.bossMobs.add(mob.getUUID());
-            mob.getPersistentData().putBoolean(EndlessGeneration.MOB_BOSS, true);
+            RoomMobs.makeBoss(mob, run.floor);
         }
         run.recomputeDepths();
         EndlessGeneration.LOGGER.debug("Boss room {} placed at cell {},{} on floor {}", p.template.id(), p.minCellX, p.minCellZ, run.floor);
@@ -422,6 +422,7 @@ public final class Planner {
         Run.PlacedRoom room = new Run.PlacedRoom(t.id().toString(), t.type(), p.minCellX, p.minCellZ, p.cellsX, p.cellsZ,
                 box, depth, doors, false);
         run.add(room);
+        if (ChallengeRoom.isChallenge(t.id())) ChallengeRoom.setUp(level, room);
         EndlessGeneration.LOGGER.debug("Placed {} at cell {},{} (depth {})", t.id(), p.minCellX, p.minCellZ, depth);
         return room;
     }

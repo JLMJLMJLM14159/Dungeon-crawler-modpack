@@ -32,7 +32,8 @@ public record StorePacket(int containerId, int slot) {
             Slot s = menu.slots.get(slot);
             if (s.container == p.getInventory() || !s.hasItem() || !s.mayPickup(p)) return;
             ItemStack taken = s.safeTake(s.getItem().getCount(), Integer.MAX_VALUE, p);
-            Storage.store(p, taken, Routes.pickup(Runs.inRun(p)));
+            Storage.store(p, taken, Routes.fromContainer(Runs.inRun(p), com.deeppockets.Events.isRewardMenu(p, menu),
+                    com.deeppockets.Marks.isMarked(taken)));
             menu.broadcastChanges();
         });
         ctx.get().setPacketHandled(true);

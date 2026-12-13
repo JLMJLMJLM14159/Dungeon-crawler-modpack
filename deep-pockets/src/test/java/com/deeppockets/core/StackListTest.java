@@ -88,4 +88,15 @@ class StackListTest {
         assertEquals(1, list.takeMatching(k -> k.startsWith("emerald"), 50));
         assertEquals(List.of("dirt"), list.entries().stream().map(StackList.Entry::key).toList());
     }
+
+    @Test
+    void sortReordersEntries() {
+        StackList<String> list = new StackList<>(RULES);
+        list.add("pear", 1);
+        list.add("apple", 2);
+        list.sort(java.util.Comparator.comparing(StackList.Entry::key));
+        assertEquals("apple", list.entries().get(0).key());
+        assertEquals(2, list.entries().get(0).count());
+        assertEquals("pear", list.entries().get(1).key());
+    }
 }

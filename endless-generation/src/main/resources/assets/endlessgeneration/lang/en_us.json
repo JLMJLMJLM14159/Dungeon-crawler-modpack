@@ -58,5 +58,8 @@
   "endlessgeneration.party.error.self": "You can't do that to yourself.",
   "endlessgeneration.party.error.no_invite": "Nobody has invited you to a party.",
   "endlessgeneration.party.error.not_in_party": "You're not in a party.",
-  "endlessgeneration.party.error.not_member": "There's nobody by that name in your party."
+  "endlessgeneration.party.error.not_member": "There's nobody by that name in your party.",
+  "endlessgeneration.challenge.wave": "Challenge: wave %s of %s!",
+  "endlessgeneration.challenge.complete": "Challenge complete!",
+  "endlessgeneration.challenge.abandoned": "Challenge abandoned."
 }
