@@ -40,7 +40,7 @@ public final class Run {
         /** Boss rooms: the mobs that have to die to open the way down. */
         public final List<UUID> bossMobs = new ArrayList<>();
         /**
-         * Boss rooms: the middle of the 3x3 pad outside the walled-up way in, and where players appear inside when
+         * Boss rooms: the smallest-x, smallest-z block of the 2x2 pad outside the walled-up way in, and where players appear inside when
          * it works. Null for boss rooms built before the pad (players walk in through the doorway instead).
          */
         public BlockPos bossPad, bossEntry;

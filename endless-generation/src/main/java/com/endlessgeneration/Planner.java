@@ -179,8 +179,8 @@ public final class Planner {
     }
 
     /**
-     * Walls up the boss room's way in (behind {@code door}, a door of the room before it) and lays a 3x3 pad on that
-     * room's floor in front of it. Standing on the pad is the only way into the boss room.
+     * Walls up the boss room's way in (behind {@code door}, a door of the room before it) and lays a 2x2 pad on that
+     * room's floor in front of it, centred on the doorway (see {@link BossPad}). Standing on the pad is the only way into the boss room.
      */
     private static void placePad(ServerLevel level, Run.PlacedRoom room, Run.Door door) {
         for (Run.Door d : room.doors) {
@@ -189,10 +189,12 @@ public final class Planner {
             room.bossEntry = d.pos().relative(door.facing(), 4).above();
             break;
         }
-        room.bossPad = door.pos().relative(door.facing().getOpposite(), 2);
+        BlockPos d = door.pos();
+        int[] corner = BossPad.corner(d.getX(), d.getZ(), door.facing().getStepX(), door.facing().getStepZ());
+        room.bossPad = new BlockPos(corner[0], d.getY(), corner[1]);
         BlockState pad = padBlock();
-        for (int dx = -1; dx <= 1; dx++)
-            for (int dz = -1; dz <= 1; dz++) level.setBlock(room.bossPad.offset(dx, 0, dz), pad, Block.UPDATE_CLIENTS);
+        for (int dx = 0; dx <= 1; dx++)
+            for (int dz = 0; dz <= 1; dz++) level.setBlock(room.bossPad.offset(dx, 0, dz), pad, Block.UPDATE_CLIENTS);
     }
 
     /** The block the boss room's pad is made of (config bossPadBlock). */

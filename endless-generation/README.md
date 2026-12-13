@@ -39,7 +39,7 @@ On a dedicated server, set `enable-command-block=true` in `server.properties`.
   `floorSizeMax` = 30). The other three directions only go **half as far**, so if you head the wrong way you hit
   the edge quickly.
 - The boss room's way in is **walled up for good** as soon as it's built (`lockBossRoom`, on by default). In the room in
-  front of it there's a 3×3 **pad** of gilded blackstone (`bossPadBlock`). Standing on it takes you (and your whole
+  front of it there's a 2×2 **pad** of gilded blackstone (`bossPadBlock`). Standing on it takes you (and your whole
   party) into the boss room, and the boss (`bossMobs`, a **wither** for now) appears in the middle of it. There's no
   way back: the only way out is down.
 - **Pads** (the boss room's pad and the way down) work straight away when everyone still playing stands on them. With

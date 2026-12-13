@@ -657,12 +657,13 @@ public final class DungeonEvents {
             return true;
         }
         BlockPos centre = toBoss ? room.bossPad : roomCentre(exitRoom(run, room));
+        java.util.function.Predicate<ServerPlayer> on = toBoss ? o -> onBossPad(o, centre) : o -> onPad(o, centre);
         List<ServerPlayer> playing = activeOnline(level.getServer(), run);
         if (playing.isEmpty()) return false;
         // Everyone still playing counts, offline members too (kick them with /party kick if they're not coming back).
         int total = run.activeMembers().size();
-        for (ServerPlayer o : playing) if (!onPad(o, centre)) STEP_OFF_FIRST.remove(o.getUUID());
-        int standing = (int) playing.stream().filter(o -> onPad(o, centre) && !STEP_OFF_FIRST.contains(o.getUUID())).count();
+        for (ServerPlayer o : playing) if (!on.test(o)) STEP_OFF_FIRST.remove(o.getUUID());
+        int standing = (int) playing.stream().filter(o -> on.test(o) && !STEP_OFF_FIRST.contains(o.getUUID())).count();
         int need = Config.PAD_WAIT_SECONDS.get() * 20, waited = run.padWait;
         String key = toBoss ? "endlessgeneration.pad.boss." : "endlessgeneration.pad.exit.";
         switch (RoomRules.pad(standing, total, waited, need)) {
@@ -706,6 +707,12 @@ public final class DungeonEvents {
     private static boolean onPad(ServerPlayer p, BlockPos centre) {
         return p.onGround() && Math.abs(p.getBlockX() - centre.getX()) <= 1 && Math.abs(p.getBlockZ() - centre.getZ()) <= 1
                 && p.getY() < centre.getY() + 1.5;
+    }
+
+    /** Standing on the 2x2 boss pad whose smallest-x, smallest-z block is {@code corner}. */
+    private static boolean onBossPad(ServerPlayer p, BlockPos corner) {
+        return p.onGround() && BossPad.on(p.getBlockX(), p.getBlockZ(), new int[] {corner.getX(), corner.getZ()})
+                && p.getY() < corner.getY() + 1.5;
     }
 
     /** Where the way down is: the floor's exit room, or the boss room itself if there's none. */

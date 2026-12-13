@@ -84,7 +84,7 @@ public final class Config {
             .define("lockBossRoom", true);
 
     public static final ForgeConfigSpec.ConfigValue<String> BOSS_PAD_BLOCK = BUILDER
-            .comment("With lockBossRoom on, the boss room's way in is walled up for good and a 3x3 pad of this block is laid",
+            .comment("With lockBossRoom on, the boss room's way in is walled up for good and a 2x2 pad of this block is laid",
                      "in front of it. Standing on the pad takes the party into the boss room.")
             .define("bossPadBlock", "minecraft:gilded_blackstone");
 
