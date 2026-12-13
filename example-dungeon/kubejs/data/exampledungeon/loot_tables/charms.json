@@ -1,0 +1,90 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "manacharms:dash_ring"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "manacharms:leap_ring"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "manacharms:shockwave_ring"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "manacharms:seeker_ring"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "manacharms:bloodthirst_ring"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "manacharms:mending_ring"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "manacharms:mana_crystal"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "manacharms:flowing_charm"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "manacharms:glass_charm"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "manacharms:strength_charm"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "manacharms:vitality_charm"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "manacharms:guardian_charm"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "manacharms:marksman_charm"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "manacharms:berserker_charm"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "manacharms:ember_ring"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "manacharms:frost_ring"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "manacharms:vampire_ring"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "manacharms:thorns_ring"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "manacharms:last_stand_ring"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "manacharms:bolt_ring"
+        }
+      ]
+    }
+  ]
+}
