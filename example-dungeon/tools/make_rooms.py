@@ -257,7 +257,6 @@ def main():
     import random
     spots = [p for p in spots if p[0] not in supports and p[:1] + p[2:] != (6, 9)]
     for p in random.Random(7).sample(spots, 21): mine.set(*p, 'minecraft:purple_wool')
-    for x in range(1, 15): mine.set(x, 1, 8, 'minecraft:rail', {'shape': 'east_west', 'waterlogged': 'false'})
     for x, z in ((4, 7), (8, 8), (12, 7)):                  # lanterns hang from the supports, above head height
         mine.set(x, 3, z, 'minecraft:lantern', {'hanging': 'true', 'waterlogged': 'false'})
     mine.add(6, 7, mob('zombie', 0.7, 'miner'))
