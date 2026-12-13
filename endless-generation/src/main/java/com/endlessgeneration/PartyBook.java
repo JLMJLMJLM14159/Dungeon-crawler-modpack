@@ -68,9 +68,14 @@ public final class PartyBook {
     }
 
     public Result kick(UUID by, UUID target) {
+        return kick(by, target, false);
+    }
+
+    /** The leader can kick anyone; any member can kick someone who's offline (so they stop holding up the pads). */
+    public Result kick(UUID by, UUID target, boolean targetOffline) {
         Party party = byMember.get(by);
         if (party == null) return Result.NOT_IN_PARTY;
-        if (!party.leader().equals(by)) return Result.NOT_LEADER;
+        if (!party.leader().equals(by) && !(targetOffline && party.members.contains(target))) return Result.NOT_LEADER;
         if (by.equals(target)) return Result.SELF;
         if (!party.members.contains(target)) return Result.NOT_MEMBER;
         remove(party, target);

@@ -19,6 +19,8 @@
   "endlessgeneration.boss.dead_exit": "The boss is dead! A way has opened: everyone stand on the %s in the next room to go down to floor %s.",
   "endlessgeneration.pad.exit.counting": "%s/%s players on the way down: going down in %ss",
   "endlessgeneration.pad.exit.need": "%s/%s players on the way down: everyone, or half or more for %ss, to go down",
+  "endlessgeneration.pad.start.counting": "%s/%s players on the start pad: the dungeon starts in %ss",
+  "endlessgeneration.pad.start.need": "%s/%s players on the start pad: everyone, or half or more for %ss, to start",
   "endlessgeneration.pad.boss.counting": "%s/%s players on the pad: the boss room opens in %ss",
   "endlessgeneration.pad.boss.need": "%s/%s players on the pad: everyone, or half or more for %ss, to open the boss room",
   "item.endlessgeneration.waystone": "Waystone",

@@ -63,19 +63,86 @@ public final class DungeonEvents {
 
     private static int start(CommandContext<CommandSourceStack> ctx) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
         ServerPlayer player = ctx.getSource().getPlayerOrException();
-        long t0 = System.nanoTime();
         MinecraftServer server = ctx.getSource().getServer();
         DungeonData data = DungeonData.get(server);
         if (data.runs.containsKey(player.getUUID())) {
             ctx.getSource().sendFailure(Component.translatable("endlessgeneration.start.already"));
             return 0;
         }
-        PartyBook.Party party = data.parties.partyOf(player.getUUID());
-        if (party != null && !party.leader().equals(player.getUUID())) {
-            ctx.getSource().sendFailure(Component.translatable("endlessgeneration.start.not_leader",
-                    PartyCommands.nameOf(server, party.leader())));
+        // A party starts together, like the other pads: this player is ready, startPadTick does the rest.
+        if (data.parties.partyOf(player.getUUID()) != null) {
+            START_READY.put(player.getUUID(), server.getTickCount());
+            return 1;
+        }
+        Component failed = startRun(player);
+        if (failed != null) {
+            ctx.getSource().sendFailure(failed);
             return 0;
         }
+        ctx.getSource().sendSuccess(() -> Component.translatable("endlessgeneration.start.ok"), false);
+        return 1;
+    }
+
+    /** Players (in a party) standing on the start pad, with the server tick they were last seen there. */
+    private static final Map<UUID, Integer> START_READY = new HashMap<>();
+    /** How long (ticks) half or more of each party has been on the start pad. */
+    private static final Map<PartyBook.Party, Integer> START_WAIT = new java.util.IdentityHashMap<>();
+
+    /**
+     * The start pad for parties: the run starts at once when every member who isn't in a run (online or not) is on
+     * it, or after padWaitSeconds with half or more on it. Members who are online come along either way.
+     */
+    private static void startPadTick(MinecraftServer server, DungeonData data) {
+        int now = server.getTickCount();
+        START_READY.values().removeIf(t -> now - t > 10);   // a start pad's command block runs every tick
+        java.util.Set<PartyBook.Party> parties = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+        for (UUID m : START_READY.keySet()) {
+            PartyBook.Party party = data.parties.partyOf(m);
+            if (party != null) parties.add(party);
+        }
+        START_WAIT.keySet().retainAll(parties);
+        int need = Config.PAD_WAIT_SECONDS.get() * 20;
+        for (PartyBook.Party party : parties) {
+            List<UUID> eligible = party.members().stream().filter(m -> !data.runs.containsKey(m)).toList();
+            int standing = (int) eligible.stream().filter(START_READY::containsKey).count();
+            int waited = START_WAIT.getOrDefault(party, 0);
+            RoomRules.Pad state = RoomRules.pad(standing, eligible.size(), waited, need);
+            if (state == RoomRules.Pad.GO) {
+                START_WAIT.remove(party);
+                ServerPlayer starter = START_READY.containsKey(party.leader()) ? server.getPlayerList().getPlayer(party.leader()) : null;
+                if (starter == null)
+                    starter = eligible.stream().filter(START_READY::containsKey).map(m -> server.getPlayerList().getPlayer(m))
+                            .filter(java.util.Objects::nonNull).findFirst().orElse(null);
+                for (UUID m : party.members()) START_READY.remove(m);
+                if (starter == null) continue;
+                Component failed = startRun(starter);
+                if (failed == null) starter.sendSystemMessage(Component.translatable("endlessgeneration.start.ok"));
+                continue;
+            }
+            Component msg;
+            if (state == RoomRules.Pad.COUNTING) {
+                START_WAIT.put(party, waited + 5);
+                msg = Component.translatable("endlessgeneration.pad.start.counting", standing, eligible.size(), (need - waited + 19) / 20);
+            } else {
+                START_WAIT.remove(party);
+                msg = Component.translatable("endlessgeneration.pad.start.need", standing, eligible.size(), Config.PAD_WAIT_SECONDS.get());
+            }
+            for (UUID m : eligible) {
+                ServerPlayer p = server.getPlayerList().getPlayer(m);
+                if (p != null) p.displayClientMessage(msg, true);
+            }
+        }
+    }
+
+    /**
+     * Starts a run for {@code player} and brings in the members of their party who are online and not in a run.
+     * Returns why it couldn't start, or null if it did.
+     */
+    private static Component startRun(ServerPlayer player) {
+        long t0 = System.nanoTime();
+        MinecraftServer server = player.getServer();
+        DungeonData data = DungeonData.get(server);
+        PartyBook.Party party = data.parties.partyOf(player.getUUID());
         // The party members who come along: online and not in a run of their own.
         List<ServerPlayer> others = new java.util.ArrayList<>();
         if (party != null) for (UUID m : party.members()) {
@@ -96,16 +163,14 @@ public final class DungeonEvents {
         if (MinecraftForge.EVENT_BUS.post(starting)) {
             Component why = starting.getMessage() != null ? starting.getMessage()
                     : Component.translatable("endlessgeneration.start.refused");
-            ctx.getSource().sendFailure(why);
             // Also on the action bar: from a start pad's command block, the failure goes to the block, not the player.
             player.displayClientMessage(why, true);
-            return 0;
+            return why;
         }
         ServerLevel dungeon = server.getLevel(EndlessGeneration.DUNGEON);
         List<RoomLibrary.RoomTemplate> library = RoomLibrary.load(server);
         if (dungeon == null || library.isEmpty()) {
-            ctx.getSource().sendFailure(Component.translatable("endlessgeneration.start.no_rooms"));
-            return 0;
+            return Component.translatable("endlessgeneration.start.no_rooms");
         }
         // Every run of this player reuses the same two areas. Use one that has nothing left to clear if possible;
         // otherwise what's left of an old run there is cleared first.
@@ -122,8 +187,7 @@ public final class DungeonEvents {
             spawn = Planner.startRun(dungeon, run, library);
         } catch (Exception e) {
             EndlessGeneration.LOGGER.error("Could not start a run", e);
-            ctx.getSource().sendFailure(Component.translatable("endlessgeneration.start.no_start"));
-            return 0;
+            return Component.translatable("endlessgeneration.start.no_start");
         }
         run.spawn = spawn;
         for (ServerPlayer p : everyone) {
@@ -152,8 +216,7 @@ public final class DungeonEvents {
         EndlessGeneration.LOGGER.info("Started a run for {} in {} ms (rooms list {} ms, clearing {} old rooms {} ms, building {} rooms {} ms, teleport {} ms)",
                 player.getGameProfile().getName(), (tEnd - t0) / 1_000_000, (tLib - t0) / 1_000_000, pending,
                 (tClear - tLib) / 1_000_000, run.rooms.size(), (tBuild - tClear) / 1_000_000, (tEnd - tBuild) / 1_000_000);
-        ctx.getSource().sendSuccess(() -> Component.translatable("endlessgeneration.start.ok"), false);
-        return 1;
+        return null;
     }
 
     private static int giveUp(CommandContext<CommandSourceStack> ctx) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
@@ -394,6 +457,16 @@ public final class DungeonEvents {
                 } else if (run.spectating.containsKey(player.getUUID()) && !COMING_BACK.containsKey(player.getUUID())) {
                     List<ServerPlayer> playing = activeOnline(player.getServer(), run);
                     if (!playing.isEmpty()) spectate(player, playing.get(0));
+                } else {
+                    // The party went into the walled-up boss room while this player was away: bring them in too.
+                    Run.PlacedRoom boss = bossRoom(run);
+                    if (boss != null && boss.bossState >= 1 && boss.bossEntry != null) {
+                        Run.PlacedRoom at = run.roomAt(Math.floorDiv(player.getBlockX(), RoomLibrary.CELL), Math.floorDiv(player.getBlockZ(), RoomLibrary.CELL));
+                        if (at != boss && (at == null || !at.type.equals("exit"))) {
+                            BlockPos in = boss.bossEntry;
+                            player.teleportTo((ServerLevel) player.level(), in.getX() + 0.5, in.getY(), in.getZ() + 0.5, player.getYRot(), 0);
+                        }
+                    }
                 }
             });
             return;
@@ -448,6 +521,7 @@ public final class DungeonEvents {
         if (dungeon == null) return;
 
         if (!data.pendingClear.isEmpty()) clearPending(server, data, Config.CLEAR_ROOMS_PER_TICK.get());
+        startPadTick(server, data);
         finishComingBack(server, data);
 
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
@@ -568,16 +642,19 @@ public final class DungeonEvents {
         }
         BlockPos centre = toBoss ? room.bossPad : roomCentre(exitRoom(run, room));
         List<ServerPlayer> playing = activeOnline(level.getServer(), run);
+        if (playing.isEmpty()) return false;
+        // Everyone still playing counts, offline members too (kick them with /party kick if they're not coming back).
+        int total = run.activeMembers().size();
         for (ServerPlayer o : playing) if (!onPad(o, centre)) STEP_OFF_FIRST.remove(o.getUUID());
         int standing = (int) playing.stream().filter(o -> onPad(o, centre) && !STEP_OFF_FIRST.contains(o.getUUID())).count();
         int need = Config.PAD_WAIT_SECONDS.get() * 20, waited = run.padWait;
         String key = toBoss ? "endlessgeneration.pad.boss." : "endlessgeneration.pad.exit.";
-        switch (RoomRules.pad(standing, playing.size(), waited, need)) {
+        switch (RoomRules.pad(standing, total, waited, need)) {
             case IDLE -> {
                 boolean was = run.padWait != 0;
                 run.padWait = 0;
                 if (standing > 0) {
-                    Component msg = Component.translatable(key + "need", standing, playing.size(), Config.PAD_WAIT_SECONDS.get());
+                    Component msg = Component.translatable(key + "need", standing, total, Config.PAD_WAIT_SECONDS.get());
                     for (ServerPlayer o : playing) o.displayClientMessage(msg, true);
                 }
                 return was;
@@ -585,7 +662,7 @@ public final class DungeonEvents {
             case COUNTING -> {
                 run.padWait = waited + 5;
                 int left = (need - waited + 19) / 20;
-                Component msg = Component.translatable(key + "counting", standing, playing.size(), left);
+                Component msg = Component.translatable(key + "counting", standing, total, left);
                 for (ServerPlayer o : playing) o.displayClientMessage(msg, true);
                 return true;
             }

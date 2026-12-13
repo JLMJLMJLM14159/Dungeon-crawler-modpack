@@ -34,6 +34,17 @@ class PartyBookTest {
     }
 
     @Test
+    void anyMemberCanKickSomeoneWhoIsOffline() {
+        PartyBook book = new PartyBook();
+        book.invite(a, b); book.accept(b);
+        book.invite(a, c); book.accept(c);
+        assertEquals(PartyBook.Result.NOT_LEADER, book.kick(b, c, false));
+        assertEquals(PartyBook.Result.OK, book.kick(b, a, true));
+        assertNull(book.partyOf(a));
+        assertEquals(b, book.partyOf(c).leader());
+    }
+
+    @Test
     void cantInviteSomeoneAlreadyInAPartyOrYourself() {
         PartyBook book = new PartyBook();
         book.invite(a, b); book.accept(b);
