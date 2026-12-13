@@ -111,8 +111,9 @@ class Room:
             'placement_priority': Int(0), 'selection_priority': Int(0)})
 
     def lights(self, name='minecraft:glowstone'):
-        for x in range(4, self.sx, 8):
-            for z in range(4, self.sz, 8): self.set(x, self.h - 1, z, name)
+        # One light in the ceiling every 4 blocks, so nowhere on the floor is more than 4 blocks (sideways) from one.
+        for x in range(2, self.sx - 1, 4):
+            for z in range(2, self.sz - 1, 4): self.set(x, self.h - 1, z, name)
 
     def chest(self, x, z, table, facing='south', block='chest', y=1):
         props = {'facing': facing, 'waterlogged': 'false'}
@@ -423,4 +424,5 @@ def main():
     ov.add(8, 6, mob('evoker', 0.4))
     ov.lights('minecraft:shroomlight'); ov.save('loot_f4_obsidian')
 
-main()
+if __name__ == '__main__':
+    main()
