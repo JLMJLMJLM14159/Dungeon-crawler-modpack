@@ -19,7 +19,7 @@ public final class Dash {
 
     static void tryDash(ServerPlayer player, float forward, float strafe) {
         if (player.isSpectator() || player.isPassenger() || player.isFallFlying() || player.isSleeping()
-                || !player.isAlive() || !Charms.wears(player, ManaCharms.DASH_RING.get())) return;
+                || !player.isAlive() || Charms.down(player) || !Charms.wears(player, ManaCharms.DASH_RING.get())) return;
         if (!Config.DASH_IN_AIR.get() && !player.onGround()) return;
         long now = player.level().getGameTime();
         if (now - player.getPersistentData().getLong(LAST) < Config.DASH_COOLDOWN.get()) return;
@@ -37,7 +37,7 @@ public final class Dash {
         double sin = Mth.sin(yaw), cos = Mth.cos(yaw);
         Vec3 dir = new Vec3(strafe * cos - forward * sin, 0, forward * cos + strafe * sin).normalize();
 
-        double strength = Config.DASH_STRENGTH.get();
+        double strength = CombatRules.scale(Config.DASH_STRENGTH.get(), Charms.power(player, ManaCharms.DASH_RING.get()));
         Vec3 old = player.getDeltaMovement();
         double y = player.onGround() ? Config.DASH_LIFT.get() : Math.max(old.y, 0.0);
         player.setDeltaMovement(dir.x * strength, y, dir.z * strength);
@@ -51,5 +51,6 @@ public final class Dash {
                 SoundSource.PLAYERS, 0.8f, 1.6f);
         level.sendParticles(ParticleTypes.CLOUD, player.getX(), player.getY() + 0.3, player.getZ(), 8,
                 0.3, 0.1, 0.3, 0.02);
+        Charms.used(player, ManaCharms.DASH_RING.get());
     }
 }

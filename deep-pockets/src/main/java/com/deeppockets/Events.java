@@ -62,10 +62,14 @@ public final class Events {
         Net.CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), SyncPacket.of(p));
     }
 
-    /** After Endless Generation gives back what a player had when they died in a run: not the temporary items. */
+    /**
+     * After Endless Generation gives back what a player had when they died in a run: Temporary stays Temporary while
+     * they're still in the run, and is halved if they're out of it (solo, last one down).
+     */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onClone(PlayerEvent.Clone e) {
-        if (e.isWasDeath() && Runs.egLoaded() && EgBridge.DIED.remove(e.getEntity().getUUID())) Storage.removeMarked(e.getEntity());
+        if (!e.isWasDeath() || !Runs.egLoaded() || !EgBridge.DIED.remove(e.getEntity().getUUID())) return;
+        if (e.getEntity() instanceof ServerPlayer p && com.deeppockets.core.Routes.halveAfterDeath(Runs.inRun(p))) Storage.wipe(p);
     }
 
     @SubscribeEvent

@@ -54,4 +54,14 @@ public final class CombatRules {
     public static float marksman(float damage, double bonus) {
         return (float) (damage * (1 + bonus));
     }
+
+    /** A ring or charm's number at a power (1 = as configured; an add-on such as a levelling mod raises it). */
+    public static double scale(double base, double power) {
+        return base * Math.max(1.0, power);
+    }
+
+    /** The same for whole numbers (ticks, seconds, points), rounded. */
+    public static int scale(int base, double power) {
+        return (int) Math.round(base * Math.max(1.0, power));
+    }
 }

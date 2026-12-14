@@ -35,4 +35,12 @@ public final class Routes {
     public static boolean canHold(boolean marked) {
         return !marked;
     }
+
+    /**
+     * Respawning after dying in a run: Temporary stays Temporary while the player is still in it (a run-mate is still
+     * going), and is halved once they're out (solo, last one down, or the run is over).
+     */
+    public static boolean halveAfterDeath(boolean stillInRun) {
+        return !stillInRun;
+    }
 }

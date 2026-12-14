@@ -50,5 +50,6 @@
   "key.categories.manacharms": "Mana Charms",
   "manacharms.no_mana": "Not enough mana",
   "manacharms.wear.ring": "Wear it in a ring slot. Only one of each.",
-  "manacharms.wear.charm": "Wear it in a charm slot. Only one of each."
+  "manacharms.wear.charm": "Wear it in a charm slot. Only one of each.",
+  "manacharms.power": "Power +%s%%"
 }

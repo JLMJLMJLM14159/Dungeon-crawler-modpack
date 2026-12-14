@@ -10,7 +10,6 @@ import net.minecraftforge.common.ForgeConfigSpec;
 import net.minecraftforge.common.MinecraftForge;
 import org.jetbrains.annotations.Nullable;
 import java.util.UUID;
-import java.util.function.BiConsumer;
 import java.util.function.Supplier;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -75,55 +74,55 @@ public class ManaCharms {
     public static final RegistryObject<Item> BOLT_RING = ring("bolt_ring", Rarity.RARE, Config.BOLT_COST,
             CharmItem.key(BOLT_KEY), null);
     public static final RegistryObject<Item> MANA_CRYSTAL = charm("mana_crystal", Rarity.UNCOMMON, null, CharmItem.none(),
-            (uuid, b) -> b.put(ManaBar.MAX_MANA.get(), new AttributeModifier(uuid, "Mana Crystal",
-                    Config.v(Config.CRYSTAL_MANA), AttributeModifier.Operation.ADDITION)));
+            (uuid, p, b) -> b.put(ManaBar.MAX_MANA.get(), new AttributeModifier(uuid, "Mana Crystal",
+                    CombatRules.scale(Config.v(Config.CRYSTAL_MANA), p), AttributeModifier.Operation.ADDITION)));
     public static final RegistryObject<Item> FLOWING_CHARM = charm("flowing_charm", Rarity.UNCOMMON, null, CharmItem.none(),
-            (uuid, b) -> b.put(ManaBar.MANA_REGEN.get(), new AttributeModifier(uuid, "Flowing Charm",
-                    Config.v(Config.FLOWING_REGEN), AttributeModifier.Operation.MULTIPLY_BASE)));
+            (uuid, p, b) -> b.put(ManaBar.MANA_REGEN.get(), new AttributeModifier(uuid, "Flowing Charm",
+                    CombatRules.scale(Config.v(Config.FLOWING_REGEN), p), AttributeModifier.Operation.MULTIPLY_BASE)));
     public static final RegistryObject<Item> GLASS_CHARM = charm("glass_charm", Rarity.EPIC, null, CharmItem.none(),
-            (uuid, b) -> {
+            (uuid, p, b) -> {
                 b.put(ManaBar.MAX_MANA.get(), new AttributeModifier(uuid, "Glass Charm",
-                        Config.v(Config.GLASS_MANA) - 1, AttributeModifier.Operation.MULTIPLY_TOTAL));
+                        (Config.v(Config.GLASS_MANA) - 1) * Math.max(1.0, p), AttributeModifier.Operation.MULTIPLY_TOTAL));
                 b.put(Attributes.MAX_HEALTH, new AttributeModifier(uuid, "Glass Charm",
                         Config.v(Config.GLASS_HEALTH) - 1, AttributeModifier.Operation.MULTIPLY_TOTAL));
             });
 
     public static final RegistryObject<Item> STRENGTH_CHARM = charm("strength_charm", Rarity.UNCOMMON, null,
             CharmItem.values(() -> Config.v(Config.STRENGTH_DAMAGE)),
-            (uuid, b) -> b.put(Attributes.ATTACK_DAMAGE, new AttributeModifier(uuid, "Strength Charm",
-                    Config.v(Config.STRENGTH_DAMAGE), AttributeModifier.Operation.ADDITION)));
+            (uuid, p, b) -> b.put(Attributes.ATTACK_DAMAGE, new AttributeModifier(uuid, "Strength Charm",
+                    CombatRules.scale(Config.v(Config.STRENGTH_DAMAGE), p), AttributeModifier.Operation.ADDITION)));
     public static final RegistryObject<Item> VITALITY_CHARM = charm("vitality_charm", Rarity.UNCOMMON, null,
             CharmItem.values(() -> Config.v(Config.VITALITY_HEALTH) / 2),
-            (uuid, b) -> b.put(Attributes.MAX_HEALTH, new AttributeModifier(uuid, "Vitality Charm",
-                    Config.v(Config.VITALITY_HEALTH), AttributeModifier.Operation.ADDITION)));
+            (uuid, p, b) -> b.put(Attributes.MAX_HEALTH, new AttributeModifier(uuid, "Vitality Charm",
+                    CombatRules.scale(Config.v(Config.VITALITY_HEALTH), p), AttributeModifier.Operation.ADDITION)));
     public static final RegistryObject<Item> GUARDIAN_CHARM = charm("guardian_charm", Rarity.UNCOMMON, null,
             CharmItem.values(() -> Config.v(Config.GUARDIAN_ARMOR), () -> Config.v(Config.GUARDIAN_TOUGHNESS)),
-            (uuid, b) -> {
+            (uuid, p, b) -> {
                 b.put(Attributes.ARMOR, new AttributeModifier(uuid, "Guardian Charm",
-                        Config.v(Config.GUARDIAN_ARMOR), AttributeModifier.Operation.ADDITION));
+                        CombatRules.scale(Config.v(Config.GUARDIAN_ARMOR), p), AttributeModifier.Operation.ADDITION));
                 b.put(Attributes.ARMOR_TOUGHNESS, new AttributeModifier(uuid, "Guardian Charm",
-                        Config.v(Config.GUARDIAN_TOUGHNESS), AttributeModifier.Operation.ADDITION));
+                        CombatRules.scale(Config.v(Config.GUARDIAN_TOUGHNESS), p), AttributeModifier.Operation.ADDITION));
             });
     public static final RegistryObject<Item> MARKSMAN_CHARM = charm("marksman_charm", Rarity.UNCOMMON, null,
             CharmItem.values(() -> Math.round(Config.v(Config.MARKSMAN_BONUS) * 100)), null);
     public static final RegistryObject<Item> BERSERKER_CHARM = charm("berserker_charm", Rarity.EPIC, null,
             CharmItem.values(() -> Math.round(Config.v(Config.BERSERKER_DAMAGE) * 100), () -> Config.v(Config.BERSERKER_HEALTH) / 2),
-            (uuid, b) -> {
+            (uuid, p, b) -> {
                 b.put(Attributes.ATTACK_DAMAGE, new AttributeModifier(uuid, "Berserker Charm",
-                        Config.v(Config.BERSERKER_DAMAGE), AttributeModifier.Operation.MULTIPLY_BASE));
+                        CombatRules.scale(Config.v(Config.BERSERKER_DAMAGE), p), AttributeModifier.Operation.MULTIPLY_BASE));
                 b.put(Attributes.MAX_HEALTH, new AttributeModifier(uuid, "Berserker Charm",
                         -Config.v(Config.BERSERKER_HEALTH), AttributeModifier.Operation.ADDITION));
             });
 
     /** A ring (Curios ring slot): the active charms. */
     private static RegistryObject<Item> ring(String name, Rarity rarity, @Nullable ForgeConfigSpec.DoubleValue cost,
-            Supplier<Object[]> args, @Nullable BiConsumer<UUID, ImmutableMultimap.Builder<Attribute, AttributeModifier>> attributes) {
+            Supplier<Object[]> args, @Nullable CharmItem.Modifiers attributes) {
         return ITEMS.register(name, () -> new CharmItem(new Item.Properties().stacksTo(1).rarity(rarity), "ring", cost, args, attributes));
     }
 
     /** A charm (Curios charm slot): the passive ones. */
     private static RegistryObject<Item> charm(String name, Rarity rarity, @Nullable ForgeConfigSpec.DoubleValue cost,
-            Supplier<Object[]> args, @Nullable BiConsumer<UUID, ImmutableMultimap.Builder<Attribute, AttributeModifier>> attributes) {
+            Supplier<Object[]> args, @Nullable CharmItem.Modifiers attributes) {
         return ITEMS.register(name, () -> new CharmItem(new Item.Properties().stacksTo(1).rarity(rarity), "charm", cost, args, attributes));
     }
 

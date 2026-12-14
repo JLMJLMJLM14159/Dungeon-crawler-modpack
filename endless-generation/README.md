@@ -109,6 +109,12 @@ public address your friends can join from anywhere). Nobody needs cheats for the
 - **No friendly fire**: party members can't hurt each other, with hits, arrows and other projectiles, or magic (such
   as Mana Charms' rings). Players who aren't in your party can still be hurt as normal. Set `partyFriendlyFire = true`
   in the server config to allow it.
+- **Downed, not dead**: a hit that would kill you while a teammate is still up leaves you **downed** instead. You
+  crawl, can't attack or use anything, mobs ignore you and nothing hurts you (except the void and `/kill`). A
+  teammate **right-clicks you** to revive you with 3 hearts. After 30 seconds (`downedSeconds`; 0 turns it off) you
+  bleed out and die. If everyone still up goes down, they all die. Going down a floor gets you up again. Leaving the
+  game while down counts as bleeding out. Solo, or as the last one up, you die as normal. `reviveHealth` sets the
+  health you come back with.
 - **When you die** and someone in the party is still playing, you **watch** (spectator mode) until they beat the
   boss. When they go down, you come back on the new floor (with what you were carrying, unless an inventory add-on
   takes some of it away), in your old game mode and refilled.

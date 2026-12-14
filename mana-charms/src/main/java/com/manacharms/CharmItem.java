@@ -18,7 +18,6 @@ import top.theillusivec4.curios.api.type.capability.ICurioItem;
 
 import java.util.List;
 import java.util.UUID;
-import java.util.function.BiConsumer;
 import java.util.function.Supplier;
 
 /**
@@ -28,16 +27,22 @@ import java.util.function.Supplier;
  * give attribute modifiers while worn ({@code attributes}).
  */
 public class CharmItem extends Item implements ICurioItem {
+    /** The attribute modifiers a passive charm gives, at a power (1 = as configured, see {@link Charms#power}). */
+    @FunctionalInterface
+    public interface Modifiers {
+        void add(UUID uuid, double power, ImmutableMultimap.Builder<Attribute, AttributeModifier> builder);
+    }
+
     /** "ring" or "charm": the Curios slot it goes in (for the tooltip). */
     private final String slot;
     @Nullable
     private final ForgeConfigSpec.DoubleValue cost;
     private final Supplier<Object[]> args;
     @Nullable
-    private final BiConsumer<UUID, ImmutableMultimap.Builder<Attribute, AttributeModifier>> attributes;
+    private final Modifiers attributes;
 
     public CharmItem(Properties properties, String slot, @Nullable ForgeConfigSpec.DoubleValue cost, Supplier<Object[]> args,
-                     @Nullable BiConsumer<UUID, ImmutableMultimap.Builder<Attribute, AttributeModifier>> attributes) {
+                     @Nullable Modifiers attributes) {
         super(properties);
         this.slot = slot;
         this.cost = cost;
@@ -69,6 +74,9 @@ public class CharmItem extends Item implements ICurioItem {
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
         tooltip.add(Component.translatable(getDescriptionId() + ".tooltip", args.get()).withStyle(ChatFormatting.GRAY));
+        double power = Charms.power(stack, null);
+        if (power > 1.0)
+            tooltip.add(Component.translatable("manacharms.power", Math.round((power - 1) * 100)).withStyle(ChatFormatting.LIGHT_PURPLE));
         if (cost != null)
             tooltip.add(Component.translatable("manacharms.cost", fmt(Config.v(cost))).withStyle(ChatFormatting.BLUE));
         tooltip.add(Component.translatable("manacharms.wear." + slot).withStyle(ChatFormatting.DARK_GRAY));
@@ -78,7 +86,7 @@ public class CharmItem extends Item implements ICurioItem {
     public Multimap<Attribute, AttributeModifier> getAttributeModifiers(SlotContext slot, UUID uuid, ItemStack stack) {
         if (attributes == null) return ICurioItem.super.getAttributeModifiers(slot, uuid, stack);
         ImmutableMultimap.Builder<Attribute, AttributeModifier> b = ImmutableMultimap.builder();
-        attributes.accept(uuid, b);
+        attributes.add(uuid, Charms.power(stack, slot.entity()), b);
         return b.build();
     }
 

@@ -1,0 +1,85 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "manacharms:dash_ring",
+      "required": false
+    },
+    {
+      "id": "manacharms:leap_ring",
+      "required": false
+    },
+    {
+      "id": "manacharms:shockwave_ring",
+      "required": false
+    },
+    {
+      "id": "manacharms:seeker_ring",
+      "required": false
+    },
+    {
+      "id": "manacharms:bloodthirst_ring",
+      "required": false
+    },
+    {
+      "id": "manacharms:mending_ring",
+      "required": false
+    },
+    {
+      "id": "manacharms:ember_ring",
+      "required": false
+    },
+    {
+      "id": "manacharms:frost_ring",
+      "required": false
+    },
+    {
+      "id": "manacharms:vampire_ring",
+      "required": false
+    },
+    {
+      "id": "manacharms:thorns_ring",
+      "required": false
+    },
+    {
+      "id": "manacharms:last_stand_ring",
+      "required": false
+    },
+    {
+      "id": "manacharms:bolt_ring",
+      "required": false
+    },
+    {
+      "id": "manacharms:mana_crystal",
+      "required": false
+    },
+    {
+      "id": "manacharms:flowing_charm",
+      "required": false
+    },
+    {
+      "id": "manacharms:glass_charm",
+      "required": false
+    },
+    {
+      "id": "manacharms:strength_charm",
+      "required": false
+    },
+    {
+      "id": "manacharms:vitality_charm",
+      "required": false
+    },
+    {
+      "id": "manacharms:guardian_charm",
+      "required": false
+    },
+    {
+      "id": "manacharms:marksman_charm",
+      "required": false
+    },
+    {
+      "id": "manacharms:berserker_charm",
+      "required": false
+    }
+  ]
+}

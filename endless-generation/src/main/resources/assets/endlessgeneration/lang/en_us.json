@@ -33,7 +33,7 @@
   "endlessgeneration.start.party": "%s started a run. Your party is in the dungeon!",
   "endlessgeneration.end.party_over": "Run over: nobody in your party is left on floor %s.",
   "endlessgeneration.waystone.set_by": "%s set a checkpoint: your runs now start on floor %s.",
-  "endlessgeneration.party.died_spectate": "You died. You're watching until your party beats the boss; then you come back on the next floor with your safe stuff.",
+  "endlessgeneration.party.died_spectate": "You died. You're watching until your party beats the boss; then you come back on the next floor.",
   "endlessgeneration.party.member_died": "%s died. Beat the boss to bring them back on the next floor.",
   "endlessgeneration.party.left_run": "%s left the run.",
   "endlessgeneration.party.invited": "%s invited you to their party.",
@@ -61,5 +61,11 @@
   "endlessgeneration.party.error.not_member": "There's nobody by that name in your party.",
   "endlessgeneration.challenge.wave": "Challenge: wave %s of %s!",
   "endlessgeneration.challenge.complete": "Challenge complete!",
-  "endlessgeneration.challenge.abandoned": "Challenge abandoned."
+  "endlessgeneration.challenge.abandoned": "Challenge abandoned.",
+  "endlessgeneration.downed.you": "You're down! A teammate can right-click you to revive you. You bleed out in %s seconds.",
+  "endlessgeneration.downed.mate": "%s is down! Right-click them within %s seconds to revive them.",
+  "endlessgeneration.downed.bar": "Downed - %ss - a teammate can right-click you to revive",
+  "endlessgeneration.downed.revived_by": "%s revived you.",
+  "endlessgeneration.downed.revived": "You revived %s.",
+  "endlessgeneration.downed.bled_out": "You bled out."
 }

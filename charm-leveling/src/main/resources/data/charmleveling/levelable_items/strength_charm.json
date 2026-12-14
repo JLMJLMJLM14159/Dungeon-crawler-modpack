@@ -1,0 +1,15 @@
+{
+  "item": "manacharms:strength_charm",
+  "attributes": [
+    {
+      "attribute": "minecraft:generic.luck"
+    }
+  ],
+  "leveling_type": {
+    "type": "weaponleveling:empty"
+  },
+  "leveling_function": {
+    "function": "weaponleveling:linear"
+  },
+  "maxLevel": 50
+}

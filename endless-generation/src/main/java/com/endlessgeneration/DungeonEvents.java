@@ -825,6 +825,7 @@ public final class DungeonEvents {
     /** Brings a member to the start of the run's current floor, refilled, and tells add-ons the floor was cleared. */
     private static void arrive(ServerPlayer p, Run run) {
         ServerLevel level = p.getServer().getLevel(EndlessGeneration.DUNGEON);
+        Downed.clear(p);   // down when the party went down: up again on the new floor
         p.teleportTo(level, run.spawn.getX() + 0.5, run.spawn.getY(), run.spawn.getZ() + 0.5, p.getYRot(), 0);
         Refill.apply(p);
         showFloor(p, run);

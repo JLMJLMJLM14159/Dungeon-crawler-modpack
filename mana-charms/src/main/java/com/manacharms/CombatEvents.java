@@ -57,7 +57,8 @@ public final class CombatEvents {
         // Marksman Charm: anything you shoot or throw (arrows, tridents, thrown weapons) does more damage.
         if (source.getDirectEntity() instanceof Projectile projectile && !magic(source)
                 && projectile.getOwner() instanceof ServerPlayer shooter && Charms.wears(shooter, ManaCharms.MARKSMAN_CHARM.get()))
-            event.setAmount(CombatRules.marksman(event.getAmount(), Config.MARKSMAN_BONUS.get()));
+            event.setAmount(CombatRules.marksman(event.getAmount(),
+                    CombatRules.scale(Config.MARKSMAN_BONUS.get(), Charms.power(shooter, ManaCharms.MARKSMAN_CHARM.get()))));
     }
 
     /** On-hit effects, last (so a hit another mod cancels, or a shield blocks, doesn't get them). */
@@ -70,10 +71,11 @@ public final class CombatEvents {
         // Ember Ring: set it on fire (fire-immune mobs aren't worth the mana).
         if (!target.fireImmune() && Charms.wears(attacker, ManaCharms.EMBER_RING.get())
                 && Mana.tryUse(attacker, Config.EMBER_COST.get()))
-            target.setSecondsOnFire(Config.EMBER_SECONDS.get());
+            target.setSecondsOnFire(CombatRules.scale(Config.EMBER_SECONDS.get(), Charms.power(attacker, ManaCharms.EMBER_RING.get())));
         // Frost Ring: slow it.
         if (Charms.wears(attacker, ManaCharms.FROST_RING.get()) && Mana.tryUse(attacker, Config.FROST_COST.get()))
-            target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, Config.FROST_TICKS.get(),
+            target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,
+                    CombatRules.scale(Config.FROST_TICKS.get(), Charms.power(attacker, ManaCharms.FROST_RING.get())),
                     Config.FROST_LEVEL.get() - 1), attacker);
     }
 
@@ -88,7 +90,8 @@ public final class CombatEvents {
         // Vampire Ring: heal a share of the melee damage dealt.
         ServerPlayer attacker = meleeAttacker(source, target);
         if (attacker != null && Charms.wears(attacker, ManaCharms.VAMPIRE_RING.get())) {
-            float heal = CombatRules.vampireHeal(amount, target.getHealth(), Config.VAMPIRE_FRACTION.get());
+            float heal = CombatRules.vampireHeal(amount, target.getHealth(),
+                    CombatRules.scale(Config.VAMPIRE_FRACTION.get(), Charms.power(attacker, ManaCharms.VAMPIRE_RING.get())));
             if (heal > 0 && attacker.getHealth() < attacker.getMaxHealth() && Mana.tryUse(attacker, Config.VAMPIRE_COST.get()))
                 attacker.heal(heal);
         }
@@ -98,7 +101,8 @@ public final class CombatEvents {
         LivingEntity hitter = source.getEntity() instanceof LivingEntity l ? l : null;
         if (CombatRules.thorns(hitter != null, hitter == player, magic(source))
                 && Charms.wears(player, ManaCharms.THORNS_RING.get()) && Mana.tryUse(player, Config.THORNS_COST.get()))
-            hitter.hurt(player.level().damageSources().indirectMagic(player, player), Config.THORNS_DAMAGE.get().floatValue());
+            hitter.hurt(player.level().damageSources().indirectMagic(player, player),
+                    (float) CombatRules.scale(Config.THORNS_DAMAGE.get(), Charms.power(player, ManaCharms.THORNS_RING.get())));
 
         // Last Stand Ring: a burst of Resistance and Regeneration when a hit leaves you low.
         if (Charms.wears(player, ManaCharms.LAST_STAND_RING.get())) {
@@ -107,12 +111,14 @@ public final class CombatEvents {
                     player.getPersistentData().getLong(LAST_STAND), Config.LAST_STAND_COOLDOWN.get());
             if (CombatRules.lastStand(player.getHealth() - amount, player.getMaxHealth(), Config.LAST_STAND_THRESHOLD.get(), ready)
                     && Mana.tryUse(player, Config.LAST_STAND_COST.get())) {
-                int ticks = Config.LAST_STAND_TICKS.get(), level = Config.LAST_STAND_LEVEL.get() - 1;
+                int ticks = CombatRules.scale(Config.LAST_STAND_TICKS.get(), Charms.power(player, ManaCharms.LAST_STAND_RING.get()));
+                int level = Config.LAST_STAND_LEVEL.get() - 1;
                 player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, ticks, level));
                 player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, ticks, level));
                 player.getPersistentData().putLong(LAST_STAND, now);
                 player.level().playSound(null, player.blockPosition(), SoundEvents.TOTEM_USE, SoundSource.PLAYERS, 0.5f, 1.4f);
                 player.displayClientMessage(net.minecraft.network.chat.Component.translatable("manacharms.last_stand"), true);
+                Charms.used(player, ManaCharms.LAST_STAND_RING.get());
             }
         }
     }

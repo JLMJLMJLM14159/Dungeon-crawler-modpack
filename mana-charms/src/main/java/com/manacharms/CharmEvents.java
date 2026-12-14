@@ -33,7 +33,7 @@ public final class CharmEvents {
         ItemStack stack = player.getMainHandItem();
         if (stack.isEmpty() || !stack.isDamageableItem() || !stack.isDamaged()) return;
         double max = Mana.max(player);
-        int points = Math.min(Config.MENDING_RATE.get(), stack.getDamageValue());
+        int points = Math.min(CombatRules.scale(Config.MENDING_RATE.get(), Charms.power(player, ManaCharms.MENDING_RING.get())), stack.getDamageValue());
         double cost = points * Config.MENDING_COST.get();
         if (!player.isCreative() && Mana.get(player) - cost < max * Config.MENDING_MIN_MANA.get()) return;
         if (!Mana.tryUse(player, cost)) return;
@@ -45,7 +45,7 @@ public final class CharmEvents {
     public static void kill(LivingDeathEvent event) {
         if (event.getSource().getEntity() instanceof ServerPlayer player && player != event.getEntity()
                 && Charms.wears(player, ManaCharms.BLOODTHIRST_RING.get()))
-            Mana.add(player, Config.BLOODTHIRST_MANA.get());
+            Mana.add(player, CombatRules.scale(Config.BLOODTHIRST_MANA.get(), Charms.power(player, ManaCharms.BLOODTHIRST_RING.get())));
     }
 
     @SubscribeEvent

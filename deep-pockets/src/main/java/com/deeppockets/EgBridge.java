@@ -1,7 +1,6 @@
 package com.deeppockets;
 
 import com.endlessgeneration.DungeonData;
-import com.endlessgeneration.Run;
 import com.endlessgeneration.api.DungeonParties;
 import com.endlessgeneration.api.DungeonRunEvent;
 import net.minecraft.network.chat.Component;
@@ -14,14 +13,14 @@ import java.util.UUID;
 
 /** Everything that touches Endless Generation. Only loaded when it's installed. */
 final class EgBridge {
-    /** Died in a run: what keepInventoryOnDeath gives back on respawn loses its temporary items. */
+    /** Died in a run: on respawn, Temporary is halved if they're out of the run by then (see Routes.halveAfterDeath). */
     static final Set<UUID> DIED = new HashSet<>();
 
     private EgBridge() {}
 
+    /** In a run, including while dead and watching (their Temporary waits for the floor to be beaten). */
     static boolean inRun(ServerPlayer p) {
-        Run run = DungeonData.get(p.getServer()).runs.get(p.getUUID());
-        return run != null && run.isActive(p.getUUID());
+        return DungeonData.get(p.getServer()).runs.containsKey(p.getUUID());
     }
 
     /** A strongbox was used: every run-mate's Temporary becomes Safe; offline mates get it when they log in. */
@@ -52,8 +51,7 @@ final class EgBridge {
 
     @SubscribeEvent
     public static void onDied(DungeonRunEvent.Died e) {
-        DIED.add(e.getPlayer().getUUID());
-        Storage.wipe(e.getPlayer());
+        DIED.add(e.getPlayer().getUUID());   // Temporary stays as it is for now
     }
 
     /** Gave up, kicked, left: the floor wasn't beaten, so only half of what was found on it is kept. */

@@ -135,6 +135,17 @@ public final class Config {
                     "minecraft:spider@1", "minecraft:husk@2", "minecraft:stray@2", "minecraft:wither_skeleton@3",
                     "minecraft:vindicator@3"), o -> o instanceof String);
 
+    // ------------------------------------------------------------------ downed
+
+    public static final ForgeConfigSpec.IntValue DOWNED_SECONDS = BUILDER
+            .comment("Party runs: a hit that would kill you leaves you downed instead while a run-mate is still up. They",
+                     "right-click you to revive you. After this many seconds you bleed out and die as before. 0 = off.")
+            .defineInRange("downedSeconds", 30, 0, 600);
+
+    public static final ForgeConfigSpec.DoubleValue REVIVE_HEALTH = BUILDER
+            .comment("Health you're revived with (2 = one heart).")
+            .defineInRange("reviveHealth", 6.0, 1.0, 1024.0);
+
     public static final ForgeConfigSpec SPEC = BUILDER.build();
 
     private Config() {}

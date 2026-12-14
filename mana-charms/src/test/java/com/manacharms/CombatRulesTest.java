@@ -55,4 +55,20 @@ class CombatRulesTest {
     @Test void marksmanAddsBonus() {
         assertEquals(12.5f, CombatRules.marksman(10f, 0.25), 1e-6);
     }
+
+    @Test void powerScalesNumbers() {
+        assertEquals(6.0, CombatRules.scale(6.0, 1.0), 1e-9);
+        assertEquals(7.2, CombatRules.scale(6.0, 1.2), 1e-9);
+    }
+
+    @Test void powerScalesWholeNumbersRounded() {
+        assertEquals(4, CombatRules.scale(4, 1.0));
+        assertEquals(5, CombatRules.scale(4, 1.2));    // 4.8
+        assertEquals(60, CombatRules.scale(60, 1.004)); // too small a change to show yet
+    }
+
+    @Test void powerNeverMakesThingsWorse() {
+        assertEquals(4, CombatRules.scale(4, 0.5));
+        assertEquals(6.0, CombatRules.scale(6.0, 0.5), 1e-9);
+    }
 }

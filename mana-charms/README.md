@@ -87,3 +87,14 @@ Mana itself (base max, regen) is set in Mana Bar's config. Passive charm changes
 ```
 
 The jar is written to `build/libs/`. Mana Bar is compiled against from `libs/maven`.
+
+## For add-on makers
+
+- `com.manacharms.api.CharmPowerEvent` (Forge event bus, both sides) is posted whenever a ring or charm's main number
+  is used: Bolt, Shockwave and Thorns damage, Dash and Leap strength, Seeker radius, Ember/Frost/Last Stand duration,
+  Vampire share, Bloodthirst mana, Mending rate, Marksman bonus and each charm's bonus. Raise `setPower` (1 = as
+  configured) to make that item stronger, e.g. by its level ([Charm Leveling](../charm-leveling) does). Mana costs,
+  cooldowns and the Glass and Berserker downsides don't change. The tooltip shows "Power +N%" above 100%.
+- `com.manacharms.api.CharmUsedEvent` is posted on the server after a ring works: a dash, leap, shockwave, seek, bolt
+  or Last Stand.
+- Rings don't work while Endless Generation has you downed (entity tag `endlessgeneration_downed`).

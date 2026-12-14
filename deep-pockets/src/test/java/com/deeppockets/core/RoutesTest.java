@@ -39,4 +39,10 @@ class RoutesTest {
         assertEquals(SAFE, Routes.fromContainer(true, true, false));    // a reward chest (safeLootTables)
         assertEquals(TEMP, Routes.fromContainer(true, true, true));     // a temporary item put into the reward chest
     }
+
+    @Test
+    void temporaryIsOnlyHalvedWhenTheRunIsLeft() {
+        assertFalse(Routes.halveAfterDeath(true));   // a run-mate is still going: it waits, still Temporary
+        assertTrue(Routes.halveAfterDeath(false));   // solo, last one down, or the run is over
+    }
 }
