@@ -313,8 +313,8 @@ def main():
     boss.save('boss_arena')
 
     # Exit room: built behind the boss arena once the boss is dead. Endless Generation puts the way down (crying
-    # obsidian) on a 3x3 in the middle; a 16-wide room has no middle block, so the gilded ring is 6 wide and the 3x3
-    # lands inside it whichever way the room is turned. The chest is the floor's boss reward.
+    # obsidian) on the middle 2x2 (blocks 7 and 8 each way), inside the 6-wide gilded ring whichever way the room is
+    # turned. The chest is the floor's boss reward.
     exit_room = Room(16, 16)
     exit_room.shell('minecraft:polished_blackstone_bricks', 'minecraft:red_nether_bricks', 'minecraft:nether_bricks')
     exit_room.door('s')

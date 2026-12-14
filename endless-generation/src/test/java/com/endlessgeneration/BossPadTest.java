@@ -32,4 +32,18 @@ class BossPadTest {
         assertFalse(BossPad.on(97, 39, c));
         assertFalse(BossPad.on(98, 41, c));
     }
+
+    // The way down: a 2x2 on the two middle blocks of an even-width room (a 16-wide room has no single middle block).
+
+    @Test void exitPadIsTheMiddleTwoOfA16WideRoom() {
+        assertArrayEquals(new int[] {7, 23}, BossPad.middle(0, 15, 16, 31));
+    }
+
+    @Test void exitPadIsTheMiddleTwoOfA32WideRoom() {
+        assertArrayEquals(new int[] {15, 15}, BossPad.middle(0, 31, 0, 31));
+    }
+
+    @Test void exitPadIsTheMiddleTwoAtNegativeCoordinates() {
+        assertArrayEquals(new int[] {-9, -25}, BossPad.middle(-16, -1, -32, -17));
+    }
 }

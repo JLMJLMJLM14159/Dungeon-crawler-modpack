@@ -624,13 +624,13 @@ public final class DungeonEvents {
             // The way down is in the exit room, built with the boss room and walled off until now, so nobody can
             // already be standing on it.
             Run.PlacedRoom exitRoom = Planner.openExit(level, run, room, RoomLibrary.load(level.getServer()));
-            BlockPos centre = roomCentre(exitRoom != null ? exitRoom : room);
-            for (int dx = -1; dx <= 1; dx++)
-                for (int dz = -1; dz <= 1; dz++) level.setBlock(centre.offset(dx, 0, dz), exit, Block.UPDATE_ALL);
+            BlockPos pad = exitPad(exitRoom != null ? exitRoom : room);
+            for (int dx = 0; dx <= 1; dx++)
+                for (int dz = 0; dz <= 1; dz++) level.setBlock(pad.offset(dx, 0, dz), exit, Block.UPDATE_ALL);
             // No exit room: it appeared in the boss room, so whoever is on it has to step off and back on.
             if (exitRoom == null)
                 for (ServerPlayer o : activeOnline(level.getServer(), run))
-                    if (onPad(o, centre)) STEP_OFF_FIRST.add(o.getUUID());
+                    if (onPad(o, pad)) STEP_OFF_FIRST.add(o.getUUID());
             tellRun(level.getServer(), run, Component.translatable(exitRoom != null ? "endlessgeneration.boss.dead_exit" : "endlessgeneration.boss.dead",
                     exit.getBlock().getName().getString().toLowerCase(java.util.Locale.ROOT), run.floor + 1));
             data.setDirty();
@@ -659,8 +659,8 @@ public final class DungeonEvents {
             run.padWait = 0;
             return true;
         }
-        BlockPos centre = toBoss ? room.bossPad : roomCentre(exitRoom(run, room));
-        java.util.function.Predicate<ServerPlayer> on = toBoss ? o -> onBossPad(o, centre) : o -> onPad(o, centre);
+        BlockPos pad = toBoss ? room.bossPad : exitPad(exitRoom(run, room));
+        java.util.function.Predicate<ServerPlayer> on = o -> onPad(o, pad);
         List<ServerPlayer> playing = activeOnline(level.getServer(), run);
         if (playing.isEmpty()) return false;
         // Everyone still playing counts, offline members too (kick them with /party kick if they're not coming back).
@@ -706,16 +706,16 @@ public final class DungeonEvents {
     /** Players who were standing where the way down appeared: they have to step off it once before it takes them. */
     private static final java.util.Set<UUID> STEP_OFF_FIRST = new java.util.HashSet<>();
 
-    /** Standing on the 3×3 pad (or way down) centred on {@code centre}. */
-    private static boolean onPad(ServerPlayer p, BlockPos centre) {
-        return p.onGround() && Math.abs(p.getBlockX() - centre.getX()) <= 1 && Math.abs(p.getBlockZ() - centre.getZ()) <= 1
-                && p.getY() < centre.getY() + 1.5;
-    }
-
-    /** Standing on the 2x2 boss pad whose smallest-x, smallest-z block is {@code corner}. */
-    private static boolean onBossPad(ServerPlayer p, BlockPos corner) {
+    /** Standing on the 2x2 pad (the boss pad or the way down) whose smallest-x, smallest-z block is {@code corner}. */
+    private static boolean onPad(ServerPlayer p, BlockPos corner) {
         return p.onGround() && BossPad.on(p.getBlockX(), p.getBlockZ(), new int[] {corner.getX(), corner.getZ()})
                 && p.getY() < corner.getY() + 1.5;
+    }
+
+    /** The smallest-x, smallest-z block of the 2x2 way down in the middle of {@code room}. */
+    private static BlockPos exitPad(Run.PlacedRoom room) {
+        int[] c = BossPad.middle(room.box.minX(), room.box.maxX(), room.box.minZ(), room.box.maxZ());
+        return new BlockPos(c[0], room.box.minY(), c[1]);
     }
 
     /** Where the way down is: the floor's exit room, or the boss room itself if there's none. */

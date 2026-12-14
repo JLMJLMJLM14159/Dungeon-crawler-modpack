@@ -50,7 +50,7 @@ On a dedicated server, set `enable-command-block=true` in `server.properties`.
 - Someone who logs back in after the boss room has opened is put straight into the boss room.
 - The boss room comes with a small **exit room** (an `exit` room), built at the same time behind another of its
   doorways (across from where you come in if there's space). That doorway stays walled up, and during the fight the
-  way you came in is walled up too. When every boss is dead, only the exit room's doorway opens. A 3×3 of **crying
+  way you came in is walled up too. When every boss is dead, only the exit room's doorway opens. A 2×2 of **crying
   obsidian** (`exitBlock`) is in the middle of the exit room: stand on it to go down to the next floor. With no `exit`
   rooms, or no space for one, the crying obsidian appears in the middle of the boss room instead, and anyone standing
   there when it appears has to step off and back on.
