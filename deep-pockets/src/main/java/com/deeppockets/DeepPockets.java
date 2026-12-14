@@ -32,6 +32,10 @@ public final class DeepPockets {
             () -> new Strongbox(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(-1.0F, 3600000.0F).sound(SoundType.WOOD).noLootTable()));
     public static final RegistryObject<Item> STRONGBOX_ITEM = ITEMS.register("strongbox",
             () -> new BlockItem(STRONGBOX.get(), new Item.Properties()));
+    public static final RegistryObject<Block> LOCKBOX = BLOCKS.register("lockbox",
+            () -> new Lockbox(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(-1.0F, 3600000.0F).sound(SoundType.METAL).noLootTable()));
+    public static final RegistryObject<Item> LOCKBOX_ITEM = ITEMS.register("lockbox",
+            () -> new BlockItem(LOCKBOX.get(), new Item.Properties()));
 
     public DeepPockets() {
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
@@ -39,7 +43,7 @@ public final class DeepPockets {
         BLOCKS.register(modBus);
         ITEMS.register(modBus);
         modBus.addListener((BuildCreativeModeTabContentsEvent e) -> {
-            if (e.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) e.accept(STRONGBOX_ITEM);
+            if (e.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) { e.accept(STRONGBOX_ITEM); e.accept(LOCKBOX_ITEM); }
         });
         Net.register();
         MinecraftForge.EVENT_BUS.register(Events.class);

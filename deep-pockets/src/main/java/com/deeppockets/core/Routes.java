@@ -18,7 +18,7 @@ public final class Routes {
 
     /**
      * Shift-clicked out of a container's slot straight into storage. During a run that's a find (Temporary), unless
-     * the container is a reward chest (safeLootTables): then it keeps what it was, like putting away.
+     * the container is a reward chest (a lockbox touches it): then it keeps what it was, like putting away.
      */
     public static Section fromContainer(boolean inRun, boolean rewardMenu, boolean marked) {
         return rewardMenu ? putAway(inRun, marked) : pickup(inRun);

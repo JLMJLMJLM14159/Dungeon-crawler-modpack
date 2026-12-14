@@ -7,14 +7,11 @@ import java.util.List;
 /** config/deeppockets-common.toml */
 public final class Config {
     public static final ForgeConfigSpec SPEC;
-    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> SAFE_LOOT_TABLES;
     public static final ForgeConfigSpec.ConfigValue<String> SORT_MODE;
     public static final ForgeConfigSpec.ConfigValue<List<? extends String>> GROUP_ORDER;
 
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
-        SAFE_LOOT_TABLES = b.comment("Loot tables whose chests give Safe items even during a run (rewards you've earned).")
-                .defineListAllowEmpty(List.of("safeLootTables"), () -> List.of("exampledungeon:chests/challenge"), o -> o instanceof String);
         SORT_MODE = b.comment("How Safe and Temporary are sorted:",
                         "KIND = by kind (see groupOrder), then A to Z, then most worn first",
                         "NAME = A to Z, then most worn first",

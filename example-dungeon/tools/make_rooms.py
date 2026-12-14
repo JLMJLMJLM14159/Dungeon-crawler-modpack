@@ -256,7 +256,11 @@ def main():
     mine.chest(6, 9, 'ores', 'north')                       # so it can open
     import random
     spots = [p for p in spots if p[0] not in supports and p[:1] + p[2:] != (6, 9)]
-    for p in random.Random(7).sample(spots, 21): mine.set(*p, 'minecraft:purple_wool')
+    for x, y, z in random.Random(7).sample(spots, 21):
+        mine.set(x, y, z, 'minecraft:purple_wool')
+        # A lockbox behind each ore (Deep Pockets 1.5.0): what a block touching a lockbox drops is Safe in a run.
+        behind = (x, 5, z) if y == 4 else (x, y, 5 if z == 6 else 10)
+        mine.set(*behind, 'deeppockets:lockbox')
     for x, z in ((4, 7), (8, 8), (12, 7)):                  # lanterns hang from the supports, above head height
         mine.set(x, 3, z, 'minecraft:lantern', {'hanging': 'true', 'waterlogged': 'false'})
     mine.add(6, 7, mob('zombie', 0.7, 'miner'))
@@ -454,6 +458,7 @@ def main():
         for j in (3, 12): ch.set(i, 0, j, 'minecraft:chiseled_polished_blackstone'); ch.set(j, 0, i, 'minecraft:chiseled_polished_blackstone')
     ch.set(7, 1, 7, 'minecraft:polished_blackstone_pressure_plate', {'powered': 'false'})
     ch.set(7, 1, 14, 'minecraft:lodestone')
+    ch.set(8, 1, 14, 'deeppockets:lockbox')   # Deep Pockets 1.5.0: the reward chest touching it gives Safe loot
     ch.lights(); ch.save('loot_challenge')
 
     # Nether fortress (floor 3+, as rare as a vault): a blaze spawner on a platform in a fenced lava moat. Breaking the

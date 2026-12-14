@@ -73,13 +73,13 @@ public final class Events {
         if (e.getEntity() instanceof Player) e.getDrops().removeIf(item -> Marks.isMarked(item.getItem()));
     }
 
-    /** When each player last right-clicked a container filled from a loot table in safeLootTables (a reward). */
+    /** When each player last right-clicked a container a lockbox touches (a reward). */
     static final com.deeppockets.core.RewardClicks REWARD_CLICKS = new com.deeppockets.core.RewardClicks();
 
     /** The menu each player has open from a reward chest (its container id). */
     private static final java.util.Map<java.util.UUID, Integer> REWARD_MENU = new java.util.HashMap<>();
 
-    /** Whether this open menu came from a reward chest (safeLootTables). */
+    /** Whether this open menu came from a reward chest (a lockbox touches it). */
     public static boolean isRewardMenu(ServerPlayer p, net.minecraft.world.inventory.AbstractContainerMenu menu) {
         Integer id = REWARD_MENU.get(p.getUUID());
         return id != null && id == menu.containerId;
@@ -91,16 +91,14 @@ public final class Events {
     }
 
     /**
-     * Read the loot table before opening: a vanilla chest forgets it as soon as it's opened. First, and even when
-     * cancelled, since Quick Loot cancels the click it empties a chest with.
+     * Whether the clicked container is a reward (a lockbox touches it). First, and even when cancelled, since Quick
+     * Loot cancels the click it empties a chest with.
      */
     @SubscribeEvent(priority = net.minecraftforge.eventbus.api.EventPriority.HIGHEST, receiveCanceled = true)
     public static void onRightClickBlock(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickBlock e) {
         if (!(e.getEntity() instanceof ServerPlayer p)) return;
-        net.minecraft.world.level.block.entity.BlockEntity be = p.level().getBlockEntity(e.getPos());
-        String table = be == null ? "" : be.saveWithoutMetadata().getString("LootTable");
-        REWARD_CLICKS.clicked(p.getUUID(), p.level().getGameTime(),
-                !table.isEmpty() && Config.SAFE_LOOT_TABLES.get().contains(table));
+        boolean container = p.level().getBlockEntity(e.getPos()) instanceof net.minecraft.world.Container;
+        REWARD_CLICKS.clicked(p.getUUID(), p.level().getGameTime(), container && Lockbox.touches(p.level(), e.getPos()));
     }
 
     /** In a run, everything in a chest (or barrel, or anything like it) in the dungeon is what you found there. */

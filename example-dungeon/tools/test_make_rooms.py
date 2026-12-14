@@ -96,6 +96,21 @@ class RoomsTest(unittest.TestCase):
         self.assertNotIn("room_f3_mine", built())
         self.assertFalse(os.path.exists(os.path.join(here, "room_f3_mine.json")))
 
+    def test_lockboxes_make_only_the_challenge_chest_and_the_mine_ores_safe(self):
+        # Deep Pockets 1.5.0: a container or a mined block touching a lockbox gives Safe items in a run.
+        touching = lambda room, p: any((p[0] + dx, p[1] + dy, p[2] + dz) in room.blocks
+                                       and room.blocks[(p[0] + dx, p[1] + dy, p[2] + dz)][0] == "deeppockets:lockbox"
+                                       for dx, dy, dz in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)))
+        rooms = built()
+        ch = rooms["loot_challenge"]
+        self.assertTrue(touching(ch, find(ch, "minecraft:lodestone")[0]))   # the lodestone becomes the reward chest
+        mine = rooms["room_mine"]
+        for ore in find(mine, "minecraft:purple_wool"): self.assertTrue(touching(mine, ore), ore)
+        for stone in find(mine, "minecraft:stone"): self.assertFalse(touching(mine, stone), stone)
+        for name, room in rooms.items():
+            for kind in ("minecraft:chest", "minecraft:barrel", "minecraft:trapped_chest"):
+                for c in find(room, kind): self.assertFalse(touching(room, c), (name, c))
+
     def test_challenge_room(self):
         r = built()["loot_challenge"]
         self.assertEqual(len(find(r, "minecraft:polished_blackstone_pressure_plate")), 1)
