@@ -24,7 +24,10 @@ public final class ServerEvents {
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             Run run = data.runs.get(player.getUUID());
             if (run == null) MapSync.clearIfSent(player);
-            else MapSync.update(player, run, false);
+            else {
+                MapSync.update(player, run, false);
+                MapSync.updateMates(player, run);
+            }
         }
     }
 

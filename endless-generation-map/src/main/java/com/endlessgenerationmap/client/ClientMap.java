@@ -36,6 +36,17 @@ public final class ClientMap {
         return map;
     }
 
+    private static java.util.List<MapSync.Mate> mates = java.util.List.of();
+
+    public static void setMates(MapSync.MatesPacket packet) {
+        mates = packet.mates();
+    }
+
+    /** The other party members in the dungeon. */
+    public static java.util.List<MapSync.Mate> mates() {
+        return mates;
+    }
+
     /** True when the player is in the dungeon and in a run. */
     public static boolean available() {
         LocalPlayer p = Minecraft.getInstance().player;
@@ -82,7 +93,7 @@ public final class ClientMap {
                 if (corner == ClientConfig.Corner.TOP_RIGHT) top += effectRows(p) * 26;
                 double x = p.getX(), z = p.getZ();
                 g.fill(left - 1, top - 1, left + size + 1, top + size + 1, 0xFF000000);
-                MapRenderer.draw(g, map, left, top, size, size, x / 16, z / 16, 8, x, z, p.getYRot());
+                MapRenderer.draw(g, map, left, top, size, size, x / 16, z / 16, 8, x, z, p.getYRot(), mates, true);
                 MapSync.MapRoom room = currentRoom();
                 if (room != null) {
                     Component text = Component.translatable("endlessgenerationmap.map.depth", map.floor(), room.depth());
@@ -120,6 +131,7 @@ public final class ClientMap {
         @SubscribeEvent
         public static void loggedOut(ClientPlayerNetworkEvent.LoggingOut event) {
             set(new MapSync.MapPacket(0, java.util.List.of(), java.util.List.of()));
+            mates = java.util.List.of();
         }
     }
 }

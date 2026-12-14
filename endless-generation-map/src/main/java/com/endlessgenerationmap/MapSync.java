@@ -27,7 +27,7 @@ import java.util.function.Supplier;
  * behind the open doors of those rooms (drawn as "not explored yet").
  */
 public final class MapSync {
-    private static final String VERSION = "2";
+    private static final String VERSION = "3";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(EndlessGenerationMap.MOD_ID, "map"), () -> VERSION, VERSION::equals, VERSION::equals);
 
@@ -84,6 +84,67 @@ public final class MapSync {
         }
     }
 
+    /**
+     * A party member somewhere on the same floor: where they are, the way they face, and their place in the party
+     * ({@code slot}, which picks their colour, so every member sees the same colours).
+     */
+    public record Mate(String name, double x, double z, float yaw, int slot) {
+        /** Arrow and name colours, by place in the party (you are drawn white). */
+        public static final int[] COLOURS = {0xFF55FFFF, 0xFFFFDD44, 0xFFFF66CC, 0xFF66FF66, 0xFFFF8844, 0xFFAA88FF};
+
+        public static int colour(int slot) {
+            return COLOURS[Math.floorMod(slot, COLOURS.length)];
+        }
+    }
+
+    /** The other party members in the dungeon, sent a few times a second. */
+    public record MatesPacket(List<Mate> mates) {
+        static final MatesPacket EMPTY = new MatesPacket(List.of());
+
+        void encode(FriendlyByteBuf buf) {
+            buf.writeVarInt(mates.size());
+            for (Mate m : mates) {
+                buf.writeUtf(m.name, 64);
+                buf.writeDouble(m.x);
+                buf.writeDouble(m.z);
+                buf.writeFloat(m.yaw);
+                buf.writeVarInt(m.slot);
+            }
+        }
+
+        static MatesPacket decode(FriendlyByteBuf buf) {
+            int n = buf.readVarInt();
+            List<Mate> mates = new ArrayList<>(n);
+            for (int i = 0; i < n; i++)
+                mates.add(new Mate(buf.readUtf(64), buf.readDouble(), buf.readDouble(), buf.readFloat(), buf.readVarInt()));
+            return new MatesPacket(mates);
+        }
+
+        void handle(Supplier<NetworkEvent.Context> ctx) {
+            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.endlessgenerationmap.client.ClientMap.setMates(this));
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    /** Players who were last sent some mates, so an empty list is sent once when the last one leaves. */
+    private static final java.util.Set<UUID> HAD_MATES = new java.util.HashSet<>();
+
+    /** Sends the player where the other members of their run are, if they're in the dungeon too. */
+    public static void updateMates(ServerPlayer player, Run run) {
+        List<Mate> mates = new ArrayList<>();
+        int slot = 0;
+        for (UUID id : run.members) {
+            slot++;
+            if (id.equals(player.getUUID()) || !run.isActive(id)) continue;
+            ServerPlayer m = player.getServer().getPlayerList().getPlayer(id);
+            if (m == null || m.level() != player.level()) continue;
+            mates.add(new Mate(m.getGameProfile().getName(), m.getX(), m.getZ(), m.getYRot(), slot));
+        }
+        if (mates.isEmpty() && !HAD_MATES.remove(player.getUUID())) return;
+        if (!mates.isEmpty()) HAD_MATES.add(player.getUUID());
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new MatesPacket(mates));
+    }
+
     /** What was last sent to each player, so the map is only re-sent when it changes. */
     private static final Map<UUID, Long> LAST_SENT = new HashMap<>();
 
@@ -94,6 +155,11 @@ public final class MapSync {
                 .encoder(MapPacket::encode)
                 .decoder(MapPacket::decode)
                 .consumerMainThread(MapPacket::handle)
+                .add();
+        CHANNEL.messageBuilder(MatesPacket.class, 1, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(MatesPacket::encode)
+                .decoder(MatesPacket::decode)
+                .consumerMainThread(MatesPacket::handle)
                 .add();
     }
 
@@ -110,7 +176,9 @@ public final class MapSync {
     /** Clears the player's map (their run ended). */
     public static void clear(ServerPlayer player) {
         LAST_SENT.remove(player.getUUID());
+        HAD_MATES.remove(player.getUUID());
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), MapPacket.EMPTY);
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), MatesPacket.EMPTY);
     }
 
     /** Clears the player's map if they were sent one (their run has ended). */
@@ -120,6 +188,7 @@ public final class MapSync {
 
     public static void forget(UUID player) {
         LAST_SENT.remove(player);
+        HAD_MATES.remove(player);
     }
 
     static MapPacket build(Run run) {

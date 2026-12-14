@@ -18,10 +18,13 @@ public final class MapRenderer {
     /**
      * @param centreX,centreZ map position (in cells, fractional) drawn at the middle of the box
      * @param cell            size of one cell in GUI pixels
+     * @param mates           the other party members, drawn as coloured arrows with their names
+     * @param pinMates        keep mates who are off the edge on the edge (the minimap), pointing the way they face
      */
     public static void draw(GuiGraphics g, MapSync.MapPacket map, int left, int top, int width, int height,
                             double centreX, double centreZ, float cell,
-                            double playerX, double playerZ, float playerYaw) {
+                            double playerX, double playerZ, float playerYaw,
+                            java.util.List<MapSync.Mate> mates, boolean pinMates) {
         g.enableScissor(left, top, left + width, top + height);
         g.fill(left, top, left + width, top + height, BACKGROUND);
         double ox = left + width / 2.0 - centreX * cell;
@@ -66,7 +69,30 @@ public final class MapRenderer {
             g.fill(x0, z0, Math.max(x1, x0 + 1), Math.max(z1, z0 + 1), DOOR);
         }
 
-        // The player: an arrow pointing the way they face.
+        // Party members: an arrow in their colour, their name above it. Labels are smaller on the minimap.
+        net.minecraft.client.gui.Font font = net.minecraft.client.Minecraft.getInstance().font;
+        float textScale = pinMates ? 0.75f : 1f;
+        for (MapSync.Mate m : mates) {
+            double mx = ox + m.x() / 16 * cell, mz = oz + m.z() / 16 * cell;
+            if (pinMates) {
+                double[] at = com.endlessgenerationmap.EdgeClamp.clamp(mx, mz, left, top, left + width, top + height, 5);
+                mx = at[0];
+                mz = at[1];
+            }
+            int colour = MapSync.Mate.colour(m.slot());
+            g.pose().pushPose();
+            g.pose().translate(mx, mz, 0);
+            g.pose().pushPose();
+            g.pose().mulPose(Axis.ZP.rotationDegrees(m.yaw() - 180));
+            arrow(g, 0xFF000000, 1);
+            arrow(g, colour, 0);
+            g.pose().popPose();
+            g.pose().scale(textScale, textScale, 1);
+            g.drawString(font, m.name(), -font.width(m.name()) / 2, -font.lineHeight - 6, colour, true);
+            g.pose().popPose();
+        }
+
+        // The player: an arrow pointing the way they face, on top.
         double px = ox + playerX / 16 * cell, pz = oz + playerZ / 16 * cell;
         g.pose().pushPose();
         g.pose().translate(px, pz, 0);
