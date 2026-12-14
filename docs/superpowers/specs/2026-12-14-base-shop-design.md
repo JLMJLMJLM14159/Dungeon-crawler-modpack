@@ -60,8 +60,17 @@ Modular Item API (Truly Modular pricing).
 ### Selling
 - Sell tab: the player's sellable stacks (inventory, and Deep Pockets Safe storage when installed), each with its
   sale value. Click = sell 1, shift-click = sell the stack. Hotbar/armour/offhand items too, but not equipped curios.
-- Value = floor(price / 2 × durability left) per item, where durability left = (max − damage) / max for damageable
-  items, else 1. Enchantments and other NBT add nothing (and aren't lost: see undo).
+- Value = floor((price + enchantment value) / 2 × durability left) per item, where durability left =
+  (max − damage) / max for damageable items, else 1. So a Sharpness V sword at 1 durability still sells for ~0.
+  Other NBT adds nothing (and isn't lost: see undo).
+- Enchantment value = Σ over its enchantments of (price per level × level). Price per level comes from
+  `config/baseshop/enchant_prices.json` (per enchantment id); anything not listed uses a default by rarity
+  (draft: common $5, uncommon $10, rare $20, very rare $40 per level; treasure ×2; curses $0). Tuned in the review.
+- Enchanted books are priced the same way (book price + enchantments), durability 1.
+- Value grows in a straight line with level, so combining two books on an anvil (IV + IV → V) is always worth less
+  than the two books: no anvil loop. Levels above vanilla max (Max Enchanting) follow the same line.
+- Note: enchanting at a table turns XP and lapis into sellable value. That's money from play (like selling loot),
+  not a buy-craft-sell loop, since XP can't be bought.
 - Truly Modular items: price = Σ over modules of (module material cost × material's item price), then × durability.
 - Items with no price can't be sold (shown greyed with "No price").
 
@@ -98,7 +107,9 @@ Modular Item API (Truly Modular pricing).
 
 ## Calls left to the builder / made by me
 - Screen layout details, block model and texture.
-- Fuel not counted in smelting prices; enchantments add no value.
+- Fuel not counted in smelting prices.
+- Enchantment draft prices by rarity and the straight-line-per-level rule (user asked for enchantments to count,
+  at half like everything else, times durability).
 - Undo history of 20 sales; buy prices round up and sale values round down to the cent.
 - Balance commands other than plain `/balance` are ops-only.
 - "Sell anything" means anything with a price. Items with no price are listed in the report, and raw prices
