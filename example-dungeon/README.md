@@ -40,6 +40,7 @@ Rooms replace Endless Generation's built-in placeholder rooms (same file names) 
 - **Mob drops**: no junk. Rotten flesh, carrots and potatoes, spider eyes and wither skeleton skulls are gone; the rest of the vanilla drops stay. Every mob killed by a player also has a 10% chance of a **bonus drop**: iron, gold, an emerald or a diamond, about 2% an enchanted book, 1.5% a ring or charm and 1% crying obsidian. Mobs from a spawner (the nether room's blazes) and challenge-wave mobs never give a bonus. Vindicators also keep their emerald, 5% book and ~8% ring or charm. These tables replace the vanilla ones (`data/minecraft/loot_tables/entities/`), so they apply everywhere in the world.
 - **Chest loot** is mostly weapon materials: raw ores, ingots, sticks, leather, string, with diamonds and netherite scrap in the vault. **Crying obsidian** (for the Waystone): 25% of vault chests have 1-2, ore chests and barrels 8%, armory chests 6%, and every boss chest 1-2. All vanilla items, so they work with Truly Modular, Tetra or plain crafting.
 - **Rings and charms** (Mana Charms): about 55% of vault chests, 69% of boss chests, 40% of challenge chests, 30% of armory and nether chests, 15% of library chests and 12% of supply chests have one
+- **Seeker's Circlet** (Endless Generation Map 1.4.0+, which adds it): 10% of vault chests and 15% of challenge chests. Worn in the helmet slot it shows the boss room on the map, but gives no armour
   of the twenty, each as likely as the others.
 - **Boss chest**: once a floor's boss is dead, the far doorway of the boss arena opens into the exit room
   (`exit_portal`), with the crying obsidian way down in the middle and a **boss chest** (`chests/boss`): 4-6 rolls of
@@ -53,7 +54,7 @@ Rooms replace Endless Generation's built-in placeholder rooms (same file names) 
 - **No torches to find**, since they can't be placed in the dungeon: no chest, mob or starting kit gives them. You can
   still craft them.
 - **Enchanted books in chests**: armoury chests have a 25% chance of one, supply and rest chests 10%. The vault always has one enchanted at level 15-30 (treasure enchantments like Mending included), and sometimes a second at level 25-30.
-- **The mine** uses a room processor list (`worldgen/processor_list/rooms/room_mine.json`) that turns its 21 purple wool spots (about 1 in 3 of the tunnel's mineable blocks) into ore: iron 30%, gold 20%, coal and copper 15% each, diamond and emerald 10% each. Behind each ore is a lockbox, so with Deep Pockets 1.5.0+ the ore you mine is Safe (the plain stone isn't).
+- **The mine** uses a room processor list (`worldgen/processor_list/rooms/room_mine.json`) that turns its 21 purple wool spots (about 1 in 3 of the tunnel's mineable blocks) into ore: iron 30%, gold 20%, coal and copper 15% each, diamond and emerald 10% each. With Deep Pockets 1.7.0+ everything you mine in a run is Safe, ore included.
 - **With Locked Blocks**, the files make plain stone breakable and spawners breakable (`data/lockedblocks/tags/blocks/breakable.json`; ores are breakable already). Players mine the tunnel's stone walls and ceiling for ores, but behind them is deepslate, which stays locked, so they can't dig out. No other room uses plain stone.
 
 ```

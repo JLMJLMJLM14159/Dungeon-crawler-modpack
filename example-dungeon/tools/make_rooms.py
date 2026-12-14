@@ -257,10 +257,7 @@ def main():
     import random
     spots = [p for p in spots if p[0] not in supports and p[:1] + p[2:] != (6, 9)]
     for x, y, z in random.Random(7).sample(spots, 21):
-        mine.set(x, y, z, 'minecraft:purple_wool')
-        # A lockbox behind each ore (Deep Pockets 1.5.0): what a block touching a lockbox drops is Safe in a run.
-        behind = (x, 5, z) if y == 4 else (x, y, 5 if z == 6 else 10)
-        mine.set(*behind, 'deeppockets:lockbox')
+        mine.set(x, y, z, 'minecraft:purple_wool')   # ore you mine is Safe in a run (Deep Pockets 1.7.0)
     for x, z in ((4, 7), (8, 8), (12, 7)):                  # lanterns hang from the supports, above head height
         mine.set(x, 3, z, 'minecraft:lantern', {'hanging': 'true', 'waterlogged': 'false'})
     mine.add(6, 7, mob('zombie', 0.7, 'miner'))

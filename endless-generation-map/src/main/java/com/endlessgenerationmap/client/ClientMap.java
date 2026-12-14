@@ -42,6 +42,17 @@ public final class ClientMap {
         mates = packet.mates();
     }
 
+    private static com.endlessgenerationmap.BossHint boss;
+
+    public static void setBoss(MapSync.BossPacket packet) {
+        boss = packet.hint();
+    }
+
+    /** Where the boss room is (wearing the seeker's circlet), or null. */
+    public static com.endlessgenerationmap.BossHint boss() {
+        return boss;
+    }
+
     /** The other party members in the dungeon. */
     public static java.util.List<MapSync.Mate> mates() {
         return mates;
@@ -93,7 +104,7 @@ public final class ClientMap {
                 if (corner == ClientConfig.Corner.TOP_RIGHT) top += effectRows(p) * 26;
                 double x = p.getX(), z = p.getZ();
                 g.fill(left - 1, top - 1, left + size + 1, top + size + 1, 0xFF000000);
-                MapRenderer.draw(g, map, left, top, size, size, x / 16, z / 16, 8, x, z, p.getYRot(), mates, true);
+                MapRenderer.draw(g, map, left, top, size, size, x / 16, z / 16, 8, x, z, p.getYRot(), mates, boss, true);
                 MapSync.MapRoom room = currentRoom();
                 if (room != null) {
                     Component text = Component.translatable("endlessgenerationmap.map.depth", map.floor(), room.depth());
@@ -132,6 +143,7 @@ public final class ClientMap {
         public static void loggedOut(ClientPlayerNetworkEvent.LoggingOut event) {
             set(new MapSync.MapPacket(0, java.util.List.of(), java.util.List.of()));
             mates = java.util.List.of();
+            boss = null;
         }
     }
 }

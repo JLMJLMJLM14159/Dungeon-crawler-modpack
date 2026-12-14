@@ -9,6 +9,13 @@ An add-on for **Endless Generation**: a map of your dungeon run, drawn chunk by 
 - **Grey rooms** are ones behind an open door that you haven't entered yet.
 - **Open doorways** are the light gaps between rooms. Bricked-up doorways aren't shown.
 - **The white arrow** is you, pointing the way you face.
+- **Seeker's Circlet** (`endlessgenerationmap:seekers_circlet`): wear it in your helmet slot (right-click it, or put it
+  there) and the floor's boss room shows on the map and the minimap, marked with a skull and "Boss". It gives **no
+  armour**: you trade your helmet for it. Endless Generation only places the boss room once you get near the floor's
+  edge on its side; until then the marker says "Boss?" and sits at that edge, straight out from the start room, in the
+  boss room's direction. On the minimap the marker stays on the edge when it's off it. It turns up in 10% of
+  `exampledungeon:chests/vault` and 15% of `exampledungeon:chests/challenge` chests (change the chances or tables with
+  a datapack: `data/endlessgenerationmap/loot_modifiers/seekers_circlet.json`).
 - **Party members** each get their own coloured arrow with their name above it, on both the map and the minimap. If one is off the edge of the minimap, their arrow waits at the edge, on the side they are. Everyone in a party shares one map, so rooms any of you explore show up for all of you.
 - **Controls:** drag to move around, scroll to zoom. **Centre** jumps back to you, and M or Esc closes it.
 - **A minimap** sits in the top-right corner with the floor you are on and your depth (it moves down below any potion effect icons). Turn it off with the **Minimap** button on the map screen, or `showMinimap` in `config/endlessgenerationmap-client.toml`. In the same file, `minimapSize` sets its size, `minimapCorner` the corner (`TOP_LEFT`, `TOP_RIGHT`, `BOTTOM_LEFT` or `BOTTOM_RIGHT`) and `minimapOffsetX` / `minimapOffsetY` move it further in from the edges.

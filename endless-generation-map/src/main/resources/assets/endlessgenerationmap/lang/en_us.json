@@ -14,5 +14,8 @@
   "endlessgenerationmap.map.type.rest": "Rest",
   "endlessgenerationmap.map.type.boss": "Boss",
   "endlessgenerationmap.map.type.exit": "Way down",
-  "endlessgenerationmap.map.type.unexplored": "Not explored"
+  "endlessgenerationmap.map.type.unexplored": "Not explored",
+  "item.endlessgenerationmap.seekers_circlet": "Seeker's Circlet",
+  "item.endlessgenerationmap.seekers_circlet.tip": "Worn on the head: the boss room shows on your map",
+  "item.endlessgenerationmap.seekers_circlet.tip2": "Gives no armour"
 }

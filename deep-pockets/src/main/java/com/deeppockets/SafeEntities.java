@@ -41,7 +41,7 @@ public final class SafeEntities {
     /** Loaded owned entities, by owner (kept up to date as entities join and leave levels). */
     private static final Map<UUID, Set<Entity>> INDEX = new HashMap<>();
 
-    /** Blocks a lockbox touches broken by players in a run this tick: item entities that appear right there are what they mined. */
+    /** Blocks broken by players in a run this tick: item entities that appear right there are what they mined. */
     private record Break(ResourceKey<Level> level, BlockPos pos, UUID player, long time) {}
     private static final List<Break> BREAKS = new ArrayList<>();
 
@@ -75,8 +75,11 @@ public final class SafeEntities {
 
     @SubscribeEvent
     public static void onBreak(BlockEvent.BreakEvent e) {
-        if (!(e.getPlayer() instanceof ServerPlayer p) || !Runs.inRun(p) || !(e.getLevel() instanceof ServerLevel level)) return;
-        if (!Lockbox.touches(level, e.getPos())) return;   // only blocks a lockbox touches drop Safe items
+        if (!(e.getPlayer() instanceof ServerPlayer p) || !(e.getLevel() instanceof ServerLevel level)) return;
+        net.minecraft.world.level.block.entity.BlockEntity be = level.getBlockEntity(e.getPos());
+        boolean holdsItems = be instanceof net.minecraft.world.Container
+                || (be != null && be.getCapability(net.minecraftforge.common.capabilities.ForgeCapabilities.ITEM_HANDLER).isPresent());
+        if (!com.deeppockets.core.BlockDrops.safe(Runs.inRun(p), holdsItems)) return;
         long now = level.getGameTime();
         BREAKS.removeIf(b -> b.time() != now);
         BREAKS.add(new Break(level.dimension(), e.getPos().immutable(), p.getUUID(), now));

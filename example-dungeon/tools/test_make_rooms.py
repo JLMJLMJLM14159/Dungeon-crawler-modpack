@@ -96,20 +96,10 @@ class RoomsTest(unittest.TestCase):
         self.assertNotIn("room_f3_mine", built())
         self.assertFalse(os.path.exists(os.path.join(here, "room_f3_mine.json")))
 
-    def test_lockboxes_make_only_the_mine_ores_safe(self):
-        # Deep Pockets 1.6.0: a mined block touching a lockbox drops Safe items in a run (the challenge reward is a
-        # safe chest, placed by Endless Generation).
-        touching = lambda room, p: any((p[0] + dx, p[1] + dy, p[2] + dz) in room.blocks
-                                       and room.blocks[(p[0] + dx, p[1] + dy, p[2] + dz)][0] == "deeppockets:lockbox"
-                                       for dx, dy, dz in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)))
-        rooms = built()
-        self.assertEqual(find(rooms["loot_challenge"], "deeppockets:lockbox"), [])
-        mine = rooms["room_mine"]
-        for ore in find(mine, "minecraft:purple_wool"): self.assertTrue(touching(mine, ore), ore)
-        for stone in find(mine, "minecraft:stone"): self.assertFalse(touching(mine, stone), stone)
-        for name, room in rooms.items():
-            for kind in ("minecraft:chest", "minecraft:barrel", "minecraft:trapped_chest"):
-                for c in find(room, kind): self.assertFalse(touching(room, c), (name, c))
+    def test_no_lockboxes(self):
+        # Deep Pockets 1.7.0: every block mined in a run drops Safe items, so lockboxes do nothing any more.
+        for name, room in built().items():
+            self.assertEqual(find(room, "deeppockets:lockbox"), [], name)
 
     def test_challenge_room(self):
         r = built()["loot_challenge"]

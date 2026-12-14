@@ -59,7 +59,7 @@ public class DungeonMapScreen extends Screen {
         }
         int top = 30, bottom = height - 50;
         MapRenderer.draw(g, ClientMap.get(), 8, top, width - 16, bottom - top, centreX, centreZ, zoom, px, pz, p.getYRot(),
-                ClientMap.mates(), false);
+                ClientMap.mates(), ClientMap.boss(), false);
 
         g.drawCenteredString(font, title, width / 2, 8, 0xFFFFFF);
         MapSync.MapRoom room = ClientMap.currentRoom();

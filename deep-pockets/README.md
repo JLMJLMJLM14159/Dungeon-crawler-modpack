@@ -14,7 +14,7 @@ menu that has your inventory in it (your inventory, chests, crafting tables, fur
 
 ## Safe and Temporary (with Endless Generation)
 
-- During a dungeon run, everything you pick up or loot (chests, Lootr, Quick Loot) goes into **Temporary** (except what comes out of a safe chest).
+- During a dungeon run, everything you pick up or loot (chests, Lootr, Quick Loot) goes into **Temporary** (except what comes out of a safe chest, and what you mine).
 - Temporary items are **locked**: you can see them in the panel, but you can't take them out, put them on your
   hotbar, wear them, craft with them or shoot them until they're safe. Clicking a loot item in a dungeon chest puts
   it straight into Temporary.
@@ -29,15 +29,16 @@ menu that has your inventory in it (your inventory, chests, crafting tables, fur
   menu says so ("Safe Chest - all Safe"). Each player gets their own copy of the loot, like with Lootr,
   so a whole party can loot it. Give it a loot table like a chest: block entity data `{LootTable:"..."}` (fixed
   `Items` work too, and everyone gets a copy of those). Lootr leaves it alone. It can't be broken.
-- **Lockbox** (`deeppockets:lockbox`, placed by dungeon builders): a block touching a lockbox drops Safe items when you
-  mine it during a run. Anything else you find or mine in a run is Temporary. It can't be broken and does nothing on
-  its own. (Before 1.6.0 a chest touching a lockbox gave Safe loot; use a safe chest for that now.)
+- **Mining is Safe.** In a run, whatever a block drops when you break it (ore, stone, anything) is Safe, and stays
+  Safe while it lies on the ground (see below). Breaking a chest, barrel or other container doesn't make what's inside
+  it Safe. (Lockboxes did this for the blocks they touched before 1.7.0; `deeppockets:lockbox` now does nothing and is
+  only kept so rooms that have them still load.)
 - **Strongbox** (`deeppockets:strongbox`, placed by dungeon builders, for example in a rest room): right-click it
   during a run and everyone in your run gets their Temporary moved into Safe ("The strongbox keeps your finds safe.").
   Then the strongbox is gone. A run-mate who's offline gets it when they log back in, if the run is still going.
   Outside a run it does nothing ("Only works during a run").
 - **Safe stays Safe.** In a run, a Safe item you drop, a Safe arrow or trident you throw or shoot, and the drops of
-  blocks you mine next to a lockbox stay Safe while they lie in the world. Whoever picks one up gets it in their Safe. These items
+  blocks you mine stay Safe while they lie in the world. Whoever picks one up gets it in their Safe. These items
   don't stack on the ground with other people's items. If you die, give up or go down a floor, the ones still lying in loaded chunks come back
   to your Safe as they are. The mark lives on the dropped item in the world, not on the item, so it still stacks
   normally once picked up.

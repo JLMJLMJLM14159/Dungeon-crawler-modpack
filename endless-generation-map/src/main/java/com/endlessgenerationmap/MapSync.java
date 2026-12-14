@@ -27,7 +27,7 @@ import java.util.function.Supplier;
  * behind the open doors of those rooms (drawn as "not explored yet").
  */
 public final class MapSync {
-    private static final String VERSION = "3";
+    private static final String VERSION = "4";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(EndlessGenerationMap.MOD_ID, "map"), () -> VERSION, VERSION::equals, VERSION::equals);
 
@@ -126,6 +126,45 @@ public final class MapSync {
         }
     }
 
+    /** Where the boss room is, for a player wearing the seeker's circlet; {@code hint} null = nothing to show. */
+    public record BossPacket(BossHint hint) {
+        static final BossPacket NONE = new BossPacket(null);
+
+        void encode(FriendlyByteBuf buf) {
+            buf.writeBoolean(hint != null);
+            if (hint != null) hint.encode(buf);
+        }
+
+        static BossPacket decode(FriendlyByteBuf buf) {
+            return new BossPacket(buf.readBoolean() ? BossHint.decode(buf) : null);
+        }
+
+        void handle(Supplier<NetworkEvent.Context> ctx) {
+            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.endlessgenerationmap.client.ClientMap.setBoss(this));
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    /** What boss hint each player was last sent (absent = none). */
+    private static final Map<UUID, BossHint> LAST_BOSS = new HashMap<>();
+
+    /** The boss room for the player's run: the room once it's placed, a guess at the floor's edge before that. */
+    static BossHint bossHint(Run run) {
+        for (Run.PlacedRoom r : run.rooms)
+            if (r.boss) return BossHint.room(r.minCellX, r.minCellZ, r.cellsX, r.cellsZ);
+        return BossHint.estimate(run.startCellX(), run.startCellZ(), run.bossDirection.getStepX(),
+                run.bossDirection.getStepZ(), run.floorSize);
+    }
+
+    /** Sends the player where the boss room is while they wear the seeker's circlet (and nothing once they don't). */
+    public static void updateBoss(ServerPlayer player, Run run) {
+        BossHint hint = SeekersCirclet.worn(player) && run.isActive(player.getUUID()) ? bossHint(run) : null;
+        if (java.util.Objects.equals(hint, LAST_BOSS.get(player.getUUID()))) return;
+        if (hint == null) LAST_BOSS.remove(player.getUUID());
+        else LAST_BOSS.put(player.getUUID(), hint);
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new BossPacket(hint));
+    }
+
     /** Players who were last sent some mates, so an empty list is sent once when the last one leaves. */
     private static final java.util.Set<UUID> HAD_MATES = new java.util.HashSet<>();
 
@@ -161,6 +200,11 @@ public final class MapSync {
                 .decoder(MatesPacket::decode)
                 .consumerMainThread(MatesPacket::handle)
                 .add();
+        CHANNEL.messageBuilder(BossPacket.class, 2, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(BossPacket::encode)
+                .decoder(BossPacket::decode)
+                .consumerMainThread(BossPacket::handle)
+                .add();
     }
 
     /** Sends the map if anything on it changed since last time (or always, if {@code force}). */
@@ -177,8 +221,10 @@ public final class MapSync {
     public static void clear(ServerPlayer player) {
         LAST_SENT.remove(player.getUUID());
         HAD_MATES.remove(player.getUUID());
+        LAST_BOSS.remove(player.getUUID());
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), MapPacket.EMPTY);
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), MatesPacket.EMPTY);
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), BossPacket.NONE);
     }
 
     /** Clears the player's map if they were sent one (their run has ended). */
@@ -188,6 +234,7 @@ public final class MapSync {
 
     public static void forget(UUID player) {
         LAST_SENT.remove(player);
+        LAST_BOSS.remove(player);
         HAD_MATES.remove(player);
     }
 

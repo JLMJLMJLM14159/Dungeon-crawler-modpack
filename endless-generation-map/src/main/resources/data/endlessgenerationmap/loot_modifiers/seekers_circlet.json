@@ -1,0 +1,8 @@
+{
+  "type": "endlessgenerationmap:seekers_circlet",
+  "conditions": [],
+  "chances": {
+    "exampledungeon:chests/vault": 0.1,
+    "exampledungeon:chests/challenge": 0.15
+  }
+}

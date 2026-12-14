@@ -27,6 +27,7 @@ public final class ServerEvents {
             else {
                 MapSync.update(player, run, false);
                 MapSync.updateMates(player, run);
+                MapSync.updateBoss(player, run);
             }
         }
     }
