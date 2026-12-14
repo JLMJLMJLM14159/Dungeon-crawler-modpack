@@ -101,6 +101,20 @@ class RoomsTest(unittest.TestCase):
         for name, room in built().items():
             self.assertEqual(find(room, "deeppockets:lockbox"), [], name)
 
+    def test_exit_room_has_crafting_stations(self):
+        # After the boss fight: somewhere to smelt, craft and fix gear before going down.
+        r = built()["exit_portal"]
+        stations = ("minecraft:crafting_table", "minecraft:furnace", "minecraft:blast_furnace", "minecraft:smoker",
+                    "miapi:modular_work_bench", "minecraft:anvil", "minecraft:smithing_table", "minecraft:grindstone")
+        for name in stations:
+            spots = find(r, name)
+            self.assertEqual(len(spots), 1, name)
+            x, y, z = spots[0]
+            self.assertEqual(y, 1, name)
+            self.assertIn(x, (1, 14), name)               # against a side wall, clear of the gilded ring (5-10)
+            self.assertTrue(1 <= z <= 6, name)            # away from the doorway on the south wall
+        self.assertEqual(len(find(r, "minecraft:chest")), 1)
+
     def test_challenge_room(self):
         r = built()["loot_challenge"]
         self.assertEqual(len(find(r, "minecraft:polished_blackstone_pressure_plate")), 1)

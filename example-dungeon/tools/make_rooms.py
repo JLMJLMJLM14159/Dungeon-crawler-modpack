@@ -315,7 +315,7 @@ def main():
 
     # Exit room: built behind the boss arena once the boss is dead. Endless Generation puts the way down (crying
     # obsidian) on the middle 2x2 (blocks 7 and 8 each way), inside the 6-wide gilded ring whichever way the room is
-    # turned. The chest is the floor's boss reward.
+    # turned. The chest is the floor's boss reward, and there are crafting stations along the side walls.
     exit_room = Room(16, 16)
     exit_room.shell('minecraft:polished_blackstone_bricks', 'minecraft:red_nether_bricks', 'minecraft:nether_bricks')
     exit_room.door('s')
@@ -323,6 +323,18 @@ def main():
         for j in (5, 10):
             exit_room.set(i, 0, j, 'minecraft:gilded_blackstone'); exit_room.set(j, 0, i, 'minecraft:gilded_blackstone')
     exit_room.chest(7, 2, 'boss')
+    # Crafting stations along the side walls, for after the fight: crafting, smelting, and Truly Modular's workbench
+    # (without that mod its spot is just air).
+    west = [('minecraft:crafting_table', {}),
+            ('minecraft:furnace', {'facing': 'east', 'lit': 'false'}),
+            ('minecraft:blast_furnace', {'facing': 'east', 'lit': 'false'}),
+            ('minecraft:smoker', {'facing': 'east', 'lit': 'false'})]
+    east = [('miapi:modular_work_bench', {'facing': 'west'}),
+            ('minecraft:anvil', {'facing': 'north'}),
+            ('minecraft:smithing_table', {}),
+            ('minecraft:grindstone', {'face': 'floor', 'facing': 'north'})]
+    for z, (name, props) in enumerate(west, start=2): exit_room.set(1, 1, z, name, props)
+    for z, (name, props) in enumerate(east, start=2): exit_room.set(14, 1, z, name, props)
     exit_room.lights('minecraft:shroomlight'); exit_room.save('exit_portal')
 
     # ---- new rooms. A part f<N> in the name keeps a room off floors above N (Endless Generation 1.7.0+).
