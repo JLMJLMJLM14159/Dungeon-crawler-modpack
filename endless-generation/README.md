@@ -164,7 +164,7 @@ The type is the first part of the file name, before the first `_`. For example, 
 in the room. Stepping on the plate starts the waves: `challengeWaves` mobs (3, then 4, then 5), picked from
 `challengeMobs` (`"mob@first floor"`, so wither skeletons only from floor 3), scaled like other dungeon mobs. Kill each
 wave to get the next. Beat them all and the lodestone becomes a chest facing the plate, with loot table
-`challengeLootTable` (`exampledungeon:chests/challenge`); with Lootr everyone gets their own copy. If nobody in the run
+`challengeLootTable` (`exampledungeon:chests/challenge`). The chest is a `challengeChestBlock`: by default Deep Pockets' safe chest (green, loot inside is Safe, each player gets their own copy), or a plain chest without Deep Pockets (with Lootr, everyone still gets their own copy). If nobody in the run
 is within `challengeLeaveDistance` (24) blocks of the plate, the challenge is abandoned (the mobs stay) and can be
 started again. Each room can only be won once.
 

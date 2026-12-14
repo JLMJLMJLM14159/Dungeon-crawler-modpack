@@ -47,4 +47,14 @@ class ChallengeRulesTest {
         // challengeWaves = [] in the config: stepping on the plate does nothing (it used to crash the server)
         assertEquals(State.READY, ChallengeRules.next(State.READY, true, 0, true, 0));
     }
+
+    @Test void rewardChestIsTheConfiguredBlockWhenItExists() {
+        assertEquals("deeppockets:safe_chest", ChallengeRules.rewardChest("deeppockets:safe_chest", id -> true));
+    }
+
+    @Test void rewardChestFallsBackToAChest() {
+        assertEquals("minecraft:chest", ChallengeRules.rewardChest("deeppockets:safe_chest", id -> false));
+        assertEquals("minecraft:chest", ChallengeRules.rewardChest("", id -> true));
+        assertEquals("minecraft:chest", ChallengeRules.rewardChest("Not An Id!", id -> true));
+    }
 }

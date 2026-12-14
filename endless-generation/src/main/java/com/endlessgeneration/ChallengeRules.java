@@ -37,4 +37,11 @@ public final class ChallengeRules {
     public static boolean isChallengeName(String name) {
         return name.startsWith("room_challenge") || name.startsWith("loot_challenge");
     }
+
+    /** The block the reward chest is (config challengeChestBlock): a chest unless that names a block that exists. */
+    public static String rewardChest(String configured, java.util.function.Predicate<String> exists) {
+        String id = configured == null ? "" : configured.trim();
+        if (!id.matches("[a-z0-9_.-]+:[a-z0-9_./-]+") || !exists.test(id)) return "minecraft:chest";
+        return id;
+    }
 }

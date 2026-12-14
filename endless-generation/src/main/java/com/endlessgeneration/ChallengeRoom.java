@@ -14,10 +14,9 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 import java.util.ArrayList;
@@ -152,15 +151,31 @@ final class ChallengeRoom {
         return null;
     }
 
-    /** The marker becomes a chest facing the start block, filled from the reward loot table when it's opened. */
+    /**
+     * The marker becomes the reward chest (config challengeChestBlock) facing the start block, filled from the reward
+     * loot table when it's opened.
+     */
     private static void placeReward(ServerLevel level, Run.PlacedRoom room) {
         BlockPos pos = room.challengeMarker;
         if (pos == null) return;
         BlockPos start = room.challengeStart;
         Direction facing = Direction.getNearest(start.getX() - pos.getX(), 0, start.getZ() - pos.getZ());
         if (facing.getAxis().isVertical()) facing = Direction.SOUTH;
-        level.setBlock(pos, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, facing), Block.UPDATE_ALL);
-        RandomizableContainerBlockEntity.setLootTable(level, level.getRandom(), pos, rewardTable());
+        Block chest = block(ChallengeRules.rewardChest(Config.CHALLENGE_CHEST_BLOCK.get(), id -> block(id) != null));
+        BlockState state = chest.defaultBlockState();
+        if (state.hasProperty(BlockStateProperties.HORIZONTAL_FACING))
+            state = state.setValue(BlockStateProperties.HORIZONTAL_FACING, facing);
+        level.setBlock(pos, state, Block.UPDATE_ALL);
+        net.minecraft.world.level.block.entity.BlockEntity be = level.getBlockEntity(pos);
+        if (be instanceof RandomizableContainerBlockEntity) {
+            RandomizableContainerBlockEntity.setLootTable(level, level.getRandom(), pos, rewardTable());
+        } else if (be != null) {   // a modded chest: give it the loot table the way a chest's is saved
+            net.minecraft.nbt.CompoundTag tag = be.saveWithoutMetadata();
+            tag.putString("LootTable", rewardTable().toString());
+            tag.putLong("LootTableSeed", level.getRandom().nextLong());
+            be.load(tag);
+            be.setChanged();
+        }
     }
 
     private static void tell(List<ServerPlayer> players, Component message) {

@@ -4,7 +4,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
-/** When each player last right-clicked a reward chest (a lockbox touches it), by game tick. */
+/** When each player last right-clicked a reward chest (a safe chest), by game tick. */
 public final class RewardClicks {
     private final Map<UUID, Long> ticks = new HashMap<>();
 

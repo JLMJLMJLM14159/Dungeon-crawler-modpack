@@ -14,7 +14,7 @@ menu that has your inventory in it (your inventory, chests, crafting tables, fur
 
 ## Safe and Temporary (with Endless Generation)
 
-- During a dungeon run, everything you pick up or loot (chests, Lootr, Quick Loot) goes into **Temporary**.
+- During a dungeon run, everything you pick up or loot (chests, Lootr, Quick Loot) goes into **Temporary** (except what comes out of a safe chest).
 - Temporary items are **locked**: you can see them in the panel, but you can't take them out, put them on your
   hotbar, wear them, craft with them or shoot them until they're safe. Clicking a loot item in a dungeon chest puts
   it straight into Temporary.
@@ -24,10 +24,14 @@ menu that has your inventory in it (your inventory, chests, crafting tables, fur
 - **Go down to the next floor** (step on the way down after beating the boss) and Temporary moves into Safe: those
   items are yours for good. Loot from the boss room and its chest is included.
 - Outside the dungeon (or without Endless Generation installed) everything is Safe.
-- **Lockbox** (`deeppockets:lockbox`, placed by dungeon builders): what it touches is Safe during a run. A chest or
-  barrel (either half of a double chest) touching a lockbox gives Safe items, also when emptied with Quick Loot: a reward
-  you earned. A block touching a lockbox drops Safe items when you mine it. Anything else you find or mine in a run is
-  Temporary. It can't be broken and does nothing on its own.
+- **Safe chest** (`deeppockets:safe_chest`, placed by dungeon builders): a green chest with a gold padlock and green
+  sparkles. Everything in it is Safe, also during a run and also when emptied with Quick Loot: a reward you earned. The
+  menu says so ("Safe Chest - all Safe"). Each player gets their own copy of the loot, like with Lootr,
+  so a whole party can loot it. Give it a loot table like a chest: block entity data `{LootTable:"..."}` (fixed
+  `Items` work too, and everyone gets a copy of those). Lootr leaves it alone. It can't be broken.
+- **Lockbox** (`deeppockets:lockbox`, placed by dungeon builders): a block touching a lockbox drops Safe items when you
+  mine it during a run. Anything else you find or mine in a run is Temporary. It can't be broken and does nothing on
+  its own. (Before 1.6.0 a chest touching a lockbox gave Safe loot; use a safe chest for that now.)
 - **Strongbox** (`deeppockets:strongbox`, placed by dungeon builders, for example in a rest room): right-click it
   during a run and everyone in your run gets their Temporary moved into Safe ("The strongbox keeps your finds safe.").
   Then the strongbox is gone. A run-mate who's offline gets it when they log back in, if the run is still going.

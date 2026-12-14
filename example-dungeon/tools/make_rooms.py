@@ -450,7 +450,7 @@ def main():
     ov.lights('minecraft:shroomlight'); ov.save('loot_f4_obsidian')
 
     # Challenge room (every floor, as rare as a vault: the loot_ type): step on the pressure plate in the middle to
-    # start three waves of mobs (Endless Generation 1.16.0+). Beat them and the lodestone turns into the reward chest.
+    # start three waves of mobs (Endless Generation 1.16.0+). Beat them and the lodestone turns into the reward chest (a Deep Pockets safe chest: Safe loot, a copy each).
     ch = Room(16, 16)
     ch.shell('minecraft:polished_blackstone', 'minecraft:polished_blackstone_bricks', 'minecraft:polished_blackstone_bricks')
     ch.door('n')
@@ -458,7 +458,6 @@ def main():
         for j in (3, 12): ch.set(i, 0, j, 'minecraft:chiseled_polished_blackstone'); ch.set(j, 0, i, 'minecraft:chiseled_polished_blackstone')
     ch.set(7, 1, 7, 'minecraft:polished_blackstone_pressure_plate', {'powered': 'false'})
     ch.set(7, 1, 14, 'minecraft:lodestone')
-    ch.set(8, 1, 14, 'deeppockets:lockbox')   # Deep Pockets 1.5.0: the reward chest touching it gives Safe loot
     ch.lights(); ch.save('loot_challenge')
 
     # Nether fortress (floor 3+, as rare as a vault): a blaze spawner on a platform in a fenced lava moat. Breaking the

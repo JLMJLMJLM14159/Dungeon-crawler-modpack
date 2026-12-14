@@ -37,13 +37,25 @@ public final class DeepPockets {
     public static final RegistryObject<Item> LOCKBOX_ITEM = ITEMS.register("lockbox",
             () -> new BlockItem(LOCKBOX.get(), new Item.Properties()));
 
+    public static final RegistryObject<Block> SAFE_CHEST = BLOCKS.register("safe_chest",
+            () -> new SafeChest(BlockBehaviour.Properties.of().mapColor(MapColor.EMERALD).strength(-1.0F, 3600000.0F).sound(SoundType.METAL).noLootTable().noOcclusion()));
+    public static final RegistryObject<Item> SAFE_CHEST_ITEM = ITEMS.register("safe_chest",
+            () -> new BlockItem(SAFE_CHEST.get(), new Item.Properties()));
+    public static final DeferredRegister<net.minecraft.world.level.block.entity.BlockEntityType<?>> BLOCK_ENTITIES =
+            DeferredRegister.create(ForgeRegistries.BLOCK_ENTITY_TYPES, MOD_ID);
+    @SuppressWarnings("DataFlowIssue")
+    public static final RegistryObject<net.minecraft.world.level.block.entity.BlockEntityType<SafeChestBlockEntity>> SAFE_CHEST_BE =
+            BLOCK_ENTITIES.register("safe_chest", () -> net.minecraft.world.level.block.entity.BlockEntityType.Builder
+                    .of(SafeChestBlockEntity::new, SAFE_CHEST.get()).build(null));
+
     public DeepPockets() {
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
         net.minecraftforge.fml.ModLoadingContext.get().registerConfig(net.minecraftforge.fml.config.ModConfig.Type.COMMON, Config.SPEC);
         BLOCKS.register(modBus);
         ITEMS.register(modBus);
+        BLOCK_ENTITIES.register(modBus);
         modBus.addListener((BuildCreativeModeTabContentsEvent e) -> {
-            if (e.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) { e.accept(STRONGBOX_ITEM); e.accept(LOCKBOX_ITEM); }
+            if (e.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) { e.accept(STRONGBOX_ITEM); e.accept(LOCKBOX_ITEM); e.accept(SAFE_CHEST_ITEM); }
         });
         Net.register();
         MinecraftForge.EVENT_BUS.register(Events.class);

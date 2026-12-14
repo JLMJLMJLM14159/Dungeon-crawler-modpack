@@ -115,6 +115,11 @@ public final class Config {
             .comment("Challenge rooms: loot table of the reward chest.")
             .define("challengeLootTable", "exampledungeon:chests/challenge");
 
+    public static final ForgeConfigSpec.ConfigValue<String> CHALLENGE_CHEST_BLOCK = BUILDER
+            .comment("Challenge rooms: the block the reward chest is, e.g. deeppockets:safe_chest (Safe loot, a copy for each",
+                     "player). It gets the loot table above. A chest if the block doesn't exist.")
+            .define("challengeChestBlock", "deeppockets:safe_chest");
+
     public static final ForgeConfigSpec.ConfigValue<java.util.List<? extends Integer>> CHALLENGE_WAVES = BUILDER
             .comment("Challenge rooms: how many mobs come in each wave, in order.")
             .defineListAllowEmpty("challengeWaves", java.util.List.of(3, 4, 5), o -> o instanceof Integer i && i > 0);

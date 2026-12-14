@@ -10,6 +10,8 @@ straight into your inventory, without opening it.
 - Works with [Lootr](https://modrinth.com/mod/lootr): you get your own copy of the loot, exactly
   as if you had opened the chest (Lootr's advancements, stats, decay and refresh all still apply),
   and the chest or barrel shows as opened for you straight away. Lootr minecarts are not supported.
+- Other blocks that give each player their own loot (Deep Pockets' safe chest) work the same way. Mods and
+  datapacks can add such blocks to the block tag `quickloot:loot_through_menu`.
 - Items stack onto what you already carry first, then fill empty slots (hotbar first).
 - With [Deep Pockets](../deep-pockets) installed, the loot goes into its storage instead (Temporary during a dungeon run).
 - If not everything fits, the rest stays in the container and a message appears above

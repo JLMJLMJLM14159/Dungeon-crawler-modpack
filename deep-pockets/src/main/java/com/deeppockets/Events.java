@@ -73,13 +73,13 @@ public final class Events {
         if (e.getEntity() instanceof Player) e.getDrops().removeIf(item -> Marks.isMarked(item.getItem()));
     }
 
-    /** When each player last right-clicked a container a lockbox touches (a reward). */
+    /** When each player last right-clicked a safe chest (a reward). */
     static final com.deeppockets.core.RewardClicks REWARD_CLICKS = new com.deeppockets.core.RewardClicks();
 
     /** The menu each player has open from a reward chest (its container id). */
     private static final java.util.Map<java.util.UUID, Integer> REWARD_MENU = new java.util.HashMap<>();
 
-    /** Whether this open menu came from a reward chest (a lockbox touches it). */
+    /** Whether this open menu came from a reward chest (a safe chest). */
     public static boolean isRewardMenu(ServerPlayer p, net.minecraft.world.inventory.AbstractContainerMenu menu) {
         Integer id = REWARD_MENU.get(p.getUUID());
         return id != null && id == menu.containerId;
@@ -91,14 +91,13 @@ public final class Events {
     }
 
     /**
-     * Whether the clicked container is a reward (a lockbox touches it). First, and even when cancelled, since Quick
-     * Loot cancels the click it empties a chest with.
+     * Whether the clicked block is a reward (a safe chest). First, and even when cancelled, since Quick Loot cancels
+     * the click it empties a chest with.
      */
     @SubscribeEvent(priority = net.minecraftforge.eventbus.api.EventPriority.HIGHEST, receiveCanceled = true)
     public static void onRightClickBlock(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickBlock e) {
         if (!(e.getEntity() instanceof ServerPlayer p)) return;
-        boolean container = p.level().getBlockEntity(e.getPos()) instanceof net.minecraft.world.Container;
-        REWARD_CLICKS.clicked(p.getUUID(), p.level().getGameTime(), container && Lockbox.touches(p.level(), e.getPos()));
+        REWARD_CLICKS.clicked(p.getUUID(), p.level().getGameTime(), p.level().getBlockState(e.getPos()).is(DeepPockets.SAFE_CHEST.get()));
     }
 
     /** In a run, everything in a chest (or barrel, or anything like it) in the dungeon is what you found there. */

@@ -10,5 +10,9 @@
   "block.deeppockets.strongbox": "Strongbox",
   "deeppockets.strongbox.used": "The strongbox keeps your finds safe.",
   "deeppockets.strongbox.no_run": "Only works during a run",
-  "block.deeppockets.lockbox": "Lockbox"
+  "block.deeppockets.lockbox": "Lockbox",
+  "block.deeppockets.safe_chest": "Safe Chest",
+  "block.deeppockets.safe_chest.tip": "Everything inside is Safe, even during a run",
+  "block.deeppockets.safe_chest.tip2": "Each player gets their own loot",
+  "container.deeppockets.safe_chest": "Safe Chest - all Safe"
 }

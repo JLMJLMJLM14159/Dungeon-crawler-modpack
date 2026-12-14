@@ -52,6 +52,9 @@ public final class QuickLoot {
     /** Blocks that Quick Loot leaves alone (shift + right-click works as normal on them). */
     public static final TagKey<Block> IGNORED =
             TagKey.create(Registries.BLOCK, new ResourceLocation(MOD_ID, "ignored"));
+    /** Blocks that keep a copy of their loot for each player (like Lootr's): looted by opening them for the player. */
+    public static final TagKey<Block> THROUGH_MENU =
+            TagKey.create(Registries.BLOCK, new ResourceLocation(MOD_ID, "loot_through_menu"));
 
     private static final ForgeConfigSpec SPEC;
     private static final ForgeConfigSpec.BooleanValue EMPTY_HAND_ONLY;
@@ -86,7 +89,7 @@ public final class QuickLoot {
         // Runs on both sides so the client does not open the chest or place a block;
         // the actual moving of items only happens on the server.
         if (!(player instanceof ServerPlayer sp)) {
-            if (!isLootr(be) && findHandler(be, event.getFace()) == null) return;
+            if (!throughMenu(state, be) && findHandler(be, event.getFace()) == null) return;
             event.setCancellationResult(InteractionResult.SUCCESS);
             event.setCanceled(true);
             return;
@@ -99,7 +102,7 @@ public final class QuickLoot {
             return;
         }
 
-        if (isLootr(be)) {
+        if (throughMenu(state, be)) {
             event.setCancellationResult(InteractionResult.SUCCESS);
             event.setCanceled(true);
             lootThroughMenu(sp, level, state, be, event.getHitVec());
@@ -159,7 +162,8 @@ public final class QuickLoot {
     }
 
     /**
-     * Lootr keeps a separate copy of the loot for every player and hides it from other mods.
+     * Lootr (and blocks tagged quickloot:loot_through_menu) keep a separate copy of the loot for every player and
+     * hide it from other mods.
      * Let Lootr open this player's copy as it normally would (loot rolling, decay, refresh,
      * advancements, stats), take the items out of the opened menu, and close it again.
      */
@@ -191,7 +195,7 @@ public final class QuickLoot {
             if (!rest.isEmpty()) left = true;
         }
         sp.closeContainer();
-        refreshLootrLook(sp, be);
+        if (isLootr(be)) refreshLootrLook(sp, be);
         feedback(sp, level, be, state, moved, left);
     }
 
@@ -225,6 +229,10 @@ public final class QuickLoot {
             return s;
         }
         return ItemHandlerHelper.insertItemStacked(inv, stack, false);
+    }
+
+    private static boolean throughMenu(BlockState state, BlockEntity be) {
+        return isLootr(be) || state.is(THROUGH_MENU);
     }
 
     private static boolean isLootr(BlockEntity be) {

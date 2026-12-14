@@ -12,8 +12,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Placed by dungeon builders next to what should be Safe during a run: a chest or barrel touching a lockbox gives Safe
- * loot, and a block touching a lockbox drops Safe items when it's mined. It does nothing else and can't be broken.
+ * Placed by dungeon builders next to blocks that should drop Safe items when mined during a run. It does nothing else
+ * and can't be broken. (For Safe loot in a chest, use the safe chest.)
  */
 public final class Lockbox extends Block {
     public Lockbox(Properties props) { super(props); }
