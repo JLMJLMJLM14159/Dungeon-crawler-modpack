@@ -82,6 +82,7 @@ A void world with a small base at 0 100 0: crafting tables, Truly Modular workbe
 - Put it in the instance's `config` folder. Forced Template World then copies it for every new world.
 
 The Truly Modular workbench is a block from that mod. Without Truly Modular installed it's just missing from the base.
+The same goes for the [Base Shop](../base-shop) counter, four blocks south of spawn (1.0.32+).
 
 ## Changing it
 

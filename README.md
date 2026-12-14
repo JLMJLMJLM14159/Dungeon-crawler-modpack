@@ -31,6 +31,7 @@ at a time, with a boss at the end of each floor.
 | [`broken-weapon-icons`](broken-weapon-icons) | Broken weapons from Lukas' Weapon Leveling show the weapon with a crack, instead of a blank icon (client-only). |
 | [`deep-pockets`](deep-pockets) | The main inventory becomes a big storage (512 per slot) in two parts: Safe, and Temporary for what you find in a dungeon run, locked until you go down to the next floor; die or give up and you keep half of it (tools keep half their durability). Safe items stay Safe when dropped or thrown, a strongbox in rest rooms makes the party's finds Safe, and both parts are always sorted. |
 | [`dungeon-skills`](dungeon-skills) | Class skill trees (press K) on [Pufferfish's Skills](https://modrinth.com/mod/skills): a permanent Tank/Rogue and subclass pick with perks, and class and subclass trees that level up in each run and reset when it ends. Needs Pufferfish's Skills 0.19.2. |
+| [`base-shop`](base-shop) | A shop counter at the base: buy dungeon materials, sell anything for half its price (scaled by durability, enchantments count), undo recent sales, `/balance`. Prices come from the real recipes, so no recipe makes money. |
 
 Every folder has its own README with the details. All of them are Forge 1.20.1 mods (or data for them).
 

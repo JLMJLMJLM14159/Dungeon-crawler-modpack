@@ -1,0 +1,5 @@
+{
+  "type": "minecraft:block",
+  "pools": [{ "rolls": 1, "entries": [{ "type": "minecraft:item", "name": "baseshop:shop_counter" }],
+              "conditions": [{ "condition": "minecraft:survives_explosion" }] }]
+}
