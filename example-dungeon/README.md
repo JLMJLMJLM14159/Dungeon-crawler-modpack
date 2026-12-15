@@ -45,7 +45,7 @@ Rooms replace Endless Generation's built-in placeholder rooms (same file names) 
 | `room_f7_bastion` (2 chunks, 9 tall) | 7 | 2 piglin brutes, 3 piglins (they don't zombify) | nether chest, armory chest on a dais |
 | `room_f7_archive` (2 chunks, 9 tall) | 7 | 2 vindicators, evoker, illusioner | 2 library chests, vault chest; bookshelves on sculk, no shriekers |
 | `room_f10_end_ruin` (2×2 chunks, 9 tall) | 10 | 2 endermen, 2 shulkers, endermites | vault chest on an obsidian platform, supply chest, 2 ore barrels |
-| `loot_f10_treasury` | 10 (as rare as a vault) | piglin brute and 2 vindicator guards, sometimes an evoker | **treasury chest** (`chests/treasury`: diamonds, netherite, upgrade templates, totems, high-level books, 1-2 rings or charms with mostly gold, diamond or netherite bands), 2 ore barrels |
+| `loot_f10_treasury` | 10 (as rare as a vault) | piglin brute and 2 vindicator guards, sometimes an evoker | **treasury chest** (`chests/treasury`: diamonds, netherite, upgrade templates, high-level books, 1-2 rings or charms with mostly gold, diamond or netherite bands), 2 ore barrels |
 
 - **Mobs**: most mobs only turn up some of the time, and none appear in the rooms next to the start room. Each one rolls its equipment from a loot table when the room is built, so some carry a weapon and some don't. A weapon or armour piece has a 30% chance to drop (50% from vault guards) when you kill the mob, and it comes out damaged, so you can repair it in an anvil.
 - **Spiders and creepers** turn up all over the dungeon, so there's string for bows. A creeper's blast only breaks blocks players can break too (with Locked Blocks: the mine's stone and ore), so it can't blow holes in the dungeon.
