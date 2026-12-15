@@ -33,6 +33,7 @@ at a time, with a boss at the end of each floor.
 | [`dungeon-skills`](dungeon-skills) | Class skill trees (press K) on [Pufferfish's Skills](https://modrinth.com/mod/skills): a permanent Tank/Rogue and subclass pick with perks, and class and subclass trees that level up in each run and reset when it ends. Needs Pufferfish's Skills 0.19.2. |
 | [`base-shop`](base-shop) | A shop counter at the base: buy dungeon materials, sell anything for half its price (scaled by durability, enchantments count), undo recent sales, `/balance`. Prices come from the real recipes, so no recipe makes money. |
 | [`instant-stations`](instant-stations) | Furnaces, blast furnaces, smokers, brewing stands and campfires work like a crafting table: your own menu, everything done at once, leftover fuel kept in the block for you only. Several players can use one at once. |
+| [`personal-workbench`](personal-workbench) | Truly Modular's workbench gets one item slot per player: everyone who opens a table works on their own item, which comes back when they close it. Several players can use one table at once. |
 
 Every folder has its own README with the details. All of them are Forge 1.20.1 mods (or data for them).
 

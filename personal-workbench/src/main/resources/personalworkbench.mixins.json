@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.personalworkbench.mixin",
+  "plugin": "com.personalworkbench.mixin.Plugin",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": ["CraftingScreenHandlerMixin", "ModifyingSlotMixin", "WorkBenchEntityMixin"],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "refmap": "personalworkbench.refmap.json"
+}
