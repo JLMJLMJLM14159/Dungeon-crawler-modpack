@@ -60,6 +60,7 @@ A broken file or a mod recipe the shop can't read is skipped and logged; the ser
 ## Commands
 
 - `/balance`: your balance.
+- `/balance give <player> <dollars>`: gives some of your money to another player (anyone can use it).
 - `/balance <player>`, `/balance set <player> <dollars>`, `/balance add <player> <dollars>`: ops only.
 
 Endless Generation 1.18.0+, Deep Pockets 1.9.0+ and Truly Modular (Modular Item API 1.1.49+) are optional. Forge

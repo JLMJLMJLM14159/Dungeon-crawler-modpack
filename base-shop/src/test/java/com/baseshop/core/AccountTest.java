@@ -84,4 +84,39 @@ class AccountTest {
         a.add(-500);
         assertEquals(0, a.balance());
     }
+
+    @Test
+    void giveMovesMoneyBetweenAccounts() {
+        Account<String> from = new Account<>(500, 0, List.of());
+        Account<String> to = new Account<>(100, 0, List.of());
+        assertEquals(Status.OK, Account.give(from, to, 200));
+        assertEquals(300, from.balance());
+        assertEquals(300, to.balance());
+    }
+
+    @Test
+    void giveRefusesMoreThanYouHave() {
+        Account<String> from = new Account<>(100, 0, List.of());
+        Account<String> to = new Account<>();
+        assertEquals(Status.TOO_POOR, Account.give(from, to, 101));
+        assertEquals(100, from.balance());
+        assertEquals(0, to.balance());
+    }
+
+    @Test
+    void giveRefusesZeroOrNegative() {
+        Account<String> from = new Account<>(100, 0, List.of());
+        Account<String> to = new Account<>(100, 0, List.of());
+        assertEquals(Status.BAD_AMOUNT, Account.give(from, to, 0));
+        assertEquals(Status.BAD_AMOUNT, Account.give(from, to, -50));
+        assertEquals(100, from.balance());
+        assertEquals(100, to.balance());
+    }
+
+    @Test
+    void giveToYourselfDoesNothing() {
+        Account<String> a = new Account<>(100, 0, List.of());
+        assertEquals(Status.SAME_ACCOUNT, Account.give(a, a, 50));
+        assertEquals(100, a.balance());
+    }
 }

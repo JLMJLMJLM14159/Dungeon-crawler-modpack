@@ -10,7 +10,7 @@ public final class Account<S> {
 
     public record Sale<S>(long id, S stack, long cents) {}
 
-    public enum Status { OK, NOT_FOUND, TOO_POOR }
+    public enum Status { OK, NOT_FOUND, TOO_POOR, BAD_AMOUNT, SAME_ACCOUNT }
 
     public record UndoResult<S>(Status status, S stack) {}
 
@@ -38,6 +38,15 @@ public final class Account<S> {
         if (cents < 0 || cents > balance) return false;
         balance -= cents;
         return true;
+    }
+
+    /** Moves money from one account to another; nothing changes unless the giver has enough. */
+    public static <S> Status give(Account<S> from, Account<S> to, long cents) {
+        if (from == to) return Status.SAME_ACCOUNT;
+        if (cents <= 0) return Status.BAD_AMOUNT;
+        if (!from.spend(cents)) return Status.TOO_POOR;
+        to.add(cents);
+        return Status.OK;
     }
 
     public Sale<S> recordSale(S stack, long cents) {
