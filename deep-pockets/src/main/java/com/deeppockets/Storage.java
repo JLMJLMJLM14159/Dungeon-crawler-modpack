@@ -1,5 +1,6 @@
 package com.deeppockets;
 
+import net.minecraft.advancements.CriteriaTriggers;
 import com.deeppockets.core.Routes;
 import com.deeppockets.core.Routes.Section;
 import com.deeppockets.core.StackList;
@@ -53,9 +54,13 @@ public final class Storage {
 
     public static void store(ServerPlayer p, ItemStack s, Section section) {
         if (s.isEmpty()) return;
+        ItemStack got = s.copy();
         PocketsData.of(p).get(section).add(Marks.key(s), s.getCount());
         s.setCount(0);
         changed(p);
+        // Vanilla grants "get this item" advancements (Who is Cutting Onions?, Diamonds!...) and unlocks recipes when an
+        // item lands in the inventory. Storage is outside the inventory, so it says so itself.
+        CriteriaTriggers.INVENTORY_CHANGED.trigger(p, p.getInventory(), got);
     }
 
     /** Picked up, looted or given. Tops up matching stacks on the hotbar first, like vanilla; the rest is stored. */

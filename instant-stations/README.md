@@ -39,5 +39,5 @@ Install on server and client. No other mods needed.
 ./gradlew build
 ```
 
-The jar is `build/libs/instantstations-1.20.1-1.1.0.jar`. The cooking and brewing rules are plain Java with
+The jar is `build/libs/instantstations-1.20.1-1.1.1.jar`. The cooking and brewing rules are plain Java with
 JUnit tests (`./gradlew test`).

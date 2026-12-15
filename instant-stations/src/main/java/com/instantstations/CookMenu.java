@@ -202,6 +202,11 @@ public class CookMenu extends AbstractContainerMenu {
             super.onTake(p, s);
         }
 
+        /** A number key taking the output onto the hotbar counts like any other take. */
+        @Override protected void onSwapCraft(int n) {
+            removed += n;
+        }
+
         @Override protected void onQuickCraft(ItemStack s, int n) {
             removed += n;
             checkTakeAchievements(s);

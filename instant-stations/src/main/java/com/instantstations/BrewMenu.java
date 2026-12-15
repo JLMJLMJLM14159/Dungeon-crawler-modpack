@@ -14,7 +14,12 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.advancements.CriteriaTriggers;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.alchemy.Potion;
+import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraftforge.common.brewing.BrewingRecipeRegistry;
+import net.minecraftforge.event.ForgeEventFactory;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -28,6 +33,8 @@ public class BrewMenu extends AbstractContainerMenu {
     private final SimpleContainer items = new SimpleContainer(SIZE);
     private final DataSlot brews = DataSlot.standalone();
     private boolean working;
+    /** The potion each bottle slot's bottle was brewed into here (null: not brewed here), for the brewing triggers. */
+    private final Potion[] brewed = new Potion[3];
 
     public BrewMenu(int id, Inventory inv, FriendlyByteBuf buf) {
         this(id, inv, buf.readBlockPos());
@@ -38,7 +45,7 @@ public class BrewMenu extends AbstractContainerMenu {
         this.pos = pos;
         this.player = inv.player;
         int[][] bottles = {{56, 51}, {79, 58}, {102, 51}};
-        for (int i = 0; i < 3; i++) addSlot(new FilterSlot(items, i, bottles[i][0], bottles[i][1], BrewingRecipeRegistry::isValidInput, 1));
+        for (int i = 0; i < 3; i++) addSlot(new BottleSlot(i, bottles[i][0], bottles[i][1]));
         addSlot(new FilterSlot(items, INGREDIENT, 79, 17, BrewingRecipeRegistry::isValidIngredient, 64));
         addSlot(new FilterSlot(items, FUEL, 17, 17, s -> s.is(Items.BLAZE_POWDER), 64));
         for (int j = 0; j < 3; j++)
@@ -74,7 +81,11 @@ public class BrewMenu extends AbstractContainerMenu {
                     return out.isEmpty() ? null : ItemKey.of(out);
                 },
                 ItemKey.of(new ItemStack(Items.BLAZE_POWDER)));
-        for (int i = 0; i < 3; i++) set(i, ItemKey.toItem(r.bottles().get(i)));
+        for (int i = 0; i < 3; i++) {
+            Stack<ItemKey> b = r.bottles().get(i);
+            if (b != null && !b.equals(bottles.get(i))) brewed[i] = PotionUtils.getPotion(b.item().proto);
+            set(i, ItemKey.toItem(b));
+        }
         set(INGREDIENT, ItemKey.toItem(r.ingredient()));
         set(FUEL, ItemKey.toItem(r.fuel()));
         int used = ingredientBefore.getCount() - (r.ingredient() == null ? 0 : r.ingredient().count());
@@ -128,5 +139,32 @@ public class BrewMenu extends AbstractContainerMenu {
         if (s.getCount() == copy.getCount()) return ItemStack.EMPTY;
         slot.onTake(p, s);
         return copy;
+    }
+
+    /** A bottle slot. Taking out a bottle brewed here fires the brewing triggers, like vanilla's ("Local Brewery"). */
+    private class BottleSlot extends FilterSlot {
+        private final int i;
+
+        BottleSlot(int i, int x, int y) {
+            super(items, i, x, y, BrewingRecipeRegistry::isValidInput, 1);
+            this.i = i;
+        }
+
+        @Override public void setByPlayer(ItemStack s) {
+            // A bottle the player put in hasn't been brewed yet. (Picking one up also lands here, with an empty
+            // stack, just before onTake: that must keep the flag.)
+            if (!s.isEmpty()) brewed[i] = null;
+            super.setByPlayer(s);
+        }
+
+        @Override public void onTake(Player p, ItemStack s) {
+            Potion potion = brewed[i];
+            brewed[i] = null;
+            if (potion != null && p instanceof ServerPlayer sp) {
+                ForgeEventFactory.onPlayerBrewedPotion(sp, s);
+                CriteriaTriggers.BREWED_POTION.trigger(sp, potion);
+            }
+            super.onTake(p, s);
+        }
     }
 }

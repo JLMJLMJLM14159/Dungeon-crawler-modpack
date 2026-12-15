@@ -7,7 +7,7 @@ import net.minecraft.world.item.ItemStack;
 import java.util.function.Predicate;
 
 /** A slot that only takes what {@code accepts} allows, up to {@code max} items. */
-final class FilterSlot extends Slot {
+class FilterSlot extends Slot {
     private final Predicate<ItemStack> accepts;
     private final int max;
 
