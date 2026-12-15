@@ -73,6 +73,29 @@ public final class Config {
             .comment("Boss damage added per floor after the first, as a share of its normal damage. 0.15 = +15% a floor.")
             .defineInRange("bossDamagePerFloor", 0.15, 0, 100);
 
+    // ------------------------------------------------------------------ party size
+    public static final ForgeConfigSpec.DoubleValue SOLO_HEALTH = BUILDER
+            .comment("Party size: dungeon mob and boss health for one player, as a share (on top of the floor scaling).",
+                    "0.75 = a quarter less. Every member counts, downed or dead ones too.")
+            .defineInRange("soloHealth", 0.75, 0.01, 100);
+
+    public static final ForgeConfigSpec.DoubleValue HEALTH_PER_EXTRA_PLAYER = BUILDER
+            .comment("Health added for each player after the first. 0.35: 2 players 1.10, 3 players 1.45, 4 players 1.80.")
+            .defineInRange("healthPerExtraPlayer", 0.35, 0, 100);
+
+    public static final ForgeConfigSpec.DoubleValue SOLO_DAMAGE = BUILDER
+            .comment("Damage dungeon mobs and bosses deal to one player, as a share (on top of the floor scaling).")
+            .defineInRange("soloDamage", 0.75, 0.01, 100);
+
+    public static final ForgeConfigSpec.DoubleValue DAMAGE_PER_EXTRA_PLAYER = BUILDER
+            .comment("Damage added for each player after the first. 0.10: 2 players 0.85, 3 players 0.95, 4 players 1.05.")
+            .defineInRange("damagePerExtraPlayer", 0.10, 0, 100);
+
+    public static final ForgeConfigSpec.DoubleValue MOB_CHANCE_PER_EXTRA_PLAYER = BUILDER
+            .comment("A room mob that's only there some of the time is this much more likely per player after the first",
+                    "(0.25: a 40% mob is 50% with 2 players, 60% with 3). Never above certain; always-there mobs don't change.")
+            .defineInRange("mobChancePerExtraPlayer", 0.25, 0, 100);
+
     public static final ForgeConfigSpec.BooleanValue PROTECT_ROOMS = BUILDER
             .comment("If true, explosions and mobs (e.g. a wither) can't break blocks in the dungeon.")
             .define("protectRooms", true);

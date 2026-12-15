@@ -67,6 +67,19 @@ On a dedicated server, set `enable-command-block=true` in `server.properties`.
 - **Refills**: entering the dungeon, going down a floor and going home refill your health, hunger and (with Mana Bar)
   mana. Turn this off with `refillBetweenFloors = false`.
 
+### Party size (1.22.0+)
+
+Mobs and bosses are scaled for how many players are in the run, on top of the floor scaling. One player gets an
+easier dungeon than before: health and damage ×0.75 (`soloHealth`, `soloDamage`). Each extra player adds +0.35 to health
+and +0.10 to damage (`healthPerExtraPlayer`, `damagePerExtraPlayer`): 2 players 1.10 / 0.85, 3 players 1.45 / 0.95,
+4 players 1.80 / 1.05. Mobs that only turn up some of the time turn up more often: +25% of their chance per extra player
+(`mobChancePerExtraPlayer`), never above certain. Every member counts, downed or dead ones too. Each mob is scaled when
+it's made, so a player joining or leaving only changes mobs from then on. Arrows and other things a mob causes are
+scaled too. Minecraft caps health at 1024: a mob meant to have more (a big party's boss on a deep floor) takes
+less damage from each hit instead, so it's as tough as it should be. Mobs made by other mobs or by spawner blocks
+(vexes, slimes splitting, the nether room's blazes) aren't scaled. A run flagged `Run.countAsOnePlayer` counts as one
+player; it's for the coming competitive mode and has to be set before the run's first rooms are built.
+
 ### Waystone (checkpoints)
 
 A **Waystone** is crafted from a nether star (each floor's wither drops one) in the middle, 4 diamond blocks on the
