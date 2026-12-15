@@ -66,19 +66,9 @@
           "quality": 2
         },
         {
-          "type": "minecraft:item",
-          "name": "minecraft:book",
-          "weight": 5,
-          "functions": [
-            {
-              "function": "minecraft:enchant_with_levels",
-              "levels": {
-                "min": 20,
-                "max": 30
-              },
-              "treasure": true
-            }
-          ]
+          "type": "minecraft:loot_table",
+          "name": "exampledungeon:books/high_level",
+          "weight": 5
         },
         {
           "type": "minecraft:item",

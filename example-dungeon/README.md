@@ -45,7 +45,7 @@ Rooms replace Endless Generation's built-in placeholder rooms (same file names) 
 - **Boss chest**: once a floor's boss is dead, the far doorway of the boss arena opens into the exit room
   (`exit_portal`), with the crying obsidian way down in the middle and a **boss chest** (`chests/boss`): 4-6 rolls of
   diamonds, emeralds, gold and iron blocks, netherite scrap, ancient debris, golden apples and bottles o' enchanting,
-  an enchanted book at level 25-30, crying obsidian, a 69% chance of a ring or charm and a 30% chance of a **netherite
+  a high-level enchanted book, crying obsidian, a 69% chance of a ring or charm and a 30% chance of a **netherite
   upgrade smithing template** (vault chests have one now and then too). Truly Modular armour can't be upgraded to
   netherite at its workbench, so the template is the way to do it at a smithing table.
 - **Better loot deeper down**: Endless Generation 1.11.0 gives players +1 Luck per floor after the first, and the
@@ -53,7 +53,8 @@ Rooms replace Endless Generation's built-in placeholder rooms (same file names) 
   often the deeper you are, and cobblestone, stone swords and coal less often.
 - **No torches to find**, since they can't be placed in the dungeon: no chest, mob or starting kit gives them. You can
   still craft them.
-- **Enchanted books in chests**: armoury chests have a 25% chance of one, supply and rest chests 10%. The vault always has one enchanted at level 15-30 (treasure enchantments like Mending included), and sometimes a second at level 25-30.
+- **Enchanted books in chests**: armoury chests have a 25% chance of one, supply and rest chests 10%. The vault always has a high-level book, and sometimes a second; boss and challenge chests can have one too. A high-level book (`books/high_level.json`) is one useful enchantment at its maximum level (Sharpness V, Protection IV, Mending and so on).
+- **No useless enchantments**: no book, from a chest or a mob, ever has Lure, Luck of the Sea, Impaling, Riptide, Loyalty, Channeling, Respiration, Aqua Affinity, Depth Strider, Frost Walker or a curse.
 - **The mine** uses a room processor list (`worldgen/processor_list/rooms/room_mine.json`) that turns its 21 purple wool spots (about 1 in 3 of the tunnel's mineable blocks) into ore: iron 30%, gold 20%, coal and copper 15% each, diamond and emerald 10% each. With Deep Pockets 1.7.0+ everything you mine in a run is Safe, ore included.
 - **With Locked Blocks**, the files make plain stone breakable and spawners breakable (`data/lockedblocks/tags/blocks/breakable.json`; ores are breakable already). Players mine the tunnel's stone walls and ceiling for ores, but behind them is deepslate, which stays locked, so they can't dig out. No other room uses plain stone.
 
@@ -89,7 +90,7 @@ The same goes for the [Base Shop](../base-shop) counter, four blocks south of sp
 - **Loot and equipment**: edit the JSON files. `/reload` picks up loot table changes.
 - **Rooms**: `tools/make_rooms.py` writes all the room files. Edit it and run `python3 tools/make_rooms.py` (no extra Python packages needed). Or load a room in game with a structure block, change it and save it again; see the Endless Generation README.
 - **Rooms for deeper floors**: put `f` and the floor number after the type in the file name (`room_f3_forge`). In `make_rooms.py` that's just the name passed to `save`.
-- **Library chests** (`chests/library.json`): paper, books, feathers, ink, sometimes an enchanted book.
+- **Library chests** (`chests/library.json`): paper, books, feathers, sometimes an enchanted book (no ink sacs or candles).
 - **Mob settings** live in each mob's data: `ForgeData:{endlessgeneration:{chance, min_depth, equipment, drop_chance}}`. See "Mobs" in the Endless Generation README.
 
 After changing the files, copy the `kubejs` folder into the instance folder. Loot table changes need `/reload`; room and processor list changes need the world to be reopened.

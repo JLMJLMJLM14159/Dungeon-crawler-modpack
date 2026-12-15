@@ -54,7 +54,71 @@ def chance(table, item):
     return 0
 
 
+USELESS_ENCHANTS = {"minecraft:" + e for e in ("lure", "luck_of_the_sea", "impaling", "riptide", "loyalty", "channeling",
+                                               "respiration", "aqua_affinity", "depth_strider", "frost_walker",
+                                               "binding_curse", "vanishing_curse")}
+
+
+def item_entries(node):
+    """Every item entry anywhere in a loot table."""
+    out = []
+    if isinstance(node, dict):
+        if node.get("type") == "minecraft:item":
+            out.append(node)
+        for v in node.values():
+            out += item_entries(v)
+    elif isinstance(node, list):
+        for v in node:
+            out += item_entries(v)
+    return out
+
+
+def all_tables():
+    return glob.glob(os.path.join(DATA, "*", "loot_tables", "**", "*.json"), recursive=True)
+
+
 class LootTest(unittest.TestCase):
+    def test_no_candles_or_ink_sacs(self):
+        for path in all_tables():
+            names = all_names(load(path))
+            self.assertNotIn("minecraft:ink_sac", names, path)
+            self.assertFalse(any(n.endswith("candle") for n in names), path)
+
+    def test_books_never_get_useless_enchantments(self):
+        for path in all_tables():
+            for e in item_entries(load(path)):
+                if e["name"] not in ("minecraft:book", "minecraft:enchanted_book"):
+                    continue
+                for f in e.get("functions", []):
+                    fn = f["function"]
+                    # enchant_with_levels can't be limited, so books mustn't use it
+                    self.assertNotEqual("minecraft:enchant_with_levels", fn, path)
+                    if fn == "minecraft:enchant_randomly":
+                        self.assertIn("enchantments", f, path)
+                        self.assertFalse(set(f["enchantments"]) & USELESS_ENCHANTS, path)
+                    if fn == "minecraft:set_enchantments":
+                        self.assertFalse(set(f["enchantments"]) & USELESS_ENCHANTS, path)
+
+    def test_high_level_books_are_one_max_level_useful_enchantment(self):
+        t = load(os.path.join(DATA, "exampledungeon", "loot_tables", "books", "high_level.json"))
+        entries = t["pools"][0]["entries"]
+        got = {}
+        for e in entries:
+            self.assertEqual("minecraft:book", e["name"])
+            [f] = e["functions"]
+            self.assertEqual("minecraft:set_enchantments", f["function"])
+            got.update(f["enchantments"])
+        self.assertEqual(25, len(got))
+        self.assertEqual(5, got["minecraft:sharpness"])
+        self.assertEqual(1, got["minecraft:mending"])
+        self.assertFalse(set(got) & USELESS_ENCHANTS)
+
+    def test_boss_vault_and_challenge_still_give_high_level_books(self):
+        for name in ("boss", "vault", "challenge"):
+            refs = [e for p in chest(name)["pools"] for e in p["entries"]
+                    if e.get("type") == "minecraft:loot_table" and e.get("name") == "exampledungeon:books/high_level"]
+            self.assertTrue(refs, name)
+
     def test_no_table_names_the_removed_leap_ring(self):
         for path in glob.glob(os.path.join(DATA, "*", "loot_tables", "**", "*.json"), recursive=True):
             self.assertNotIn("manacharms:leap_ring", all_names(load(path)), path)
