@@ -9,6 +9,11 @@ public final class Checkpoints {
         return floor > Math.max(1, checkpoint);
     }
 
+    /** The world's checkpoint from a save made when every player had their own: the deepest of them (0 = none). */
+    public static int fromOldPerPlayer(java.util.Collection<Integer> perPlayer) {
+        return perPlayer.stream().mapToInt(Integer::intValue).max().orElse(0);
+    }
+
     /** The floor a new run starts on. 0 = no checkpoint saved. */
     public static int startFloor(int checkpoint) {
         return Math.max(1, checkpoint);

@@ -63,16 +63,18 @@ On a dedicated server, set `enable-command-block=true` in `server.properties`.
   (`bossHealthFloor1`, `bossHealthPerFloor`), and half their normal damage on floor 1, +15% a floor
   (`bossDamageFloor1`, `bossDamagePerFloor`). A floor 1 wither has about 105 health instead of 300.
 - Depth (shown in messages and on the map) counts from the current floor's start room.
-- **Dying ends the run.** The next run starts again on floor 1, or on your checkpoint floor (see Waystone).
+- **Dying ends the run.** The next run starts again on floor 1, or on the world's checkpoint floor (see Waystone).
 - **Refills**: entering the dungeon, going down a floor and going home refill your health, hunger and (with Mana Bar)
   mana. Turn this off with `refillBetweenFloors = false`.
 
 ### Waystone (checkpoints)
 
 A **Waystone** is crafted from a nether star (each floor's wither drops one) in the middle, 4 diamond blocks on the
-sides and 4 crying obsidian in the corners. Right-click it in the dungeon on a floor deeper than your checkpoint: it's
-used up, and from then on your runs start on that floor, at that floor's difficulty. It does nothing (and isn't used
-up) on floor 1, outside a run, or on a floor no deeper than your checkpoint.
+sides and 4 crying obsidian in the corners. Right-click it in the dungeon on a floor deeper than the checkpoint: it's
+used up, and from then on **every run in the world** (anyone's, solo or party) starts on that floor, at that floor's
+difficulty. There is one checkpoint for the whole world, and everyone online is told when it moves. It does nothing
+(and isn't used up) on floor 1, outside a run, or on a floor no deeper than the checkpoint. (Before 1.20.0 each player
+had their own; an older world keeps the deepest of them.)
 - **Where floors are built:** each player has two areas of the dungeon dimension, 16,384 blocks apart. Floors take
   turns between them. When you go down, the next floor is built fresh in the other area and the floor you left is
   wiped back to air in the background, so the dimension never fills up with old floors. (The dimension can't be
@@ -102,8 +104,8 @@ public address your friends can join from anywhere). Nobody needs cheats for the
 | `/party disband` | Leader only. Ends the party. A run that's going on carries on. |
 
 - **The party starts the run together** from the start pad (everyone on it, or half or more for 30 seconds), and it
-  **brings in every member** who is online and not in a run of their own. The run starts on the leader's
-  checkpoint floor if the leader is on the pad, otherwise on the checkpoint of whoever is.
+  **brings in every member** who is online and not in a run of their own. The run starts on the world's
+  checkpoint floor.
 - **The party shares one dungeon**: the same rooms, the same boss and the same way down. The boss room's pad and
   the way down take the whole party at once (see Pads above).
 - **No friendly fire**: party members can't hurt each other, with hits, arrows and other projectiles, or magic (such
@@ -119,7 +121,7 @@ public address your friends can join from anywhere). Nobody needs cheats for the
   the boss: you can't fly around on your own, and **sneak** switches to the next teammate still playing. When they go down, you come back on the new floor (with what you were carrying, unless an inventory add-on
   takes some of it away), in your old game mode and refilled.
 - **The run ends** when everyone in it is dead, has used `/give-up` or has left. `/give-up` only takes *you* out.
-- **A Waystone** used in a party run sets the checkpoint of everyone in the run.
+- **A Waystone** sets the checkpoint for the whole world, party or not.
 - Leaving the game mid-run is fine: when you come back you rejoin the party on the floor it's on now.
 
 ### For add-on makers

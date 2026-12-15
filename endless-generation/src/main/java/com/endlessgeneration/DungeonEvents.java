@@ -177,7 +177,7 @@ public final class DungeonEvents {
         everyone.add(player);
         everyone.addAll(others);
         DungeonRunEvent.Starting starting = new DungeonRunEvent.Starting(player,
-                Checkpoints.startFloor(data.checkpoint(player.getUUID())), everyone);
+                Checkpoints.startFloor(data.checkpoint()), everyone);
         if (MinecraftForge.EVENT_BUS.post(starting)) {
             Component why = starting.getMessage() != null ? starting.getMessage()
                     : Component.translatable("endlessgeneration.start.refused");
@@ -199,7 +199,7 @@ public final class DungeonEvents {
         long tClear = System.nanoTime();
 
         Run run = new Run(player.getUUID(), slot, dungeon.getRandom().nextLong());
-        run.beginFloor(Checkpoints.startFloor(data.checkpoint(player.getUUID())), area, run.seed);
+        run.beginFloor(Checkpoints.startFloor(data.checkpoint()), area, run.seed);
         BlockPos spawn;
         try {
             spawn = Planner.startRun(dungeon, run, library);

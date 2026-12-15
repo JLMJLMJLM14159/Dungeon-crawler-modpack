@@ -37,7 +37,8 @@ public final class DungeonData extends SavedData {
     /** Players whose run ended while they were offline: tell them next time they join. */
     public final Set<UUID> endedWhileAway = new HashSet<>();
     /** Each player's checkpoint floor (set with a Waystone). Missing = none: runs start on floor 1. */
-    public final Map<UUID, Integer> checkpoints = new HashMap<>();
+    /** The checkpoint floor (set with a Waystone), one for the whole world. 0 = none. */
+    public int checkpoint;
     /** Game modes to give back to players who were spectating (dead, in a party run) when the run ended while they were offline. */
     public final Map<UUID, String> restoreModes = new HashMap<>();
     /** Parties (see /party). */
@@ -53,8 +54,8 @@ public final class DungeonData extends SavedData {
         return runs.get(player);
     }
 
-    public int checkpoint(UUID player) {
-        return checkpoints.getOrDefault(player, 0);
+    public int checkpoint() {
+        return checkpoint;
     }
 
     /**
@@ -108,9 +109,7 @@ public final class DungeonData extends SavedData {
             away.add(a);
         }
         tag.put("endedWhileAway", away);
-        CompoundTag cps = new CompoundTag();
-        checkpoints.forEach((id, floor) -> cps.putInt(id.toString(), floor));
-        tag.put("checkpoints", cps);
+        tag.putInt("worldCheckpoint", checkpoint);
         ListTag partyList = new ListTag();
         for (List<UUID> members : parties.toLists()) {
             ListTag ms = new ListTag();
@@ -145,8 +144,12 @@ public final class DungeonData extends SavedData {
         for (Tag t : tag.getList("endedWhileAway", Tag.TAG_COMPOUND)) {
             data.endedWhileAway.add(((CompoundTag) t).getUUID("id"));
         }
-        CompoundTag cps = tag.getCompound("checkpoints");
-        for (String key : cps.getAllKeys()) data.checkpoints.put(UUID.fromString(key), cps.getInt(key));
+        if (tag.contains("worldCheckpoint")) data.checkpoint = tag.getInt("worldCheckpoint");
+        else {
+            // Saved before checkpoints were for the whole world: keep the deepest player checkpoint.
+            CompoundTag cps = tag.getCompound("checkpoints");
+            data.checkpoint = Checkpoints.fromOldPerPlayer(cps.getAllKeys().stream().map(cps::getInt).toList());
+        }
         List<List<UUID>> partyLists = new java.util.ArrayList<>();
         for (Tag p : tag.getList("parties", Tag.TAG_LIST)) {
             List<UUID> ms = new java.util.ArrayList<>();

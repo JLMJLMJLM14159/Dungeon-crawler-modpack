@@ -22,4 +22,10 @@ class CheckpointsTest {
         assertEquals(1, Checkpoints.startFloor(1));
         assertEquals(4, Checkpoints.startFloor(4));
     }
+
+    @Test
+    void oldPerPlayerCheckpointsBecomeTheDeepestOne() {
+        assertEquals(0, Checkpoints.fromOldPerPlayer(java.util.List.of()));
+        assertEquals(5, Checkpoints.fromOldPerPlayer(java.util.List.of(3, 5, 2)));
+    }
 }
