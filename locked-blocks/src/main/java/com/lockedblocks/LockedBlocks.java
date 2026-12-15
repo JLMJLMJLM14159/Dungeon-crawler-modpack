@@ -52,7 +52,7 @@ public final class LockedBlocks {
     // ------------------------------------------------------------------ config (serverconfig/lockedblocks-server.toml)
 
     static final ForgeConfigSpec SPEC;
-    static final ForgeConfigSpec.BooleanValue ENABLED, CREATIVE_BYPASS, PROTECT_FROM_EXPLOSIONS, PROTECT_FROM_MOBS;
+    static final ForgeConfigSpec.BooleanValue ENABLED, CREATIVE_BYPASS, PROTECT_FROM_EXPLOSIONS, PROTECT_FROM_MOBS, PROTECT_FROM_FIRE;
     static final ForgeConfigSpec.ConfigValue<List<? extends String>> DIMENSIONS;
 
     static {
@@ -64,6 +64,8 @@ public final class LockedBlocks {
         PROTECT_FROM_EXPLOSIONS = b.comment("Explosions only destroy breakable blocks.").define("protectFromExplosions", true);
         PROTECT_FROM_MOBS = b.comment("Mobs (endermen, withers, ravagers...) can't break or place locked blocks, and farmland can't be trampled.")
                 .define("protectFromMobs", true);
+        PROTECT_FROM_FIRE = b.comment("Fire can't burn locked blocks away (it still burns on top of them and goes out).")
+                .define("protectFromFire", true);
         SPEC = b.build();
     }
 
@@ -84,6 +86,11 @@ public final class LockedBlocks {
 
     static boolean exempt(Entity entity) {
         return entity instanceof Player p && p.isCreative() && CREATIVE_BYPASS.get();
+    }
+
+    /** Whether fire may burn away the block at {@code pos} (or set it alight, for TNT). */
+    public static boolean fireMayBurn(Level level, BlockPos pos) {
+        return !active(level) || !PROTECT_FROM_FIRE.get() || canBreak(level.getBlockState(pos));
     }
 
     static boolean canBreak(BlockState state) {
