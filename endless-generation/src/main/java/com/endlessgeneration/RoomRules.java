@@ -26,9 +26,34 @@ public final class RoomRules {
         return 1;
     }
 
+    /**
+     * The last floor a room can appear on, from its file name: a part {@code to<N>} after the type,
+     * e.g. {@code room_to8_crypt} = floors up to 8. No such part (or to0) = no last floor.
+     */
+    public static int maxFloor(String name) {
+        String[] parts = name.split("_");
+        for (int i = 1; i < parts.length; i++) {
+            String p = parts[i];
+            if (p.length() >= 3 && p.startsWith("to") && p.substring(2).chars().allMatch(Character::isDigit)) {
+                try {
+                    int floor = Integer.parseInt(p.substring(2));
+                    if (floor >= 1) return floor;
+                } catch (NumberFormatException ignored) {
+                    // too many digits: not a floor tag
+                }
+            }
+        }
+        return Integer.MAX_VALUE;
+    }
+
     /** Whether a room whose first floor is {@code minFloor} may be used on {@code floor}. */
     public static boolean allowedOn(int minFloor, int floor) {
-        return floor >= minFloor;
+        return allowedOn(minFloor, Integer.MAX_VALUE, floor);
+    }
+
+    /** Whether a room for floors {@code minFloor} to {@code maxFloor} may be used on {@code floor}. */
+    public static boolean allowedOn(int minFloor, int maxFloor, int floor) {
+        return floor >= minFloor && floor <= maxFloor;
     }
 
     /**
@@ -37,8 +62,14 @@ public final class RoomRules {
      */
     public static int weight(String type, int minFloor, int depth, int floor, int roomsSinceRest,
                              boolean deadEndAllowed, boolean isDeadEnd) {
+        return weight(type, minFloor, Integer.MAX_VALUE, depth, floor, roomsSinceRest, deadEndAllowed, isDeadEnd);
+    }
+
+    /** As above, for a room that stops appearing after {@code maxFloor}. */
+    public static int weight(String type, int minFloor, int maxFloor, int depth, int floor, int roomsSinceRest,
+                             boolean deadEndAllowed, boolean isDeadEnd) {
         if (isDeadEnd && !deadEndAllowed) return 0;
-        if (!allowedOn(minFloor, floor)) return 0;                   // a deeper floor's room
+        if (!allowedOn(minFloor, maxFloor, floor)) return 0;                   // a deeper floor's room
         return switch (type) {
             case "start" -> 0;                                       // only ever used for the first room
             case "corridor" -> 50;

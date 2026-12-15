@@ -51,15 +51,20 @@ def write_nbt(path, root):
 # --- mobs ---------------------------------------------------------------
 EQ = 'exampledungeon:equipment/'
 
-def mob(kind, chance=1.0, equipment=None, drop=0.3, min_depth=2):
+def mob(kind, chance=1.0, equipment=None, drop=0.3, min_depth=2, extra=None):
     """A mob saved in a room. These settings are read by Endless Generation when the room is built.
-    min_depth=2 keeps mobs out of the rooms right next to the start room."""
+    min_depth=2 keeps mobs out of the rooms right next to the start room. extra = more entity NBT."""
     settings = {'chance': Float(chance), 'min_depth': Int(min_depth)}
     if equipment:
         settings['equipment'] = EQ + equipment
         settings['drop_chance'] = Float(drop)
-    return {'id': 'minecraft:' + kind, 'PersistenceRequired': Byte(1), 'CanPickUpLoot': Byte(0),
-            'ForgeData': {'endlessgeneration': settings}}
+    nbt = {'id': 'minecraft:' + kind, 'PersistenceRequired': Byte(1), 'CanPickUpLoot': Byte(0),
+           'ForgeData': {'endlessgeneration': settings}}
+    nbt.update(extra or {})
+    return nbt
+
+# Piglins and hoglins outside the Nether turn into zombified ones after 15 seconds unless told not to.
+NO_ZOMBIFY = {'IsImmuneToZombification': Byte(1)}
 
 # --- room builder -------------------------------------------------------
 H = 7                 # default height: floor y=0, inside y=1..5, ceiling y=6
@@ -146,7 +151,8 @@ class Room:
         print(f'{name}: {self.sx}x{self.h}x{self.sz}, {len(blocks)} blocks, {len(self.entities)} mobs')
 
 # --- rooms --------------------------------------------------------------
-def corridor(name, doors, webs=False):
+def corridor(name, doors, webs=False, kind=None):
+    """kind: None (plain), 'collapsed' (rubble to climb over) or 'arrows' (tripwire arrow traps); webs=True: cobwebs."""
     r = Room(16, 16)
     r.shell('minecraft:deepslate_tiles', 'minecraft:deepslate_bricks', 'minecraft:deepslate_bricks')
     # solid everywhere except a 4-wide path from the centre to each door
@@ -170,6 +176,32 @@ def corridor(name, doors, webs=False):
         r.add(7, 7, mob('spider', 0.8))
         r.add(8, 8, mob('cave_spider', 0.6))
         r.add(7, 8, mob('cave_spider', 0.4))
+    elif kind == 'collapsed':
+        # Part of the ceiling has come down: rubble a block high to climb over, never more, and a few hanging
+        # blocks up top. Standing on the rubble (y=2) there's still head room (y=3 is clear).
+        for (x, y, z) in sorted(path):
+            k = (x * 5 + z * 7) % 9
+            if y == 1 and k in (0, 4) and (x, z) != (7, 7): r.set(x, y, z, 'minecraft:cobblestone')
+            elif y == 1 and k == 2: r.set(x, y, z, *SLAB('minecraft:cobblestone_slab'))
+            elif y == 4 and k in (1, 5, 6): r.set(x, y, z, 'minecraft:mossy_cobblestone')
+        r.set(8, 4, 8, 'minecraft:lantern', {'hanging': 'true', 'waterlogged': 'false'})
+        r.add(7, 7, mob('zombie', 0.4, 'miner'))
+        r.add(8, 8, mob('skeleton', 0.4, 'ranged'))    # no silverfish: they'd hide in the rubble
+        r.add(9, 6, mob('spider', 0.4))
+    elif kind == 'arrows':
+        # Two tripwires across the path. Each one fires the dispensers in the walls on both sides (16 arrows each),
+        # at chest height. It hurts; it doesn't block the way.
+        for z in (4, 11):
+            for x, facing in ((5, 'east'), (10, 'west')):
+                hook_x = 6 if x == 5 else 9
+                r.set(hook_x, 1, z, 'minecraft:tripwire_hook', {'facing': facing, 'attached': 'true', 'powered': 'false'})
+                r.set(x, 2, z, 'minecraft:dispenser', {'facing': facing, 'triggered': 'false'},
+                      {'id': 'minecraft:dispenser', 'Items': [{'Slot': Byte(0), 'id': 'minecraft:arrow', 'Count': Byte(16)}]})
+            for x in (7, 8):
+                r.set(x, 1, z, 'minecraft:tripwire', {'attached': 'true', 'disarmed': 'false', 'powered': 'false',
+                                                      'east': 'true', 'west': 'true', 'north': 'false', 'south': 'false'})
+        r.set(7, 5, 7, 'minecraft:lantern', {'hanging': 'true', 'waterlogged': 'false'})
+        r.add(8, 7, mob('skeleton', 0.4, 'ranged'))
     else:
         r.set(7, 5, 7, 'minecraft:lantern', {'hanging': 'true', 'waterlogged': 'false'})
         r.add(7, 7, mob('zombie', 0.35, 'melee'))      # sometimes a lone zombie
@@ -277,7 +309,7 @@ def main():
     crypt.add(11, 7, mob('skeleton', 0.6, 'ranged'))
     crypt.add(8, 12, mob('zombie', 0.4, 'melee'))
     crypt.add(8, 4, mob('spider', 0.5))
-    crypt.lights('minecraft:sea_lantern'); crypt.save('room_crypt')
+    crypt.lights('minecraft:sea_lantern'); crypt.save('room_to8_crypt')   # floors 1-8 only (to8)
 
     # Vault: the good loot, always guarded.
     loot = Room(16, 16)
@@ -513,6 +545,217 @@ def main():
     ne.add(16, 27, mob('magma_cube', 0.6))
     ne.add(4, 16, mob('zombified_piglin', 0.3))
     ne.save('loot_f3_nether')
+
+    early_rooms(); mid_rooms(); late_rooms()
+
+def pillar(name):
+    """A wall block (stone brick wall etc.) standing on its own, as a thin pillar."""
+    return (name, {'up': 'true', 'north': 'none', 'south': 'none', 'east': 'none', 'west': 'none', 'waterlogged': 'false'})
+
+AXIS_Y = {'axis': 'y'}
+
+def early_rooms():
+    """Floor 1+: five more rooms for the first floors (the storeroom fades out after floor 8)."""
+    # Flooded storeroom (floors 1-8): rows of barrels standing in water, a slab walkway down the middle and round the ends.
+    st = Room(16, 16)
+    st.shell('minecraft:stone_bricks', 'minecraft:mossy_stone_bricks', 'minecraft:spruce_planks')
+    st.door('n'); st.door('s')
+    for x in range(1, 15):
+        for z in range(1, 15):
+            if 6 <= x <= 9 or z in (1, 2, 13, 14): st.set(x, 1, z, *SLAB('minecraft:spruce_slab'))
+            elif x in (1, 4, 11, 14): st.box(x, 1, z, x, 3 if z % 3 == 0 else 2, z, 'minecraft:barrel', {'facing': 'up', 'open': 'false'})
+            else: st.set(x, 1, z, 'minecraft:water', {'level': '0'})
+    st.chest(4, 6, 'supplies', block='barrel'); st.chest(11, 9, 'supplies', block='barrel')
+    st.chest(14, 14, 'supplies', 'north')
+    st.add(2, 7, mob('drowned', 0.7, 'melee'))
+    st.add(13, 10, mob('drowned', 0.5, 'melee'))
+    st.add(7, 9, mob('zombie', 0.5, 'melee'), y=2)
+    st.add(8, 13, mob('spider', 0.3), y=2)
+    st.lights(); st.save('room_to8_storeroom')
+
+    corridor('corridor_collapsed', 'nsw', kind='collapsed')
+    corridor('corridor_arrow_trap', 'ns', kind='arrows')
+
+    # Shrine: a quartz dais with candles and an offering chest, quartz pillars, a witch who looks after it.
+    sh = Room(16, 16)
+    sh.shell('minecraft:smooth_quartz', 'minecraft:quartz_bricks', 'minecraft:smooth_quartz')
+    sh.door('w'); sh.door('e')
+    sh.box(6, 1, 6, 9, 1, 9, 'minecraft:quartz_bricks')
+    for x, z in ((6, 6), (9, 6), (6, 9), (9, 9)):
+        sh.set(x, 2, z, 'minecraft:white_candle', {'candles': '4', 'lit': 'true', 'waterlogged': 'false'})
+    sh.chest(7, 7, 'library', 'south', y=2)
+    for x, z in ((3, 3), (12, 3), (3, 12), (12, 12)): sh.box(x, 1, z, x, 5, z, 'minecraft:quartz_pillar', AXIS_Y)
+    sh.set(8, 2, 8, 'minecraft:brewing_stand', {'has_bottle_0': 'false', 'has_bottle_1': 'false', 'has_bottle_2': 'false'})
+    sh.add(4, 8, mob('witch', 0.5))
+    sh.add(11, 7, mob('skeleton', 0.6, 'ranged'))
+    sh.add(8, 12, mob('zombie', 0.4, 'melee'))
+    sh.lights('minecraft:sea_lantern'); sh.save('room_shrine')
+
+    # Kitchen: smokers, a furnace, a lit campfire and a cauldron along the west wall, a long table, food barrels.
+    ki = Room(16, 16)
+    ki.shell('minecraft:spruce_planks', 'minecraft:bricks', 'minecraft:dark_oak_planks')
+    ki.door('n'); ki.door('s'); ki.door('e')
+    ki.set(1, 1, 2, 'minecraft:smoker', {'facing': 'east', 'lit': 'false'})
+    ki.set(1, 1, 3, 'minecraft:smoker', {'facing': 'east', 'lit': 'false'})
+    ki.chest(1, 5, 'rest', block='barrel')
+    ki.set(1, 1, 7, 'minecraft:water_cauldron', {'level': '3'})
+    ki.set(1, 1, 9, 'minecraft:furnace', {'facing': 'east', 'lit': 'false'})
+    ki.chest(1, 11, 'rest', block='barrel')
+    ki.set(1, 1, 13, 'minecraft:campfire', {'facing': 'east', 'lit': 'true', 'signal_fire': 'false', 'waterlogged': 'false'})
+    ki.box(4, 1, 7, 11, 1, 8, 'minecraft:spruce_slab', {'type': 'top', 'waterlogged': 'false'})
+    ki.chest(14, 2, 'supplies', 'west')
+    ki.add(10, 4, mob('zombie_villager', 0.7, 'melee'))
+    ki.add(4, 11, mob('husk', 0.5, 'melee'))
+    ki.add(11, 12, mob('zombie', 0.4, 'melee'))
+    ki.lights(); ki.save('room_kitchen')
+
+
+def mid_rooms():
+    """Floors 5-6: three rooms with their own hazards."""
+    # Mushroom cave (floor 5+): mycelium, giant mushrooms, witches and spiders. 2 chunks, 9 tall.
+    mu = Room(32, 16, h=9)
+    mu.shell('minecraft:mycelium', 'minecraft:tuff', 'minecraft:tuff')
+    mu.door('w'); mu.door('e'); mu.door('n', 1); mu.door('s', 0)
+    for x in range(1, 31):
+        for z in range(1, 15):
+            k = (x * 11 + z * 5) % 13
+            if k == 0: mu.set(x, 1, z, 'minecraft:red_mushroom')
+            elif k == 6: mu.set(x, 1, z, 'minecraft:brown_mushroom')
+            elif k == 3: mu.set(x, 0, z, 'minecraft:moss_block')
+    for (x, z, cap) in ((5, 11, 'red'), (16, 4, 'brown'), (27, 11, 'red')):
+        mu.box(x, 1, z, x, 5, z, 'minecraft:mushroom_stem')
+        if cap == 'red':
+            mu.box(x - 2, 6, z - 2, x + 2, 6, z + 2, 'minecraft:red_mushroom_block')
+            mu.box(x - 1, 7, z - 1, x + 1, 7, z + 1, 'minecraft:red_mushroom_block')
+        else:
+            mu.box(x - 3, 6, z - 3, x + 3, 6, z + 3, 'minecraft:brown_mushroom_block')
+    mu.chest(29, 2, 'supplies', 'south'); mu.chest(2, 13, 'ores', block='barrel')
+    mu.add(8, 7, mob('witch', 0.6))
+    mu.add(21, 8, mob('witch', 0.4))
+    mu.add(12, 10, mob('spider', 0.6))
+    mu.add(24, 4, mob('cave_spider', 0.6))
+    mu.add(14, 12, mob('cave_spider', 0.5))
+    mu.add(19, 11, mob('zombie', 0.6, 'melee'))
+    mu.add(27, 6, mob('creeper', 0.4, min_depth=3))
+    mu.lights('minecraft:shroomlight'); mu.save('room_f5_mushroom_cave')
+
+    # Ice crypt (floor 5+): packed ice, blue-ice coffins, strays, and powder snow you sink into (and freeze in).
+    ic = Room(16, 16)
+    ic.shell('minecraft:packed_ice', 'minecraft:packed_ice', 'minecraft:blue_ice')
+    ic.door('n'); ic.door('e')
+    for x in (3, 11):
+        for z in (4, 11): ic.box(x, 1, z, x + 1, 1, z, 'minecraft:blue_ice')
+    for x, z in ((7, 5), (8, 11), (4, 8), (12, 7), (11, 13)): ic.set(x, 1, z, 'minecraft:powder_snow')
+    ic.chest(13, 13, 'supplies', 'north'); ic.chest(2, 13, 'armory', 'north')
+    ic.add(5, 7, mob('stray', 0.8, 'ranged'))
+    ic.add(10, 6, mob('stray', 0.7, 'ranged'))
+    ic.add(7, 12, mob('stray', 0.5, 'ranged'))
+    ic.add(9, 9, mob('zombie', 0.4, 'melee'))
+    ic.lights('minecraft:sea_lantern'); ic.save('room_f5_ice_crypt')
+
+    # Lava bridge (floor 6+): blackstone bridges a block high over a lava floor (one block deep: falling in burns, but
+    # you can climb back out). Walking on the bridge you're above the lava's surface, even at the edge. Blazes over it.
+    lb = Room(32, 16)
+    lb.shell('minecraft:blackstone', 'minecraft:polished_basalt', 'minecraft:blackstone')
+    lb.door('w'); lb.door('e'); lb.door('n', 1)
+    for x in range(1, 31):
+        for z in range(1, 15):
+            bridge = 6 <= z <= 9 or (22 <= x <= 25 and z <= 9) or (3 <= x <= 6 and z >= 11) or (4 <= x <= 5 and z == 10)
+            if bridge: lb.set(x, 1, z, 'minecraft:polished_blackstone_bricks')
+            else: lb.set(x, 1, z, 'minecraft:lava', {'level': '0'})
+    lb.chest(4, 13, 'armory', 'north', y=2); lb.chest(5, 13, 'ores', block='barrel', y=2)
+    lb.add(12, 3, mob('blaze', 0.5), y=2)
+    lb.add(18, 12, mob('blaze', 0.4), y=3)
+    lb.add(16, 7, mob('magma_cube', 0.6), y=2)
+    lb.add(28, 8, mob('wither_skeleton', 0.6, 'melee', 0.3), y=2)
+    lb.add(23, 3, mob('wither_skeleton', 0.4, 'melee', 0.3), y=2)
+    lb.lights('minecraft:shroomlight'); lb.save('room_f6_lava_bridge')
+
+
+def late_rooms():
+    """Floor 7+ and 10+: rooms with mobs you don't meet higher up."""
+    # Bastion hall (floor 7+): blackstone and gold, basalt pillars, piglin brutes and a hoglin. 2 chunks, 9 tall.
+    ba = Room(32, 16, h=9)
+    ba.shell('minecraft:polished_blackstone_bricks', 'minecraft:blackstone', 'minecraft:polished_blackstone_bricks')
+    ba.door('w'); ba.door('e'); ba.door('s', 1)
+    for x in range(1, 31):
+        for z in range(1, 15):
+            if (x + z) % 6 == 0: ba.set(x, 0, z, 'minecraft:gilded_blackstone')
+    for x in (8, 23):
+        for z in (4, 11): ba.box(x, 1, z, x, 7, z, 'minecraft:polished_basalt', AXIS_Y)
+    for x in (12, 19):
+        ba.set(x, 7, 7, 'minecraft:chain', {'axis': 'y', 'waterlogged': 'false'})
+        ba.set(x, 6, 7, 'minecraft:soul_lantern', {'hanging': 'true', 'waterlogged': 'false'})
+    ba.box(13, 1, 1, 18, 1, 3, 'minecraft:polished_blackstone_bricks')     # a dais against the north wall
+    for x in (13, 18): ba.set(x, 0, 4, 'minecraft:gold_block')
+    ba.chest(15, 2, 'nether', 'south', y=2); ba.chest(16, 2, 'armory', 'south', y=2)
+    ba.add(10, 8, mob('piglin_brute', 1.0, 'axe', 0.3, extra=NO_ZOMBIFY))
+    ba.add(21, 8, mob('piglin_brute', 0.7, 'axe', 0.3, extra=NO_ZOMBIFY))
+    ba.add(5, 11, mob('piglin', 0.8, 'melee', extra=NO_ZOMBIFY))
+    ba.add(26, 4, mob('piglin', 0.8, 'melee', extra=NO_ZOMBIFY))
+    ba.add(16, 11, mob('piglin', 0.6, 'melee', extra=NO_ZOMBIFY))   # no wither skeletons or hoglins: piglins fight them
+    ba.lights('minecraft:shroomlight'); ba.save('room_f7_bastion')
+
+    # Deep-dark archive (floor 7+): rows of bookshelves on sculk-grown deepslate, illagers who read them. 2 chunks.
+    ar = Room(32, 16, h=9)
+    ar.shell('minecraft:deepslate_tiles', 'minecraft:deepslate_bricks', 'minecraft:deepslate_tiles')
+    ar.door('w'); ar.door('e'); ar.door('n', 0)
+    for x in range(1, 31):
+        for z in range(1, 15):
+            if (x * 3 + z * 5) % 7 < 2: ar.set(x, 0, z, 'minecraft:sculk')
+    for x in (4, 11, 19, 26):
+        ar.box(x, 1, 2, x, 5, 5, 'minecraft:bookshelf')
+        ar.box(x, 1, 10, x, 5, 13, 'minecraft:bookshelf')
+    ar.set(15, 1, 3, 'minecraft:lectern', {'facing': 'south', 'has_book': 'false', 'powered': 'false'})
+    ar.set(16, 1, 12, 'minecraft:lectern', {'facing': 'north', 'has_book': 'false', 'powered': 'false'})
+    for x, z in ((8, 3), (23, 12)):
+        ar.set(x, 1, z, 'minecraft:sculk_sensor', {'sculk_sensor_phase': 'inactive', 'power': '0', 'waterlogged': 'false'})
+    ar.chest(2, 2, 'library', 'south'); ar.chest(29, 13, 'library', 'north'); ar.chest(22, 2, 'vault', 'south')
+    ar.add(8, 8, mob('vindicator', 0.8, 'axe', 0.4))
+    ar.add(23, 7, mob('vindicator', 0.6, 'axe', 0.4))
+    ar.add(15, 8, mob('evoker', 0.5))
+    ar.add(28, 8, mob('illusioner', 0.6, 'ranged'))
+    ar.lights('minecraft:verdant_froglight'); ar.save('room_f7_archive')
+
+    # End-stone ruin (floor 10+): purpur pillars, broken end-stone walls, endermen and shulkers. 2x2 chunks, 9 tall.
+    er = Room(32, 32, h=9)
+    er.shell('minecraft:end_stone_bricks', 'minecraft:end_stone_bricks', 'minecraft:purpur_block')
+    er.door('n', 0); er.door('s', 1); er.door('w', 1); er.door('e', 0)
+    for x in range(1, 31):
+        for z in range(1, 31):
+            if (x * 7 + z * 3) % 5 == 0: er.set(x, 0, z, 'minecraft:end_stone')
+    for x, z in ((8, 8), (23, 8), (8, 23), (23, 23)): er.box(x, 1, z, x, 7, z, 'minecraft:purpur_pillar', AXIS_Y)
+    for (x0, z0, x1, z1) in ((3, 13, 6, 13), (25, 18, 28, 18), (13, 3, 13, 5), (18, 26, 18, 28)):   # broken walls
+        for x in range(x0, x1 + 1):
+            for z in range(z0, z1 + 1):
+                er.box(x, 1, z, x, 1 + (x + z) % 3, z, *pillar('minecraft:end_stone_brick_wall'))
+    er.box(14, 1, 14, 17, 1, 17, 'minecraft:obsidian')                    # the middle platform
+    for x, z in ((14, 14), (17, 14), (14, 17), (17, 17)): er.set(x, 2, z, 'minecraft:end_rod', {'facing': 'up'})
+    er.chest(15, 15, 'vault', 'south', y=2)
+    er.chest(2, 2, 'ores', block='barrel'); er.chest(29, 29, 'ores', block='barrel'); er.chest(29, 2, 'supplies', 'south')
+    er.add(5, 20, mob('enderman', 0.9))
+    er.add(26, 10, mob('enderman', 0.7))
+    shulker = lambda c: mob('shulker', c, extra={'AttachFace': Byte(0), 'Color': Byte(10)})
+    er.add(11, 11, shulker(0.8))
+    er.add(20, 20, shulker(0.6))
+    er.add(10, 27, mob('endermite', 0.5))
+    er.add(27, 26, mob('endermite', 0.5))
+    er.lights('minecraft:pearlescent_froglight'); er.save('room_f10_end_ruin')
+
+    # Treasury (floor 10+, as rare as a vault): the best chest in the dungeon (chests/treasury), heavily guarded.
+    tr = Room(16, 16)
+    tr.shell('minecraft:polished_blackstone_bricks', 'minecraft:gilded_blackstone', 'minecraft:polished_blackstone')
+    tr.door('s')
+    for x in range(3, 13):
+        for z in (3, 12): tr.set(x, 0, z, 'minecraft:gold_block'); tr.set(z, 0, x, 'minecraft:gold_block')
+    tr.set(7, 0, 3, 'minecraft:diamond_block'); tr.set(8, 0, 3, 'minecraft:diamond_block')
+    tr.chest(7, 3, 'treasury'); tr.chest(4, 2, 'ores', block='barrel'); tr.chest(11, 2, 'ores', block='barrel')
+    tr.add(5, 10, mob('piglin_brute', 1.0, 'guard', 0.5, extra=NO_ZOMBIFY))
+    tr.add(10, 10, mob('vindicator', 1.0, 'guard', 0.5))             # not a wither skeleton: the brute would attack it
+    tr.add(8, 7, mob('vindicator', 1.0, 'guard', 0.5))
+    tr.add(8, 5, mob('evoker', 0.6))
+    tr.lights('minecraft:shroomlight'); tr.save('loot_f10_treasury')
+
 
 if __name__ == '__main__':
     main()

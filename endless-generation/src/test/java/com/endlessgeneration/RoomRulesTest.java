@@ -27,6 +27,27 @@ class RoomRulesTest {
     }
 
     @Test
+    void lastFloorTagInTheName() {
+        assertEquals(8, RoomRules.maxFloor("room_to8_crypt"));
+        assertEquals(9, RoomRules.maxFloor("room_f5_to9_x"));
+        assertEquals(5, RoomRules.minFloor("room_f5_to9_x"));
+        assertEquals(Integer.MAX_VALUE, RoomRules.maxFloor("room_hall"));
+        assertEquals(Integer.MAX_VALUE, RoomRules.maxFloor("to8"));          // the type part is never a floor tag
+        assertEquals(Integer.MAX_VALUE, RoomRules.maxFloor("room_to0_x"));   // to0 = no tag
+        assertEquals(Integer.MAX_VALUE, RoomRules.maxFloor("room_tower"));
+        assertEquals(1, RoomRules.minFloor("room_to8_crypt"));
+    }
+
+    @Test
+    void roomPastItsLastFloorIsNeverPicked() {
+        assertEquals(30, RoomRules.weight("room", 1, 8, 5, 8, 0, true, false));
+        assertEquals(0, RoomRules.weight("room", 1, 8, 5, 9, 0, true, false));
+        assertTrue(RoomRules.allowedOn(1, 8, 8));
+        assertFalse(RoomRules.allowedOn(1, 8, 9));
+        assertFalse(RoomRules.allowedOn(5, 3, 4));   // last floor before the first: never
+    }
+
+    @Test
     void roomBelowItsFloorIsNeverPicked() {
         assertEquals(0, RoomRules.weight("room", 3, 5, 2, 0, true, false));
         assertEquals(30, RoomRules.weight("room", 3, 5, 3, 0, true, false));

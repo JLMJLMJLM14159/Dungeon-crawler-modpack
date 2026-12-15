@@ -23,6 +23,7 @@ import java.util.Optional;
  * All room templates: every data/<namespace>/structures/rooms/*.nbt file (from the mod or a datapack).
  * A room's type is the start of its file name: start_, corridor_, room_, loot_, rest_, boss_, exit_ (anything else = room).
  * A part f<N> in the name (room_f3_forge) keeps the room off floors above N; see {@link RoomRules#minFloor}.
+ * A part to<N> (room_to8_crypt) keeps it off floors below N; see {@link RoomRules#maxFloor}.
  * Doors are jigsaw blocks in the room, facing out of it.
  */
 public final class RoomLibrary {
@@ -31,7 +32,7 @@ public final class RoomLibrary {
 
     public record LocalDoor(BlockPos pos, Direction facing, BlockState finalState) {}
 
-    public record RoomTemplate(ResourceLocation id, String type, StructureTemplate template, Vec3i size, List<LocalDoor> doors, int minFloor) {}
+    public record RoomTemplate(ResourceLocation id, String type, StructureTemplate template, Vec3i size, List<LocalDoor> doors, int minFloor, int maxFloor) {}
 
     private RoomLibrary() {}
 
@@ -75,7 +76,7 @@ public final class RoomLibrary {
         String name = id.getPath().substring(id.getPath().lastIndexOf('/') + 1).toLowerCase(Locale.ROOT);
         String prefix = name.contains("_") ? name.substring(0, name.indexOf('_')) : name;
         String type = TYPES.contains(prefix) ? prefix : "room";
-        return new RoomTemplate(id, type, template, size, List.copyOf(doors), RoomRules.minFloor(name));
+        return new RoomTemplate(id, type, template, size, List.copyOf(doors), RoomRules.minFloor(name), RoomRules.maxFloor(name));
     }
 
     private static BlockState finalState(StructureTemplate.StructureBlockInfo info, ResourceLocation id) {

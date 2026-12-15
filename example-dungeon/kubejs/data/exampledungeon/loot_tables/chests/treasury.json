@@ -1,0 +1,575 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": {
+        "min": 4,
+        "max": 6
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:diamond",
+          "weight": 10,
+          "quality": 2,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 2,
+                "max": 5
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:emerald",
+          "weight": 6,
+          "quality": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 3,
+                "max": 8
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:gold_block",
+          "weight": 5,
+          "quality": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 1,
+                "max": 3
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:diamond_block",
+          "weight": 1,
+          "quality": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 1,
+                "max": 1
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:netherite_scrap",
+          "weight": 4,
+          "quality": 2,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 1,
+                "max": 2
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:netherite_ingot",
+          "weight": 1,
+          "quality": 2,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 1,
+                "max": 1
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:ancient_debris",
+          "weight": 3,
+          "quality": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 1,
+                "max": 2
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:netherite_upgrade_smithing_template",
+          "weight": 3,
+          "quality": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:enchanted_golden_apple",
+          "weight": 1,
+          "quality": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:golden_apple",
+          "weight": 4,
+          "quality": 0,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 2,
+                "max": 4
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:totem_of_undying",
+          "weight": 2,
+          "quality": 1
+        }
+      ]
+    },
+    {
+      "rolls": {
+        "min": 1,
+        "max": 2
+      },
+      "entries": [
+        {
+          "type": "minecraft:loot_table",
+          "name": "exampledungeon:books/high_level"
+        }
+      ]
+    },
+    {
+      "rolls": {
+        "min": 1,
+        "max": 2
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "manacharms:ring",
+          "weight": 10,
+          "quality": 0,
+          "functions": [
+            {
+              "function": "manacharms:set_charm",
+              "effects": [
+                "dash"
+              ],
+              "bands": {
+                "copper": 0,
+                "iron": 10,
+                "gold": 45,
+                "diamond": 35,
+                "netherite": 10
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "manacharms:ring",
+          "weight": 10,
+          "quality": 0,
+          "functions": [
+            {
+              "function": "manacharms:set_charm",
+              "effects": [
+                "shockwave"
+              ],
+              "bands": {
+                "copper": 0,
+                "iron": 10,
+                "gold": 45,
+                "diamond": 35,
+                "netherite": 10
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "manacharms:ring",
+          "weight": 10,
+          "quality": 0,
+          "functions": [
+            {
+              "function": "manacharms:set_charm",
+              "effects": [
+                "seeker"
+              ],
+              "bands": {
+                "copper": 0,
+                "iron": 10,
+                "gold": 45,
+                "diamond": 35,
+                "netherite": 10
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "manacharms:ring",
+          "weight": 10,
+          "quality": 0,
+          "functions": [
+            {
+              "function": "manacharms:set_charm",
+              "effects": [
+                "bloodthirst"
+              ],
+              "bands": {
+                "copper": 0,
+                "iron": 10,
+                "gold": 45,
+                "diamond": 35,
+                "netherite": 10
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "manacharms:ring",
+          "weight": 10,
+          "quality": 0,
+          "functions": [
+            {
+              "function": "manacharms:set_charm",
+              "effects": [
+                "mending"
+              ],
+              "bands": {
+                "copper": 0,
+                "iron": 10,
+                "gold": 45,
+                "diamond": 35,
+                "netherite": 10
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "manacharms:charm",
+          "weight": 10,
+          "quality": 0,
+          "functions": [
+            {
+              "function": "manacharms:set_charm",
+              "effects": [
+                "mana_crystal"
+              ],
+              "bands": {
+                "copper": 0,
+                "iron": 10,
+                "gold": 45,
+                "diamond": 35,
+                "netherite": 10
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "manacharms:charm",
+          "weight": 10,
+          "quality": 0,
+          "functions": [
+            {
+              "function": "manacharms:set_charm",
+              "effects": [
+                "flowing"
+              ],
+              "bands": {
+                "copper": 0,
+                "iron": 10,
+                "gold": 45,
+                "diamond": 35,
+                "netherite": 10
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "manacharms:charm",
+          "weight": 10,
+          "quality": 0,
+          "functions": [
+            {
+              "function": "manacharms:set_charm",
+              "effects": [
+                "glass"
+              ],
+              "bands": {
+                "copper": 0,
+                "iron": 10,
+                "gold": 45,
+                "diamond": 35,
+                "netherite": 10
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "manacharms:charm",
+          "weight": 10,
+          "quality": 0,
+          "functions": [
+            {
+              "function": "manacharms:set_charm",
+              "effects": [
+                "strength"
+              ],
+              "bands": {
+                "copper": 0,
+                "iron": 10,
+                "gold": 45,
+                "diamond": 35,
+                "netherite": 10
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "manacharms:charm",
+          "weight": 10,
+          "quality": 0,
+          "functions": [
+            {
+              "function": "manacharms:set_charm",
+              "effects": [
+                "vitality"
+              ],
+              "bands": {
+                "copper": 0,
+                "iron": 10,
+                "gold": 45,
+                "diamond": 35,
+                "netherite": 10
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "manacharms:charm",
+          "weight": 10,
+          "quality": 0,
+          "functions": [
+            {
+              "function": "manacharms:set_charm",
+              "effects": [
+                "guardian"
+              ],
+              "bands": {
+                "copper": 0,
+                "iron": 10,
+                "gold": 45,
+                "diamond": 35,
+                "netherite": 10
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "manacharms:charm",
+          "weight": 10,
+          "quality": 0,
+          "functions": [
+            {
+              "function": "manacharms:set_charm",
+              "effects": [
+                "marksman"
+              ],
+              "bands": {
+                "copper": 0,
+                "iron": 10,
+                "gold": 45,
+                "diamond": 35,
+                "netherite": 10
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "manacharms:charm",
+          "weight": 10,
+          "quality": 0,
+          "functions": [
+            {
+              "function": "manacharms:set_charm",
+              "effects": [
+                "berserker"
+              ],
+              "bands": {
+                "copper": 0,
+                "iron": 10,
+                "gold": 45,
+                "diamond": 35,
+                "netherite": 10
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "manacharms:ring",
+          "weight": 10,
+          "quality": 0,
+          "functions": [
+            {
+              "function": "manacharms:set_charm",
+              "effects": [
+                "ember"
+              ],
+              "bands": {
+                "copper": 0,
+                "iron": 10,
+                "gold": 45,
+                "diamond": 35,
+                "netherite": 10
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "manacharms:ring",
+          "weight": 10,
+          "quality": 0,
+          "functions": [
+            {
+              "function": "manacharms:set_charm",
+              "effects": [
+                "frost"
+              ],
+              "bands": {
+                "copper": 0,
+                "iron": 10,
+                "gold": 45,
+                "diamond": 35,
+                "netherite": 10
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "manacharms:ring",
+          "weight": 10,
+          "quality": 0,
+          "functions": [
+            {
+              "function": "manacharms:set_charm",
+              "effects": [
+                "vampire"
+              ],
+              "bands": {
+                "copper": 0,
+                "iron": 10,
+                "gold": 45,
+                "diamond": 35,
+                "netherite": 10
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "manacharms:ring",
+          "weight": 10,
+          "quality": 0,
+          "functions": [
+            {
+              "function": "manacharms:set_charm",
+              "effects": [
+                "thorns"
+              ],
+              "bands": {
+                "copper": 0,
+                "iron": 10,
+                "gold": 45,
+                "diamond": 35,
+                "netherite": 10
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "manacharms:ring",
+          "weight": 10,
+          "quality": 0,
+          "functions": [
+            {
+              "function": "manacharms:set_charm",
+              "effects": [
+                "last_stand"
+              ],
+              "bands": {
+                "copper": 0,
+                "iron": 10,
+                "gold": 45,
+                "diamond": 35,
+                "netherite": 10
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "manacharms:ring",
+          "weight": 10,
+          "quality": 0,
+          "functions": [
+            {
+              "function": "manacharms:set_charm",
+              "effects": [
+                "bolt"
+              ],
+              "bands": {
+                "copper": 0,
+                "iron": 10,
+                "gold": 45,
+                "diamond": 35,
+                "netherite": 10
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

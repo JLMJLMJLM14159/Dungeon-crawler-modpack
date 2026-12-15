@@ -10,7 +10,7 @@ Needs [KubeJS](https://modrinth.com/mod/kubejs) (Forge 1.20.1). Unzip `example-d
 
 It also changes the **title screen background** to the inside of the mine, with a zombie miner and a skeleton looking at you (`kubejs/assets/minecraft/textures/gui/title/background/panorama_0.png` to `panorama_5.png`). Delete those six files to get Minecraft's own background back; a resource pack with its own panorama also wins over them.
 
-Rooms replace Endless Generation's built-in placeholder rooms (same file names) and add new ones. Deeper floors get extra rooms on top of the ones before: the floor in the table is the first floor a room can turn up on (`f2`, `f3`, `f4` in the file name; needs Endless Generation 1.7.0, older versions use them on every floor).
+Rooms replace Endless Generation's built-in placeholder rooms (same file names) and add new ones. Deeper floors get extra rooms on top of the ones before: the floor in the table is the first floor a room can turn up on (`f2` ... `f10` in the file name; needs Endless Generation 1.7.0, older versions use them on every floor). A few early rooms stop after floor 8 to make room for the deep ones (`to8` in the file name; needs Endless Generation 1.21.0, older versions keep them on every floor).
 
 | Room | From floor | Mobs | Chests |
 |---|---|---|---|
@@ -19,7 +19,7 @@ Rooms replace Endless Generation's built-in placeholder rooms (same file names) 
 | `room_hall` (2 chunks) | 1 | 2 zombies, skeleton, husk, sometimes a spider or a creeper | 2 supply chests |
 | `room_armory` | 1 | zombie, sometimes a vindicator or a creeper | 2 armory chests, smithing table, grindstone |
 | `room_mine` | 1 | zombie with a pickaxe or shovel, sometimes a skeleton, a spider or a creeper | ore chest in a nook; a narrow, low tunnel (2 wide, 3 high) through deepslate, its walls and ceiling one layer of stone with 21 ores in it, quick to mine |
-| `room_crypt` | 1 | 2 skeletons, sometimes a zombie or a spider | supply chest |
+| `room_to8_crypt` | 1 to 8 | 2 skeletons, sometimes a zombie or a spider | supply chest |
 | `loot_vault` | 1 | 2 armed and armoured guards | vault chest, 2 ore barrels |
 | `rest_campfire` | 1 | none | food barrel, and a Deep Pockets **strongbox**: click it and everyone in your party gets their Temporary moved to Safe (then it's gone) |
 | `boss_arena` (2×2 chunks, 8 tall) | 1 | the floor's boss (a wither). You get in by standing on the gold pad in front of its walled-up doorway (Endless Generation 1.13.0+). The ceiling is low enough that it stays in sword reach. Invisible light blocks keep the whole arena bright | none. Has a second doorway, opposite the first, that stays bricked up until the boss is dead and then opens into the exit room |
@@ -34,6 +34,18 @@ Rooms replace Endless Generation's built-in placeholder rooms (same file names) 
 | `room_f3_prison` | 3 | vindicator, zombie villager, skeleton, spider | supply chest in a cell |
 | `room_f4_sculk` (2 chunks) | 4 | zombie, stray, wither skeleton, creeper, spiders | armory chest, supply chest; sculk sensors but no shriekers, so no warden |
 | `loot_f4_obsidian` | 4 | wither skeleton and vindicator guards, sometimes an evoker | 2 vault chests, 2 ore barrels |
+| `room_to8_storeroom` | 1 to 8 | 2 drowned, sometimes a zombie or a spider | 2 supply barrels, supply chest; rows of barrels standing in water, a walkway down the middle |
+| `corridor_collapsed` | 1 | sometimes a zombie miner, a skeleton or a spider | none; rubble a block high to climb over |
+| `corridor_arrow_trap` | 1 | sometimes a skeleton | none; two tripwires that fire arrows from the walls (16 per dispenser) |
+| `room_shrine` | 1 | witch, skeleton, sometimes a zombie | library chest on a quartz dais with candles |
+| `room_kitchen` | 1 | zombie villager, husk, sometimes a zombie | supply chest, 2 food barrels, smokers, furnace, campfire, cauldron |
+| `room_f5_mushroom_cave` (2 chunks, 9 tall) | 5 | 2 witches, spiders and cave spiders, zombie, creeper | supply chest, ore barrel; giant mushrooms on mycelium |
+| `room_f5_ice_crypt` | 5 | 3 strays, sometimes a zombie | supply chest, armory chest; slippery ice and powder snow you sink into |
+| `room_f6_lava_bridge` (2 chunks) | 6 | 2 blazes, magma cube, 2 wither skeletons | armory chest, ore barrel on an island; bridges a block high over a lava floor |
+| `room_f7_bastion` (2 chunks, 9 tall) | 7 | 2 piglin brutes, 3 piglins (they don't zombify) | nether chest, armory chest on a dais |
+| `room_f7_archive` (2 chunks, 9 tall) | 7 | 2 vindicators, evoker, illusioner | 2 library chests, vault chest; bookshelves on sculk, no shriekers |
+| `room_f10_end_ruin` (2×2 chunks, 9 tall) | 10 | 2 endermen, 2 shulkers, endermites | vault chest on an obsidian platform, supply chest, 2 ore barrels |
+| `loot_f10_treasury` | 10 (as rare as a vault) | piglin brute and 2 vindicator guards, sometimes an evoker | **treasury chest** (`chests/treasury`: diamonds, netherite, upgrade templates, totems, high-level books, 1-2 rings or charms with mostly gold, diamond or netherite bands), 2 ore barrels |
 
 - **Mobs**: most mobs only turn up some of the time, and none appear in the rooms next to the start room. Each one rolls its equipment from a loot table when the room is built, so some carry a weapon and some don't. A weapon or armour piece has a 30% chance to drop (50% from vault guards) when you kill the mob, and it comes out damaged, so you can repair it in an anvil.
 - **Spiders and creepers** turn up all over the dungeon, so there's string for bows. A creeper's blast only breaks blocks players can break too (with Locked Blocks: the mine's stone and ore), so it can't blow holes in the dungeon.
