@@ -33,6 +33,7 @@ public final class GiveBack {
 
     static void takeOut(Player p) {
         if (!(p.containerMenu instanceof CraftingScreenHandler menu) || menu.inventory == null) return;
+        if (menu instanceof HasHandover h) h.personalworkbench$handover().finish();
         ItemStack item = menu.inventory.getItem(0);
         if (!item.isEmpty()) {
             menu.inventory.setItem(0, ItemStack.EMPTY);

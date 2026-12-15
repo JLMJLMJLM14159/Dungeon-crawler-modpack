@@ -2,6 +2,9 @@ package com.personalworkbench.mixin;
 
 import net.minecraft.world.Container;
 import com.personalworkbench.GiveBack;
+import com.personalworkbench.Handover;
+import com.personalworkbench.HasHandover;
+import org.spongepowered.asm.mixin.Unique;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -20,7 +23,14 @@ import smartin.miapi.client.gui.crafting.CraftingScreenHandler;
  * slot always reads as "the same as mine" and writes to it do nothing.
  */
 @Mixin(value = CraftingScreenHandler.class, remap = false)
-public abstract class CraftingScreenHandlerMixin {
+public abstract class CraftingScreenHandlerMixin implements HasHandover {
+    @Unique private final Handover personalworkbench$handover = new Handover();
+
+    @Override
+    public Handover personalworkbench$handover() {
+        return personalworkbench$handover;
+    }
+
     @Shadow public Container inventory;
     @Shadow public Inventory playerInventory;
     @Shadow public ModularWorkBenchEntity blockEntity;
@@ -47,6 +57,7 @@ public abstract class CraftingScreenHandlerMixin {
     @Inject(method = {"removed", "m_6877_"}, require = 1, at = @At("HEAD"))
     private void personalworkbench$giveBackOnClose(Player player, CallbackInfo ci) {
         if (inventory == null || !notClient()) return;
+        personalworkbench$handover.finish();
         ItemStack item = inventory.getItem(0);
         if (item.isEmpty()) return;
         inventory.setItem(0, ItemStack.EMPTY);
@@ -63,5 +74,16 @@ public abstract class CraftingScreenHandlerMixin {
         blockEntity.setItem(ItemStack.EMPTY);
         blockEntity.saveAndSync();
         playerInventory.placeItemBackInInventory(old.copy());
+    }
+
+    /**
+     * Edits and crafts arrive as packets and run on the next server tick. If the item was handed back in between (the
+     * player died, logged out or closed the menu), running one would put a second copy into the menu, which would be
+     * handed back again later. Those late ones are dropped.
+     */
+    @Inject(method = {"lambda$new$6", "lambda$new$0"}, require = 2, at = @At("HEAD"), cancellable = true)
+    private void personalworkbench$dropLateChange(CallbackInfo ci) {
+        boolean alive = playerInventory == null || playerInventory.player.isAlive();
+        if (!personalworkbench$handover.acceptsQueuedChange(alive)) ci.cancel();
     }
 }
