@@ -94,7 +94,7 @@ public final class Planner {
         List<Placement> options = new ArrayList<>();
         List<Integer> weights = new ArrayList<>();
         for (RoomLibrary.RoomTemplate t : library) {
-            int w = RoomRules.weight(t.type(), t.minFloor(), depth, run.floor, run.roomsSinceRest, deadEndAllowed, t.doors().size() == 1);
+            int w = RoomRules.weight(t.type(), t.minFloor(), t.maxFloor(), depth, run.floor, run.roomsSinceRest, deadEndAllowed, t.doors().size() == 1);
             if (w <= 0) continue;
             for (Rotation rotation : Rotation.values()) {
                 for (RoomLibrary.LocalDoor local : t.doors()) {
@@ -129,8 +129,8 @@ public final class Planner {
      */
     private static boolean placeBoss(ServerLevel level, Run run, Run.Door door, List<RoomLibrary.RoomTemplate> library,
                                      RandomSource random, int depth) {
-        // Only rooms allowed on this floor (f<N> in the name); see RoomRules.minFloor.
-        List<RoomLibrary.RoomTemplate> forFloor = library.stream().filter(t -> RoomRules.allowedOn(t.minFloor(), run.floor)).toList();
+        // Only rooms allowed on this floor (f<N> and to<N> in the name); see RoomRules.minFloor and maxFloor.
+        List<RoomLibrary.RoomTemplate> forFloor = library.stream().filter(t -> RoomRules.allowedOn(t.minFloor(), t.maxFloor(), run.floor)).toList();
         List<RoomLibrary.RoomTemplate> candidates = forFloor.stream().filter(t -> t.type().equals("boss")).toList();
         if (candidates.isEmpty()) candidates = forFloor.stream().filter(t -> t.type().equals("room")).toList();
         if (candidates.isEmpty()) candidates = forFloor.stream().filter(t -> !t.type().equals("start") && !t.type().equals("exit")).toList();
@@ -284,7 +284,7 @@ public final class Planner {
      */
     private static Run.PlacedRoom placeExit(ServerLevel level, Run run, Run.PlacedRoom boss, List<RoomLibrary.RoomTemplate> library) {
         List<RoomLibrary.RoomTemplate> exits = library.stream()
-                .filter(t -> t.type().equals("exit") && RoomRules.allowedOn(t.minFloor(), run.floor)).toList();
+                .filter(t -> t.type().equals("exit") && RoomRules.allowedOn(t.minFloor(), t.maxFloor(), run.floor)).toList();
         if (exits.isEmpty()) return null;
         RandomSource random = RandomSource.create(run.seed ^ 0x5EED_E417L);
         Run.Door entrance = null;

@@ -184,6 +184,8 @@ Give a boss room a second doorway (opposite the first is best) for the exit room
 
 Put `f` and a floor number in a room's file name, after the type, to keep it off the floors above that one: `room_f3_forge.nbt` is only picked on floor 3 and deeper, `loot_f4_obsidian.nbt` on floor 4 and deeper. Rooms without one can be picked on every floor, so deeper floors get the old rooms plus the new ones. Works for every type except `start`, which is always the first room.
 
+Put `to` and a floor number in the name to stop a room appearing after that floor (Endless Generation 1.21.0+; older versions ignore it): `room_to8_crypt.nbt` turns up on floors 1 to 8 only, `room_f3_to9_cells.nbt` on floors 3 to 9.
+
 ## Making your own rooms
 
 Rooms are ordinary structure files (`.nbt`) saved with a **structure block**. Put them in
