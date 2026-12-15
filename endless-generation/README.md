@@ -75,7 +75,10 @@ and +0.10 to damage (`healthPerExtraPlayer`, `damagePerExtraPlayer`): 2 players 
 4 players 1.80 / 1.05. Mobs that only turn up some of the time turn up more often: +25% of their chance per extra player
 (`mobChancePerExtraPlayer`), never above certain. Every member counts, downed or dead ones too. Each mob is scaled when
 it's made, so a player joining or leaving only changes mobs from then on. Arrows and other things a mob causes are
-scaled too. Add-ons can make a run count as one player (`Run.countAsOnePlayer`), e.g. for a competitive mode.
+scaled too. Minecraft caps health at 1024: a mob meant to have more (a big party's boss on a deep floor) takes
+less damage from each hit instead, so it's as tough as it should be. Mobs made by other mobs or by spawner blocks
+(vexes, slimes splitting, the nether room's blazes) aren't scaled. A run flagged `Run.countAsOnePlayer` counts as one
+player; it's for the coming competitive mode and has to be set before the run's first rooms are built.
 
 ### Waystone (checkpoints)
 

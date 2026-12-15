@@ -4,7 +4,8 @@
 - Mobs that only turn up some of the time turn up more often in a party: +25% of their chance per extra player, never above certain.
 - Every member counts, downed or dead ones too. Each mob is scaled when it's made, so a player joining or leaving only changes mobs from then on.
 - New config settings: `soloHealth`, `soloDamage`, `healthPerExtraPlayer`, `damagePerExtraPlayer`, `mobChancePerExtraPlayer`.
-- For add-ons: `Run.countAsOnePlayer` makes a run count as one player (for a competitive mode).
+- Minecraft caps health at 1024: a mob meant to have more (a big party's boss on a deep floor) takes less damage from each hit instead, so it stays as tough as it should be.
+- Mobs made by other mobs or by spawner blocks (vexes, split slimes, the nether room's blazes) aren't scaled.
 
 No new world needed: update the mod on the server and every player. Mobs already in a run keep their old stats; new rooms get the new ones.
 

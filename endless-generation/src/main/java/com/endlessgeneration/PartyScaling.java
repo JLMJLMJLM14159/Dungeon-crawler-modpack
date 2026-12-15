@@ -24,6 +24,25 @@ public final class PartyScaling {
         return (float) Math.min(1.0, base * (1 + perExtraPlayer * extra(players)));
     }
 
+    /**
+     * Minecraft caps max health (1024). A mob meant to have more takes this share of each hit instead, so it's as
+     * tough as intended. 1 for a mob under the cap.
+     */
+    public static double damageTaken(double intendedMaxHealth, double cap) {
+        return intendedMaxHealth > cap ? cap / intendedMaxHealth : 1.0;
+    }
+
+    /** An attribute's value without the cap: (base + adds) x (1 + multiply-base amounts) x each (1 + multiply-total). */
+    public static double uncapped(double base, double[] add, double[] multiplyBase, double[] multiplyTotal) {
+        double v = base;
+        for (double a : add) v += a;
+        double m = 1;
+        for (double a : multiplyBase) m += a;
+        v *= m;
+        for (double a : multiplyTotal) v *= 1 + a;
+        return v;
+    }
+
     private static int extra(int players) {
         return Math.max(players, 1) - 1;
     }

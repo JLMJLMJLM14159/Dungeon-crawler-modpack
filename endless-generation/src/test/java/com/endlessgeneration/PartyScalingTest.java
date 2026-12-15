@@ -50,4 +50,18 @@ class PartyScalingTest {
         run.countAsOnePlayer = false;
         assertEquals(2, Run.load(run.save()).difficultyPlayers());
     }
+
+    @Test
+    void mobsOverTheHealthCapTakeLessDamageInstead() {
+        assertEquals(1.0, PartyScaling.damageTaken(800, 1024), 1e-9);
+        assertEquals(1.0, PartyScaling.damageTaken(1024, 1024), 1e-9);
+        assertEquals(0.5, PartyScaling.damageTaken(2048, 1024), 1e-9);
+    }
+
+    @Test
+    void uncappedHealthMultipliesLikeMinecraft() {
+        // base 300, +100 added, +1.0 and +0.5 multiply-base, x1.2 and x0.5 multiply-total
+        assertEquals((300 + 100) * (1 + 1.5) * 1.2 * 0.5,
+                PartyScaling.uncapped(300, new double[]{100}, new double[]{1.0, 0.5}, new double[]{0.2, -0.5}), 1e-9);
+    }
 }

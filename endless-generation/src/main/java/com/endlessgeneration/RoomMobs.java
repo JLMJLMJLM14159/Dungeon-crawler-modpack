@@ -62,6 +62,27 @@ final class RoomMobs {
                     net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.MULTIPLY_TOTAL));
             mob.setHealth(mob.getMaxHealth());
         }
+        overCap(mob);
+    }
+
+    /**
+     * Records how much less damage the mob takes because its max health hit Minecraft's cap (a 4-player boss on a deep
+     * floor): see {@link PartyScaling#damageTaken} and DungeonEvents.onDungeonMobHurts.
+     */
+    static void overCap(Mob mob) {
+        var health = mob.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);
+        if (health == null) return;
+        double cap = net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH instanceof
+                net.minecraft.world.entity.ai.attributes.RangedAttribute r ? r.getMaxValue() : Double.MAX_VALUE;
+        java.util.function.Function<net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation, double[]> amounts =
+                op -> health.getModifiers(op).stream().mapToDouble(net.minecraft.world.entity.ai.attributes.AttributeModifier::getAmount).toArray();
+        double intended = PartyScaling.uncapped(health.getBaseValue(),
+                amounts.apply(net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADDITION),
+                amounts.apply(net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.MULTIPLY_BASE),
+                amounts.apply(net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.MULTIPLY_TOTAL));
+        double taken = PartyScaling.damageTaken(intended, cap);
+        if (taken < 1) mob.getPersistentData().putDouble(EndlessGeneration.MOB_DAMAGE_TAKEN, taken);
+        else mob.getPersistentData().remove(EndlessGeneration.MOB_DAMAGE_TAKEN);
     }
 
     /** The damage multiplier for a hit caused by a dungeon mob; 1 for anything else. */
@@ -83,6 +104,7 @@ final class RoomMobs {
         addMultiplier(mob, net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE, DAMAGE_ID, "Dungeon floor damage",
                 Config.DAMAGE_PER_FLOOR.get() * (floor - 1));
         mob.setHealth(mob.getMaxHealth());
+        overCap(mob);
     }
 
     private static final java.util.UUID BOSS_HEALTH_ID = java.util.UUID.fromString("c3a71e52-0b9d-4f6e-a2c8-5e1d7b9f3a33");
@@ -108,6 +130,7 @@ final class RoomMobs {
                     net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.MULTIPLY_TOTAL));
         }
         mob.setHealth(mob.getMaxHealth());
+        overCap(mob);
         mob.getPersistentData().putBoolean(EndlessGeneration.MOB_BOSS, true);
     }
 

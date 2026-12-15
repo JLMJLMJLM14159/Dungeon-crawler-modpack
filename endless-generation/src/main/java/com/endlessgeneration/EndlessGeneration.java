@@ -33,6 +33,8 @@ public class EndlessGeneration {
     public static final String MOB_RUN = MOD_ID + "_run";
     /** On dungeon mobs: how many players the run had when the mob was made (party-size difficulty). */
     public static final String MOB_PLAYERS = MOD_ID + "_players";
+    /** On dungeon mobs whose max health hit the cap: the share of each hit they take (see PartyScaling.damageTaken). */
+    public static final String MOB_DAMAGE_TAKEN = MOD_ID + "_damage_taken";
 
     public EndlessGeneration() {
         ModLoadingContext.get().registerConfig(ModConfig.Type.SERVER, Config.SPEC);
