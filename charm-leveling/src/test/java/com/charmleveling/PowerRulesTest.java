@@ -22,16 +22,23 @@ class PowerRulesTest {
     }
 
     @Test
-    void overridesAreReadFromIdEqualsShare() {
-        Map<String, Double> m = PowerRules.overrides(List.of("manacharms:dash_ring=0.01", " manacharms:leap_ring = 0.015 ",
-                "broken", "manacharms:bolt_ring=abc", "=0.3"));
-        assertEquals(Map.of("manacharms:dash_ring", 0.01, "manacharms:leap_ring", 0.015), m);
+    void overridesAreReadFromEffectEqualsShare() {
+        Map<String, Double> m = PowerRules.overrides(List.of("dash=0.01", " leap = 0.015 ", "broken", "bolt=abc", "=0.3"));
+        assertEquals(Map.of("dash", 0.01, "leap", 0.015), m);
     }
 
     @Test
-    void shareForAnItemFallsBackToTheDefault() {
-        Map<String, Double> m = Map.of("manacharms:dash_ring", 0.01);
-        assertEquals(0.01, PowerRules.share(m, "manacharms:dash_ring", 0.02), 1e-9);
-        assertEquals(0.02, PowerRules.share(m, "manacharms:bolt_ring", 0.02), 1e-9);
+    void oldItemIdsStillWork() {
+        assertEquals(Map.of("dash", 0.01), PowerRules.overrides(List.of("manacharms:dash_ring=0.01")));
+        assertEquals(Map.of("mana_crystal", 0.03), PowerRules.overrides(List.of("manacharms:mana_crystal=0.03")));
+        assertEquals(Map.of("strength", 0.05), PowerRules.overrides(List.of("manacharms:strength_charm=0.05")));
+        assertEquals(Map.of("last_stand", 0.04), PowerRules.overrides(List.of("manacharms:last_stand_ring=0.04")));
+    }
+
+    @Test
+    void shareForAnEffectFallsBackToTheDefault() {
+        Map<String, Double> m = PowerRules.overrides(List.of("dash=0.01"));
+        assertEquals(0.01, PowerRules.share(m, "dash", 0.02), 1e-9);
+        assertEquals(0.02, PowerRules.share(m, "bolt", 0.02), 1e-9);
     }
 }

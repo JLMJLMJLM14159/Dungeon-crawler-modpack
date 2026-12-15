@@ -1,0 +1,15 @@
+{
+  "key": "manacharms_coal",
+  "translation": "item.minecraft.coal",
+  "groups": [
+    "manacharms_ring_stone"
+  ],
+  "icon": "textures/item/coal.png",
+  "color": "2b2b2b",
+  "items": [
+    {
+      "item": "minecraft:coal",
+      "value": 1.0
+    }
+  ]
+}

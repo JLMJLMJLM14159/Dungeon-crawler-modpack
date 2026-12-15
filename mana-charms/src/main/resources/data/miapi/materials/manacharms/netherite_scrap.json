@@ -1,0 +1,15 @@
+{
+  "key": "manacharms_netherite_scrap",
+  "translation": "item.minecraft.netherite_scrap",
+  "groups": [
+    "manacharms_charm_stone"
+  ],
+  "icon": "textures/item/netherite_scrap.png",
+  "color": "5d4a45",
+  "items": [
+    {
+      "item": "minecraft:netherite_scrap",
+      "value": 1.0
+    }
+  ]
+}

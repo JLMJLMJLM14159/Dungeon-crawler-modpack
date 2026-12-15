@@ -36,3 +36,10 @@ mandatory=true
 versionRange="${manabar_version_range}"
 ordering="AFTER"
 side="BOTH"
+
+[[dependencies.${mod_id}]]
+modId="miapi"
+mandatory=true
+versionRange="${miapi_version_range}"
+ordering="AFTER"
+side="BOTH"

@@ -12,7 +12,6 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.common.ForgeConfigSpec;
 import org.jetbrains.annotations.Nullable;
-import top.theillusivec4.curios.api.CuriosApi;
 import top.theillusivec4.curios.api.SlotContext;
 import top.theillusivec4.curios.api.type.capability.ICurioItem;
 
@@ -73,29 +72,104 @@ public class CharmItem extends Item implements ICurioItem {
 
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable(getDescriptionId() + ".tooltip", args.get()).withStyle(ChatFormatting.GRAY));
+        describe(tooltip);
         double power = Charms.power(stack, null);
         if (power > 1.0)
             tooltip.add(Component.translatable("manacharms.power", Math.round((power - 1) * 100)).withStyle(ChatFormatting.LIGHT_PURPLE));
+        cost(tooltip);
+        tooltip.add(Component.translatable("manacharms.wear." + slot).withStyle(ChatFormatting.DARK_GRAY));
+    }
+
+    /** The effect's description line (shared with modular rings and charms of this effect). */
+    public void describe(List<Component> tooltip) {
+        tooltip.add(Component.translatable(getDescriptionId() + ".tooltip", args.get()).withStyle(ChatFormatting.GRAY));
+    }
+
+    /** The effect's mana cost line, if it has one. */
+    public void cost(List<Component> tooltip) {
         if (cost != null)
             tooltip.add(Component.translatable("manacharms.cost", fmt(Config.v(cost))).withStyle(ChatFormatting.BLUE));
-        tooltip.add(Component.translatable("manacharms.wear." + slot).withStyle(ChatFormatting.DARK_GRAY));
+    }
+
+    /** "ring" or "charm". */
+    public String slot() {
+        return slot;
+    }
+
+    /** The effect's attribute modifiers at a power, for a ring or charm worn in a slot. */
+    public Multimap<Attribute, AttributeModifier> modifiers(UUID uuid, double power) {
+        ImmutableMultimap.Builder<Attribute, AttributeModifier> b = ImmutableMultimap.builder();
+        if (attributes != null) attributes.add(uuid, power, b);
+        return b.build();
+    }
+
+    /** The old item for an effect, which holds its description, cost and attribute modifiers. */
+    @Nullable
+    public static CharmItem of(Effect effect) {
+        Item item = net.minecraftforge.registries.ForgeRegistries.ITEMS.getValue(
+                net.minecraft.resources.ResourceLocation.tryParse(effect.legacyItem()));
+        return item instanceof CharmItem c ? c : null;
     }
 
     @Override
     public Multimap<Attribute, AttributeModifier> getAttributeModifiers(SlotContext slot, UUID uuid, ItemStack stack) {
         if (attributes == null) return ICurioItem.super.getAttributeModifiers(slot, uuid, stack);
-        ImmutableMultimap.Builder<Attribute, AttributeModifier> b = ImmutableMultimap.builder();
-        attributes.add(uuid, Charms.power(stack, slot.entity()), b);
-        return b.build();
+        return modifiers(uuid, Charms.power(stack, slot.entity()));
     }
 
-    /** Only one of each: wearing two Mana Crystals doesn't stack. */
+    /** Only one of each effect: wearing two Mana Crystals (old or modular) doesn't stack. */
     @Override
     public boolean canEquip(SlotContext slot, ItemStack stack) {
-        return CuriosApi.getCuriosInventory(slot.entity()).map(h -> h.findCurios(this).stream().allMatch(r ->
-                r.slotContext().identifier().equals(slot.identifier()) && r.slotContext().index() == slot.index()))
-                .orElse(true);
+        return Charms.canEquip(slot, stack);
+    }
+
+    // ---- Old items turn into modular ones (iron band), keeping their NBT (e.g. Weapon Leveling's level and XP) ----
+
+    @Override
+    public void inventoryTick(ItemStack stack, Level level, net.minecraft.world.entity.Entity entity, int slot, boolean selected) {
+        if (level.isClientSide || !(entity instanceof net.minecraft.world.entity.player.Player player)) return;
+        ItemStack modular = toModular(stack);
+        if (modular.isEmpty()) return;
+        net.minecraft.world.entity.player.Inventory inv = player.getInventory();
+        for (int i = 0; i < inv.getContainerSize(); i++) {
+            if (inv.getItem(i) == stack) {
+                inv.setItem(i, modular);
+                return;
+            }
+        }
+    }
+
+    @Override
+    public void curioTick(SlotContext slot, ItemStack stack) {
+        if (slot.entity().level().isClientSide) return;
+        ItemStack modular = toModular(stack);
+        if (modular.isEmpty()) return;
+        top.theillusivec4.curios.api.CuriosApi.getCuriosInventory(slot.entity()).ifPresent(h ->
+                h.setEquippedCurio(slot.identifier(), slot.index(), modular));
+    }
+
+    private static boolean warnedNoConversion;
+
+    /** The modular ring or charm an old one becomes (iron band, same NBT), or empty if it has no effect or the modular one wouldn't work. */
+    public static ItemStack toModular(ItemStack old) {
+        Effect effect = Effect.byLegacyItem(String.valueOf(
+                net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(old.getItem())));
+        if (effect == null) return ItemStack.EMPTY;
+        ItemStack modular = ModularCharms.make(effect, "iron");
+        if (!ModularRules.keepsEffect(effect, ModularCharms.effect(modular))) {
+            if (!warnedNoConversion) {
+                warnedNoConversion = true;
+                ManaCharms.LOGGER.warn("Can't turn {} into a modular one: its stone ({}) has no Truly Modular material; keeping the old item",
+                        old.getItem(), effect.id());
+            }
+            return ItemStack.EMPTY;
+        }
+        if (old.hasTag()) {
+            net.minecraft.nbt.CompoundTag tag = old.getTag().copy();
+            if (modular.hasTag()) tag.merge(modular.getTag());
+            modular.setTag(tag);
+        }
+        return modular;
     }
 
     static String fmt(double d) {

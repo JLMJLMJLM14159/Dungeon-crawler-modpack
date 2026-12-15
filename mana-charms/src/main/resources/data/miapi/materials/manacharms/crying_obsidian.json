@@ -1,0 +1,15 @@
+{
+  "key": "manacharms_crying_obsidian",
+  "translation": "item.minecraft.crying_obsidian",
+  "groups": [
+    "manacharms_ring_stone"
+  ],
+  "icon": "textures/item/crying_obsidian.png",
+  "color": "5a1ca8",
+  "items": [
+    {
+      "item": "minecraft:crying_obsidian",
+      "value": 1.0
+    }
+  ]
+}

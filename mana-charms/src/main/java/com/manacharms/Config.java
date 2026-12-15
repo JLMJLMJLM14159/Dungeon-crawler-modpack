@@ -205,6 +205,20 @@ public final class Config {
             .defineInRange("boltRange", 24.0, 1.0, 128.0);
     static { B.pop(); }
 
+    static { B.comment("Modular rings and charms (built at Truly Modular's workbench)").push("modular"); }
+    public static final ForgeConfigSpec.ConfigValue<java.util.List<? extends String>> STONES = B
+            .comment("Which stone gives which effect, as effect=item. The item's Truly Modular material is the stone.",
+                    "Effects: " + java.util.Arrays.stream(Effect.values()).map(Effect::id)
+                            .collect(java.util.stream.Collectors.joining(", ")))
+            .defineList("stones", java.util.Arrays.stream(Effect.values()).map(e -> e.id() + "=" + e.defaultStone()).toList(),
+                    o -> o instanceof String);
+    public static final ForgeConfigSpec.ConfigValue<java.util.List<? extends String>> BAND_BONUS = B
+            .comment("How much stronger a band or necklace material makes the effect, as material=bonus (0.2 = +20%).",
+                    "Mana costs, cooldowns and downsides (Glass, Berserker) never change.")
+            .defineList("bandBonus", java.util.List.of("copper=0.0", "iron=0.1", "gold=0.2", "diamond=0.35", "netherite=0.5"),
+                    o -> o instanceof String);
+    static { B.pop(); }
+
     public static final ForgeConfigSpec SPEC = B.build();
 
     private Config() {}

@@ -1,0 +1,44 @@
+{
+  "name": "manacharms_charm_stone",
+  "texture": [
+    {
+      "path": "miapi:models/item/manacharms/charm_stone/[material.texture].json",
+      "transform": {
+        "rotation": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "translation": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      }
+    }
+  ],
+  "displayName": "manacharms.module.stone",
+  "priority": 1,
+  "repairPriority": 1,
+  "materialProperty": [
+    "default"
+  ],
+  "allowedInSlots": [
+    "manacharms_charm_stone"
+  ],
+  "tag": [
+    "manacharms_charm_stone"
+  ],
+  "allowedMaterial": {
+    "allowedMaterials": [
+      "manacharms_charm_stone",
+      "amethyst"
+    ],
+    "cost": 1
+  }
+}

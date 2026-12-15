@@ -21,14 +21,14 @@ public final class CharmEvents {
         if (player.getHealth() > player.getMaxHealth()) player.setHealth(player.getMaxHealth());
 
         // Mending Ring: once a second, repair the main-hand item while mana is above the threshold.
-        if (player.tickCount % 20 == 0 && Charms.wears(player, ManaCharms.MENDING_RING.get())) mend(player);
+        if (player.tickCount % 20 == 0 && Charms.wears(player, Effect.MENDING)) mend(player);
     }
 
     private static void mend(ServerPlayer player) {
         ItemStack stack = player.getMainHandItem();
         if (stack.isEmpty() || !stack.isDamageableItem() || !stack.isDamaged()) return;
         double max = Mana.max(player);
-        int points = Math.min(CombatRules.scale(Config.MENDING_RATE.get(), Charms.power(player, ManaCharms.MENDING_RING.get())), stack.getDamageValue());
+        int points = Math.min(CombatRules.scale(Config.MENDING_RATE.get(), Charms.power(player, Effect.MENDING)), stack.getDamageValue());
         double cost = points * Config.MENDING_COST.get();
         if (!player.isCreative() && Mana.get(player) - cost < max * Config.MENDING_MIN_MANA.get()) return;
         if (!Mana.tryUse(player, cost)) return;
@@ -39,8 +39,8 @@ public final class CharmEvents {
     @SubscribeEvent
     public static void kill(LivingDeathEvent event) {
         if (event.getSource().getEntity() instanceof ServerPlayer player && player != event.getEntity()
-                && Charms.wears(player, ManaCharms.BLOODTHIRST_RING.get()))
-            Mana.add(player, CombatRules.scale(Config.BLOODTHIRST_MANA.get(), Charms.power(player, ManaCharms.BLOODTHIRST_RING.get())));
+                && Charms.wears(player, Effect.BLOODTHIRST))
+            Mana.add(player, CombatRules.scale(Config.BLOODTHIRST_MANA.get(), Charms.power(player, Effect.BLOODTHIRST)));
     }
 
     @SubscribeEvent

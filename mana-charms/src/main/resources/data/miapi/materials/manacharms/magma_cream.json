@@ -1,0 +1,15 @@
+{
+  "key": "manacharms_magma_cream",
+  "translation": "item.minecraft.magma_cream",
+  "groups": [
+    "manacharms_charm_stone"
+  ],
+  "icon": "textures/item/magma_cream.png",
+  "color": "e0782b",
+  "items": [
+    {
+      "item": "minecraft:magma_cream",
+      "value": 1.0
+    }
+  ]
+}

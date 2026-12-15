@@ -17,7 +17,7 @@ balance, shown in the shop and with `/balance`.
   A container with items in it (a full shulker box) is refused: empty it first.
 - **Undo**: the Recent sales tab keeps your last 20 sales. Undo one to get the exact item back and pay back what you
   got for it (if you still have that much). Sales and balances are saved with the world.
-- **Truly Modular** items are priced from their parts: each part's material cost × what the material is worth.
+- **Truly Modular** items are priced from their parts: each part's material cost × what the material is worth. Mana Charms rings and charms sell for their band (or necklace) and stone.
 
 ## Prices
 

@@ -41,12 +41,29 @@ public class ManaCharms {
     public static final Logger LOGGER = LogUtils.getLogger();
 
     public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, MOD_ID);
+    public static final DeferredRegister<net.minecraft.world.level.storage.loot.functions.LootItemFunctionType> LOOT_FUNCTIONS =
+            DeferredRegister.create(Registries.LOOT_FUNCTION_TYPE, MOD_ID);
+    public static final RegistryObject<net.minecraft.world.level.storage.loot.functions.LootItemFunctionType> SET_CHARM =
+            LOOT_FUNCTIONS.register("set_charm", () -> new net.minecraft.world.level.storage.loot.functions.LootItemFunctionType(
+                    new SetCharmFunction.Serializer()));
     public static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MOD_ID);
 
     public static final String DASH_KEY = "key.manacharms.dash_key";
     public static final String SHOCKWAVE_KEY = "key.manacharms.shockwave_key";
     public static final String SEEK_KEY = "key.manacharms.seek_key";
     public static final String BOLT_KEY = "key.manacharms.bolt_key";
+
+    /** The modular ring (band + stone) and charm (necklace + stone). */
+    public static final RegistryObject<Item> RING = ITEMS.register("ring", () -> modular("ring", true));
+    public static final RegistryObject<Item> CHARM = ITEMS.register("charm", () -> modular("charm", false));
+
+    /** Truly Modular must know the item before models load, so it is listed the moment it is made. */
+    private static ModularCharmItem modular(String name, boolean ring) {
+        ModularCharmItem item = new ModularCharmItem(ring);
+        smartin.miapi.registries.RegistryInventory.modularItems.registerWithoutRegistrar(
+                new net.minecraft.resources.ResourceLocation(MOD_ID, name), item);
+        return item;
+    }
 
     public static final RegistryObject<Item> DASH_RING = ring("dash_ring", Rarity.UNCOMMON, Config.DASH_COST,
             CharmItem.key(DASH_KEY), null);
@@ -126,17 +143,41 @@ public class ManaCharms {
 
     public static final RegistryObject<CreativeModeTab> TAB = TABS.register("charms", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.manacharms"))
-            .icon(() -> new ItemStack(DASH_RING.get()))
-            .displayItems((params, out) -> ITEMS.getEntries().forEach(i -> out.accept(i.get())))
+            .icon(() -> new ItemStack(RING.get()))
+            .displayItems((params, out) -> {
+                // Old one-per-effect items are hidden: they turn into modular ones. Minecraft throws on a stack
+                // added twice, which happens if Truly Modular's modules aren't loaded yet (make() is then bare).
+                java.util.List<ItemStack> shown = new java.util.ArrayList<>();
+                for (Effect effect : Effect.values()) {
+                    try {
+                        shown.add(ModularCharms.make(effect, "iron"));
+                    } catch (RuntimeException ignored) {
+                    }
+                }
+                shown.add(new ItemStack(RING.get()));
+                shown.add(new ItemStack(CHARM.get()));
+                java.util.List<ItemStack> added = new java.util.ArrayList<>();
+                for (ItemStack s : shown) {
+                    if (added.stream().noneMatch(a -> ItemStack.isSameItemSameTags(a, s))) {
+                        added.add(s);
+                        out.accept(s);
+                    }
+                }
+            })
             .build());
 
     public ManaCharms() {
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
         ITEMS.register(modBus);
         TABS.register(modBus);
-        modBus.addListener((FMLCommonSetupEvent e) -> e.enqueueWork(Network::register));
+        LOOT_FUNCTIONS.register(modBus);
+        modBus.addListener((FMLCommonSetupEvent e) -> e.enqueueWork(() -> {
+            Network.register();
+            // Truly Modular finds the item a module makes ("itemId") in its own list of modular items.
+        }));
         ModLoadingContext.get().registerConfig(ModConfig.Type.SERVER, Config.SPEC);
         MinecraftForge.EVENT_BUS.register(CharmEvents.class);
         MinecraftForge.EVENT_BUS.register(CombatEvents.class);
+        MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.RegisterCommandsEvent e) -> CharmCommand.register(e.getDispatcher()));
     }
 }

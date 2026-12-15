@@ -1,0 +1,47 @@
+{
+  "name": "manacharms_ring_stone",
+  "texture": [
+    {
+      "path": "miapi:models/item/manacharms/ring_stone/[material.texture].json",
+      "transform": {
+        "rotation": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "translation": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      }
+    }
+  ],
+  "displayName": "manacharms.module.stone",
+  "priority": 1,
+  "repairPriority": 1,
+  "materialProperty": [
+    "default"
+  ],
+  "allowedInSlots": [
+    "manacharms_ring_stone"
+  ],
+  "tag": [
+    "manacharms_ring_stone"
+  ],
+  "allowedMaterial": {
+    "allowedMaterials": [
+      "manacharms_ring_stone",
+      "emerald",
+      "lapis_lazuli",
+      "nether_quartz",
+      "redstone"
+    ],
+    "cost": 1
+  }
+}

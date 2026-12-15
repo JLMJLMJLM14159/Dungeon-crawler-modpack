@@ -13,9 +13,10 @@ public final class Config {
             .defineInRange("powerPerLevel", 0.02, 0.0, 10.0);
 
     public static final ForgeConfigSpec.ConfigValue<List<? extends String>> PER_LEVEL_OVERRIDES = B
-            .comment("Per item, as \"item_id=share\" (overrides powerPerLevel).")
+            .comment("Per effect, as \"effect=share\" (overrides powerPerLevel), e.g. dash=0.01.",
+                     "Old item ids like manacharms:dash_ring=0.01 still work.")
             .defineListAllowEmpty("powerPerLevelOverrides",
-                    List.of("manacharms:dash_ring=0.01"), o -> o instanceof String);
+                    List.of("dash=0.01"), o -> o instanceof String);
 
     public static final ForgeConfigSpec.IntValue USE_XP = B
             .comment("XP a ring gets each time it works (a dash, bolt, shockwave, seek or Last Stand).")

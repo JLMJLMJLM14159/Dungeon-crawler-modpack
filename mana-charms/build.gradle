@@ -45,6 +45,9 @@ dependencies {
     modImplementation 'com.manabar:manabar:1.20.1-1.0.0'
     // Curios 5.14.1 for Forge 1.20.1.
     modImplementation 'maven.modrinth:curios:IPQlZkz1'
+    // Truly Modular (Modular Item API) for the modular ring and charm; architectury is its own dependency.
+    modImplementation 'maven.modrinth:modular-item-api:1.1.49-1.20.1-neoforge'
+    modImplementation 'maven.modrinth:architectury-api:9.2.14+forge'
     testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
@@ -64,6 +67,7 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
             loader_version_range   : loader_version_range,
             curios_version_range   : curios_version_range,
             manabar_version_range  : manabar_version_range,
+            miapi_version_range    : miapi_version_range,
             mod_id                 : mod_id,
             mod_name               : mod_name,
             mod_license            : mod_license,

@@ -1,0 +1,15 @@
+{
+  "key": "manacharms_golden_apple",
+  "translation": "item.minecraft.golden_apple",
+  "groups": [
+    "manacharms_charm_stone"
+  ],
+  "icon": "textures/item/golden_apple.png",
+  "color": "f2d23c",
+  "items": [
+    {
+      "item": "minecraft:golden_apple",
+      "value": 1.0
+    }
+  ]
+}

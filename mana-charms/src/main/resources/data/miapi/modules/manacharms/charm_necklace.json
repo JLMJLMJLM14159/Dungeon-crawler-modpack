@@ -1,0 +1,70 @@
+{
+  "name": "manacharms_charm_necklace",
+  "texture": [
+    {
+      "path": "miapi:models/item/manacharms/charm_necklace/[material.texture].json",
+      "transform": {
+        "rotation": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "translation": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      }
+    }
+  ],
+  "displayName": "manacharms.module.necklace",
+  "itemId": "manacharms:charm",
+  "priority": 0,
+  "repairPriority": 0,
+  "materialProperty": [
+    "default"
+  ],
+  "allowedInSlots": [
+    "manacharms_charm_necklace"
+  ],
+  "tag": [
+    "manacharms_charm_necklace"
+  ],
+  "slots": {
+    "0": {
+      "allowed": [
+        "manacharms_charm_stone"
+      ],
+      "translationKey": "manacharms.slot.stone",
+      "transform": {
+        "rotation": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "translation": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      }
+    }
+  },
+  "allowedMaterial": {
+    "allowedMaterials": [
+      "manacharms_band",
+      "diamond"
+    ],
+    "cost": 2
+  }
+}

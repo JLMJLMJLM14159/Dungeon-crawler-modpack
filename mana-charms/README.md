@@ -2,7 +2,8 @@
 
 Rings and charms you wear in **Curios** slots: the **rings** are the active ones (keys, on-hit and on-kill effects) and use **mana**, the **charms** are passive and free (they change your mana, health, damage or armour).
 
-Needs [Curios](https://modrinth.com/mod/curios) (5.4 or newer) and [Mana Bar](../mana-bar).
+Needs [Curios](https://modrinth.com/mod/curios) (5.4 or newer), [Mana Bar](../mana-bar) and
+[Truly Modular](https://modrinth.com/mod/modular-item-api) (Modular Item API 1.1.49 or newer).
 
 - Everything is in the **Mana Charms** creative tab.
 - Players get **5 ring slots** and **3 charm slots** (`data/manacharms/curios/slots/ring.json` and `charm.json`; a
@@ -11,36 +12,65 @@ Needs [Curios](https://modrinth.com/mod/curios) (5.4 or newer) and [Mana Bar](..
 - Keys (C, V, Z and X) can be changed in Options > Controls > Key Binds > Mana Charms. A ring's tooltip shows the key it's bound to.
 - With too little mana you get "Not enough mana" and nothing happens.
 
+## Building rings and charms
+
+Every ring and charm is a **Truly Modular** item, built at the Truly Modular workbench (pick **Ring** or **Charm** in
+its list of new items):
+
+- A **ring** is a **band** and a **stone**. A **charm** is a **necklace** and a **stone**.
+- The **stone** decides the effect (table below). The better effects use rarer stones.
+- The **band** (or necklace) decides how strong it is. It adds to the power that Charm Leveling gives:
+  power = (1 + band bonus) x level power.
+
+| Band / necklace | Bonus |
+|---|---|
+| Copper | +0% |
+| Iron | +10% |
+| Gold | +20% |
+| Diamond | +35% |
+| Netherite | +50% |
+
+- **One of each** means one of each *effect*: a gold Dash Ring and an iron Dash Ring can't both be worn.
+- A ring with no stone (or a stone that isn't in the config) can be worn but does nothing; its tooltip says so.
+- The tooltip shows the effect, the band ("Gold band"), and "Power +N%".
+- Old rings and charms (the one-item-per-effect ones from 1.x) turn into iron-band modular ones the first time they
+  are in a player's inventory or a Curios slot. Their Charm Leveling level is kept.
+- `/manacharms give <players> <effect> [band]` gives a finished one (op only), e.g. `/manacharms give @s bolt gold`.
+- Loot tables: put `manacharms:ring` or `manacharms:charm` in the pool and add the function
+  `{"function": "manacharms:set_charm", "effects": ["dash"]}`. `effects` is a list to pick from at random, or
+  `"random_ring"` / `"random_charm"`. The band is random: copper 40, iron 40, gold 15, diamond 4, netherite 1
+  (change it with `"bands": {"copper": 40, ...}`).
+
 ## Rings and charms
 
-| Item | Id | Slot | What it does | Default cost |
-|---|---|---|---|---|
-| Dash Ring | `dash_ring` | ring | Press **C** to dash where you're moving (WASD), about 5-6 blocks. 0.5 s cooldown. | 25 |
-| Shockwave Ring | `shockwave_ring` | ring | Press **V** to knock back and hurt (2 hearts) every mob within 5 blocks. 3 s cooldown. | 40 |
-| Seeker Ring | `seeker_ring` | ring | Press **Z**: mobs and chests/barrels within 12 blocks are outlined through walls for 8 s. 10 s cooldown. | 30 |
-| Bloodthirst Ring | `bloodthirst_ring` | ring | Each kill gives you 10 mana. | - |
-| Mending Ring | `mending_ring` | ring | Repairs the item in your main hand by 2 durability a second, for 1 mana a point, only while your mana is above half. | - |
-| Ember Ring | `ember_ring` | ring | Your melee hits set mobs on fire for 4 s. | 4 a hit |
-| Frost Ring | `frost_ring` | ring | Your melee hits give Slowness II for 3 s. | 4 a hit |
-| Vampire Ring | `vampire_ring` | ring | Your melee hits heal you for 15% of the damage dealt. | 3 a hit |
-| Thorns Ring | `thorns_ring` | ring | A mob that hits you takes 3 damage back. | 5 a hit |
-| Last Stand Ring | `last_stand_ring` | ring | When a hit leaves you below 30% health: Resistance II and Regeneration II for 5 s. Then not again for 30 s. | 40 |
-| Bolt Ring | `bolt_ring` | ring | Press **X** to shoot a magic bolt at what you're looking at (up to 24 blocks): 6 damage to the first mob hit. 3 s cooldown. | 30 |
-| Mana Crystal | `mana_crystal` | charm | +50 max mana. | - |
-| Flowing Charm | `flowing_charm` | charm | +50% mana regeneration. | - |
-| Glass Charm | `glass_charm` | charm | Doubles max mana, halves max health. | - |
-| Strength Charm | `strength_charm` | charm | +2 attack damage. | - |
-| Vitality Charm | `vitality_charm` | charm | +4 max health (2 hearts). | - |
-| Guardian Charm | `guardian_charm` | charm | +3 armour, +1 armour toughness. | - |
-| Marksman Charm | `marksman_charm` | charm | Arrows and anything else you shoot or throw (tridents, thrown weapons) do 25% more damage. | - |
-| Berserker Charm | `berserker_charm` | charm | +40% attack damage (weapon included), −4 max health. | - |
+| Item | Effect | Stone | Slot | What it does | Default cost |
+|---|---|---|---|---|---|
+| Dash Ring | `dash` | Feather | ring | Press **C** to dash where you're moving (WASD), about 5-6 blocks. 0.5 s cooldown. | 25 |
+| Shockwave Ring | `shockwave` | Gunpowder | ring | Press **V** to knock back and hurt (2 hearts) every mob within 5 blocks. 3 s cooldown. | 40 |
+| Seeker Ring | `seeker` | Lapis lazuli | ring | Press **Z**: mobs and chests/barrels within 12 blocks are outlined through walls for 8 s. 10 s cooldown. | 30 |
+| Bloodthirst Ring | `bloodthirst` | Redstone | ring | Each kill gives you 10 mana. | - |
+| Mending Ring | `mending` | Emerald | ring | Repairs the item in your main hand by 2 durability a second, for 1 mana a point, only while your mana is above half. | - |
+| Ember Ring | `ember` | Coal | ring | Your melee hits set mobs on fire for 4 s. | 4 a hit |
+| Frost Ring | `frost` | Quartz | ring | Your melee hits give Slowness II for 3 s. | 4 a hit |
+| Vampire Ring | `vampire` | Crying obsidian | ring | Your melee hits heal you for 15% of the damage dealt. | 3 a hit |
+| Thorns Ring | `thorns` | Flint | ring | A mob that hits you takes 3 damage back. | 5 a hit |
+| Last Stand Ring | `last_stand` | Nether star | ring | When a hit leaves you below 30% health: Resistance II and Regeneration II for 5 s. Then not again for 30 s. | 40 |
+| Bolt Ring | `bolt` | Blaze rod | ring | Press **X** to shoot a magic bolt at what you're looking at (up to 24 blocks): 6 damage to the first mob hit. 3 s cooldown. | 30 |
+| Mana Crystal | `mana_crystal` | Amethyst shard | charm | +50 max mana. | - |
+| Flowing Charm | `flowing` | Magma cream | charm | +50% mana regeneration. | - |
+| Glass Charm | `glass` | Glass | charm | Doubles max mana, halves max health. | - |
+| Strength Charm | `strength` | Bone | charm | +2 attack damage. | - |
+| Vitality Charm | `vitality` | Golden apple | charm | +4 max health (2 hearts). | - |
+| Guardian Charm | `guardian` | Leather | charm | +3 armour, +1 armour toughness. | - |
+| Marksman Charm | `marksman` | String | charm | Arrows and anything else you shoot or throw (tridents, thrown weapons) do 25% more damage. | - |
+| Berserker Charm | `berserker` | Netherite scrap | charm | +40% attack damage (weapon included), −4 max health. | - |
 
 "Melee hit" means you hit the mob yourself: arrows, ring damage and the other mobs a sweep catches don't set off Ember, Frost or Vampire, and neither does a hit a shield blocks. Vampire only counts the health the mob had left. With too
 little mana for an on-hit ring the hit still lands, the ring just does nothing (and says nothing). Thorns and Bolt
 deal magic damage, like Shockwave, so they never set off Thorns themselves.
 
-Ids are `manacharms:<id>`. Give one with Starter Kit (`{Count:1b,id:"manacharms:dash_ring"}`), or put it straight
-in a slot with `/curios replace ring 0 <player> with manacharms:dash_ring`.
+The stones can be changed in the server config (`[modular] stones`, e.g. `"dash=minecraft:feather"`), and the band
+bonuses too (`[modular] bandBonus`, e.g. `"gold=0.2"`). A stone must be an item with a Truly Modular material.
 
 The passive charms use Mana Bar's attributes (`manabar:max_mana`, `manabar:mana_regen`) and `generic.max_health`,
 and stack: Mana Crystal + Glass Charm is (100 + 50) x 2 = 300 max mana.

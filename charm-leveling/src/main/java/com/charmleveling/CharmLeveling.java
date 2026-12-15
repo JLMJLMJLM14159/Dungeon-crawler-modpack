@@ -26,7 +26,7 @@ import top.theillusivec4.curios.api.SlotResult;
 import java.util.List;
 
 /**
- * Mana Charms' rings and charms level up with Lukas' Weapon Leveling. Its data (levelable_items/, one file per item) makes them
+ * Mana Charms' rings and charms level up with Lukas' Weapon Leveling. Its data (levelable_items/ring.json, charm.json) makes them
  * levelable with no XP of its own; this mod gives XP for kills while worn and for each use of a ring, and turns the
  * level into power through Mana Charms' CharmPowerEvent.
  */
@@ -51,8 +51,9 @@ public class CharmLeveling {
     public static void power(CharmPowerEvent e) {
         ItemStack stack = e.getStack();
         if (!levels(stack)) return;
-        String id = String.valueOf(ForgeRegistries.ITEMS.getKey(stack.getItem()));
-        double share = PowerRules.share(PowerRules.overrides(Config.PER_LEVEL_OVERRIDES.get()), id, Config.PER_LEVEL.get());
+        com.manacharms.Effect effect = com.manacharms.ModularCharms.effect(stack);
+        if (effect == null) return;
+        double share = PowerRules.share(PowerRules.overrides(Config.PER_LEVEL_OVERRIDES.get()), effect.id(), Config.PER_LEVEL.get());
         e.setPower(e.getPower() * PowerRules.power(LevelingAPI.getLevel(stack), share));
     }
 

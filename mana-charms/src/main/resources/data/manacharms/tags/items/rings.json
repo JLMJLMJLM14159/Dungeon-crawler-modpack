@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
+    "manacharms:ring",
     "manacharms:dash_ring",
     "manacharms:shockwave_ring",
     "manacharms:seeker_ring",

@@ -1,0 +1,5 @@
+{
+  "module": "manacharms_charm_necklace",
+  "translation": "manacharms.create_item.charm",
+  "priority": -11
+}

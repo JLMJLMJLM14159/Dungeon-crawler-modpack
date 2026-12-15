@@ -53,7 +53,7 @@ public final class Abilities {
     }
 
     /** Can this player use a charm right now (worn, alive, not a spectator, off cooldown)? Doesn't start the cooldown. */
-    private static boolean ready(ServerPlayer player, Item charm, String cooldownKey, int cooldown) {
+    private static boolean ready(ServerPlayer player, Effect charm, String cooldownKey, int cooldown) {
         if (player.isSpectator() || !player.isAlive() || Charms.down(player) || !Charms.wears(player, charm)) return false;
         return CombatRules.offCooldown(player.getPersistentData().contains(cooldownKey), player.level().getGameTime(),
                 player.getPersistentData().getLong(cooldownKey), cooldown);
@@ -70,7 +70,7 @@ public final class Abilities {
     private static final String BOLT_LAST = "manacharms_last_bolt";
 
     private static void bolt(ServerPlayer player) {
-        if (!ready(player, ManaCharms.BOLT_RING.get(), BOLT_LAST, Config.BOLT_COOLDOWN.get())) return;
+        if (!ready(player, Effect.BOLT, BOLT_LAST, Config.BOLT_COOLDOWN.get())) return;
         if (!pay(player, Config.BOLT_COST.get())) return;
         ServerLevel level = player.serverLevel();
         player.getPersistentData().putLong(BOLT_LAST, level.getGameTime());
@@ -90,7 +90,7 @@ public final class Abilities {
             Vec3 start = from, end = to;
             to = hit.getEntity().getBoundingBox().inflate(0.3).clip(start, end).orElse(hit.getEntity().getBoundingBox().getCenter());
             hit.getEntity().hurt(level.damageSources().indirectMagic(player, player),
-                    (float) CombatRules.scale(Config.BOLT_DAMAGE.get(), Charms.power(player, ManaCharms.BOLT_RING.get())));
+                    (float) CombatRules.scale(Config.BOLT_DAMAGE.get(), Charms.power(player, Effect.BOLT)));
         }
 
         double length = from.distanceTo(to);
@@ -101,7 +101,7 @@ public final class Abilities {
         level.sendParticles(ParticleTypes.ELECTRIC_SPARK, to.x, to.y, to.z, 12, 0.2, 0.2, 0.2, 0.1);
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.TRIDENT_THUNDER,
                 SoundSource.PLAYERS, 0.3f, 2.0f);
-        Charms.used(player, ManaCharms.BOLT_RING.get());
+        Charms.used(player, Effect.BOLT);
     }
 
     // ---- Shockwave Ring: knock back everything around you ----
@@ -109,14 +109,14 @@ public final class Abilities {
     private static final String SHOCKWAVE_LAST = "manacharms_last_shockwave";
 
     private static void shockwave(ServerPlayer player) {
-        if (!ready(player, ManaCharms.SHOCKWAVE_RING.get(), SHOCKWAVE_LAST, Config.SHOCKWAVE_COOLDOWN.get())) return;
+        if (!ready(player, Effect.SHOCKWAVE, SHOCKWAVE_LAST, Config.SHOCKWAVE_COOLDOWN.get())) return;
         if (!pay(player, Config.SHOCKWAVE_COST.get())) return;
         ServerLevel level = player.serverLevel();
         player.getPersistentData().putLong(SHOCKWAVE_LAST, level.getGameTime());
 
         double r = Config.SHOCKWAVE_RADIUS.get();
         float strength = Config.SHOCKWAVE_STRENGTH.get().floatValue();
-        float damage = (float) CombatRules.scale(Config.SHOCKWAVE_DAMAGE.get(), Charms.power(player, ManaCharms.SHOCKWAVE_RING.get()));
+        float damage = (float) CombatRules.scale(Config.SHOCKWAVE_DAMAGE.get(), Charms.power(player, Effect.SHOCKWAVE));
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(r),
                 e -> e != player && e.isAlive() && !(e instanceof Player) && !e.isAlliedTo(player)
                         && e.distanceToSqr(player) <= r * r)) {
@@ -136,7 +136,7 @@ public final class Abilities {
                     player.getZ() + Math.sin(a) * 1.2, 0, Math.cos(a), 0.02, Math.sin(a), 0.5);
         }
         level.sendParticles(ParticleTypes.EXPLOSION, player.getX(), player.getY() + 0.5, player.getZ(), 1, 0, 0, 0, 0);
-        Charms.used(player, ManaCharms.SHOCKWAVE_RING.get());
+        Charms.used(player, Effect.SHOCKWAVE);
     }
 
     // ---- Seeker Ring: outline nearby mobs and containers through walls ----
@@ -144,12 +144,12 @@ public final class Abilities {
     private static final String SEEK_LAST = "manacharms_last_seek";
 
     private static void seek(ServerPlayer player) {
-        if (!ready(player, ManaCharms.SEEKER_RING.get(), SEEK_LAST, Config.SEEKER_COOLDOWN.get())) return;
+        if (!ready(player, Effect.SEEKER, SEEK_LAST, Config.SEEKER_COOLDOWN.get())) return;
         if (!pay(player, Config.SEEKER_COST.get())) return;
         ServerLevel level = player.serverLevel();
         player.getPersistentData().putLong(SEEK_LAST, level.getGameTime());
 
-        double r = CombatRules.scale(Config.SEEKER_RADIUS.get(), Charms.power(player, ManaCharms.SEEKER_RING.get()));
+        double r = CombatRules.scale(Config.SEEKER_RADIUS.get(), Charms.power(player, Effect.SEEKER));
         int duration = Config.SEEKER_DURATION.get();
         int mobs = 0, containers = 0;
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(r),
@@ -177,7 +177,7 @@ public final class Abilities {
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME,
                 SoundSource.PLAYERS, 1.0f, 1.2f);
         player.displayClientMessage(Component.translatable("manacharms.seeker.found", mobs, containers), true);
-        Charms.used(player, ManaCharms.SEEKER_RING.get());
+        Charms.used(player, Effect.SEEKER);
     }
 
     /**

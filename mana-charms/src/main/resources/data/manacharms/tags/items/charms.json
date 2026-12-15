@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
+    "manacharms:charm",
     "manacharms:mana_crystal",
     "manacharms:flowing_charm",
     "manacharms:glass_charm",
