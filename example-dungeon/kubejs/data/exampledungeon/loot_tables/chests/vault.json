@@ -247,117 +247,269 @@
         },
         {
           "type": "minecraft:item",
-          "name": "manacharms:dash_ring",
+          "name": "manacharms:ring",
           "weight": 35,
-          "quality": 2
+          "quality": 2,
+          "functions": [
+            {
+              "function": "manacharms:set_charm",
+              "effects": [
+                "dash"
+              ]
+            }
+          ]
         },
         {
           "type": "minecraft:item",
-          "name": "manacharms:shockwave_ring",
+          "name": "manacharms:ring",
           "weight": 35,
-          "quality": 2
+          "quality": 2,
+          "functions": [
+            {
+              "function": "manacharms:set_charm",
+              "effects": [
+                "shockwave"
+              ]
+            }
+          ]
         },
         {
           "type": "minecraft:item",
-          "name": "manacharms:seeker_ring",
+          "name": "manacharms:ring",
           "weight": 35,
-          "quality": 2
+          "quality": 2,
+          "functions": [
+            {
+              "function": "manacharms:set_charm",
+              "effects": [
+                "seeker"
+              ]
+            }
+          ]
         },
         {
           "type": "minecraft:item",
-          "name": "manacharms:bloodthirst_ring",
+          "name": "manacharms:ring",
           "weight": 35,
-          "quality": 2
+          "quality": 2,
+          "functions": [
+            {
+              "function": "manacharms:set_charm",
+              "effects": [
+                "bloodthirst"
+              ]
+            }
+          ]
         },
         {
           "type": "minecraft:item",
-          "name": "manacharms:mending_ring",
+          "name": "manacharms:ring",
           "weight": 35,
-          "quality": 2
+          "quality": 2,
+          "functions": [
+            {
+              "function": "manacharms:set_charm",
+              "effects": [
+                "mending"
+              ]
+            }
+          ]
         },
         {
           "type": "minecraft:item",
-          "name": "manacharms:mana_crystal",
+          "name": "manacharms:charm",
           "weight": 35,
-          "quality": 2
+          "quality": 2,
+          "functions": [
+            {
+              "function": "manacharms:set_charm",
+              "effects": [
+                "mana_crystal"
+              ]
+            }
+          ]
         },
         {
           "type": "minecraft:item",
-          "name": "manacharms:flowing_charm",
+          "name": "manacharms:charm",
           "weight": 35,
-          "quality": 2
+          "quality": 2,
+          "functions": [
+            {
+              "function": "manacharms:set_charm",
+              "effects": [
+                "flowing"
+              ]
+            }
+          ]
         },
         {
           "type": "minecraft:item",
-          "name": "manacharms:glass_charm",
+          "name": "manacharms:charm",
           "weight": 35,
-          "quality": 2
+          "quality": 2,
+          "functions": [
+            {
+              "function": "manacharms:set_charm",
+              "effects": [
+                "glass"
+              ]
+            }
+          ]
         },
         {
           "type": "minecraft:item",
-          "name": "manacharms:strength_charm",
+          "name": "manacharms:charm",
           "weight": 35,
-          "quality": 2
+          "quality": 2,
+          "functions": [
+            {
+              "function": "manacharms:set_charm",
+              "effects": [
+                "strength"
+              ]
+            }
+          ]
         },
         {
           "type": "minecraft:item",
-          "name": "manacharms:vitality_charm",
+          "name": "manacharms:charm",
           "weight": 35,
-          "quality": 2
+          "quality": 2,
+          "functions": [
+            {
+              "function": "manacharms:set_charm",
+              "effects": [
+                "vitality"
+              ]
+            }
+          ]
         },
         {
           "type": "minecraft:item",
-          "name": "manacharms:guardian_charm",
+          "name": "manacharms:charm",
           "weight": 35,
-          "quality": 2
+          "quality": 2,
+          "functions": [
+            {
+              "function": "manacharms:set_charm",
+              "effects": [
+                "guardian"
+              ]
+            }
+          ]
         },
         {
           "type": "minecraft:item",
-          "name": "manacharms:marksman_charm",
+          "name": "manacharms:charm",
           "weight": 35,
-          "quality": 2
+          "quality": 2,
+          "functions": [
+            {
+              "function": "manacharms:set_charm",
+              "effects": [
+                "marksman"
+              ]
+            }
+          ]
         },
         {
           "type": "minecraft:item",
-          "name": "manacharms:berserker_charm",
+          "name": "manacharms:charm",
           "weight": 35,
-          "quality": 2
+          "quality": 2,
+          "functions": [
+            {
+              "function": "manacharms:set_charm",
+              "effects": [
+                "berserker"
+              ]
+            }
+          ]
         },
         {
           "type": "minecraft:item",
-          "name": "manacharms:ember_ring",
+          "name": "manacharms:ring",
           "weight": 35,
-          "quality": 2
+          "quality": 2,
+          "functions": [
+            {
+              "function": "manacharms:set_charm",
+              "effects": [
+                "ember"
+              ]
+            }
+          ]
         },
         {
           "type": "minecraft:item",
-          "name": "manacharms:frost_ring",
+          "name": "manacharms:ring",
           "weight": 35,
-          "quality": 2
+          "quality": 2,
+          "functions": [
+            {
+              "function": "manacharms:set_charm",
+              "effects": [
+                "frost"
+              ]
+            }
+          ]
         },
         {
           "type": "minecraft:item",
-          "name": "manacharms:vampire_ring",
+          "name": "manacharms:ring",
           "weight": 35,
-          "quality": 2
+          "quality": 2,
+          "functions": [
+            {
+              "function": "manacharms:set_charm",
+              "effects": [
+                "vampire"
+              ]
+            }
+          ]
         },
         {
           "type": "minecraft:item",
-          "name": "manacharms:thorns_ring",
+          "name": "manacharms:ring",
           "weight": 35,
-          "quality": 2
+          "quality": 2,
+          "functions": [
+            {
+              "function": "manacharms:set_charm",
+              "effects": [
+                "thorns"
+              ]
+            }
+          ]
         },
         {
           "type": "minecraft:item",
-          "name": "manacharms:last_stand_ring",
+          "name": "manacharms:ring",
           "weight": 35,
-          "quality": 2
+          "quality": 2,
+          "functions": [
+            {
+              "function": "manacharms:set_charm",
+              "effects": [
+                "last_stand"
+              ]
+            }
+          ]
         },
         {
           "type": "minecraft:item",
-          "name": "manacharms:bolt_ring",
+          "name": "manacharms:ring",
           "weight": 35,
-          "quality": 2
+          "quality": 2,
+          "functions": [
+            {
+              "function": "manacharms:set_charm",
+              "effects": [
+                "bolt"
+              ]
+            }
+          ]
         }
       ]
     }

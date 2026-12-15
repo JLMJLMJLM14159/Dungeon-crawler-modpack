@@ -102,11 +102,21 @@ class MakeSkillsTest(unittest.TestCase):
     def test_subclasses_give_their_item(self):
         want = {"tank_bulwark": ("minecraft:shield", "offhand"),
                 "tank_archer": ("minecraft:bow", "hotbar.1"), "rogue_archer": ("minecraft:bow", "hotbar.1"),
-                "rogue_shadow": ("manacharms:dash_ring", "curios:ring"),
-                "tank_wizard": ("manacharms:shockwave_ring", "curios:ring"),
-                "rogue_wizard": ("manacharms:shockwave_ring", "curios:ring")}
+                "rogue_shadow": ("manacharms:ring", "curios:ring"),
+                "tank_wizard": ("manacharms:ring", "curios:ring"),
+                "rogue_wizard": ("manacharms:ring", "curios:ring")}
         for pick, (item, slot) in want.items():
             self.assertEqual((self.gifts(pick)[0]["item"], self.gifts(pick)[0]["slot"]), (item, slot), pick)
+
+    def test_starter_rings_are_iron_band_modular_rings(self):
+        for pick, stone in (("rogue_shadow", "feather"), ("tank_wizard", "gunpowder"), ("rogue_wizard", "gunpowder")):
+            (g,) = self.gifts(pick)
+            tree = g["miapi_modules"]
+            self.assertEqual((tree["module"], json.loads(tree["moduleData"]["properties"])),
+                             ("manacharms_ring_band", {"material": "iron"}), pick)
+            sub = tree["subModules"]["0"]
+            self.assertEqual((sub["module"], json.loads(sub["moduleData"]["properties"])),
+                             ("manacharms_ring_stone", {"material": stone}), pick)
 
     def test_reward_ids_known(self):
         for t in TREES:

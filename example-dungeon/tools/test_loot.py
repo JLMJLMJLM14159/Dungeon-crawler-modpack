@@ -14,6 +14,21 @@ CHARMS = {"manacharms:" + c for c in ("dash_ring", "shockwave_ring", "seeker_rin
                                       "last_stand_ring", "bolt_ring")}
 
 
+# Effect id -> the old one-per-effect item it replaced (Mana Charms 2.0.0 rings/charms are modular).
+EFFECTS = {c.split(":")[1].removesuffix("_ring").removesuffix("_charm"): c for c in CHARMS}
+
+
+def effect_key(entry):
+    """An entry's item name, except a modular ring/charm counts as the old item of its set_charm effect."""
+    name = entry.get("name")
+    if name in ("manacharms:ring", "manacharms:charm"):
+        for f in entry.get("functions", []):
+            if f.get("function") == "manacharms:set_charm" and isinstance(f.get("effects"), list) \
+                    and len(f["effects"]) == 1:
+                return EFFECTS.get(f["effects"][0], name)
+    return name
+
+
 def load(path):
     with open(path) as f:
         return json.load(f)
@@ -42,7 +57,7 @@ def chest(name):
 
 
 def names(table):
-    return {e.get("name") for p in table["pools"] for e in p["entries"]}
+    return {effect_key(e) for p in table["pools"] for e in p["entries"]}
 
 
 def chance(table, item):
@@ -139,9 +154,9 @@ class LootTest(unittest.TestCase):
     def test_charm_chances(self):
         want = {"supplies": 0.12, "library": 0.15, "armory": 0.30, "challenge": 0.40, "nether": 0.30}
         for t, p in want.items():
-            pool = next(q for q in chest(t)["pools"] if any(e.get("name") in CHARMS for e in q["entries"]))
+            pool = next(q for q in chest(t)["pools"] if any(effect_key(e) in CHARMS for e in q["entries"]))
             w = [e.get("weight", 1) for e in pool["entries"]]
-            c = sum(e.get("weight", 1) for e in pool["entries"] if e.get("name") in CHARMS)
+            c = sum(e.get("weight", 1) for e in pool["entries"] if effect_key(e) in CHARMS)
             self.assertAlmostEqual(c / sum(w), p, delta=0.02, msg=t)
 
     def test_junk_removed(self):
@@ -178,10 +193,30 @@ class LootTest(unittest.TestCase):
         tables = [chest(t) for t in ("supplies", "library", "armory", "vault", "boss", "challenge", "nether")]
         tables.append(load(os.path.join(ENTITIES, "vindicator.json")))
         for t in tables:
-            pool = next(p for p in t["pools"] if any(e.get("name") in CHARMS for e in p["entries"]))
-            got = {e["name"]: (e.get("weight"), e.get("quality")) for e in pool["entries"] if e.get("name") in CHARMS}
+            pool = next(p for p in t["pools"] if any(effect_key(e) in CHARMS for e in p["entries"]))
+            got = {effect_key(e): (e.get("weight"), e.get("quality")) for e in pool["entries"] if effect_key(e) in CHARMS}
             self.assertEqual(set(got), CHARMS)
             self.assertEqual(len(set(got.values())), 1, got)
+
+    def test_no_table_names_an_old_ring_or_charm(self):
+        for path in all_tables():
+            self.assertFalse(CHARMS & all_names(load(path)), path)
+
+    def test_every_modular_ring_and_charm_gets_set_charm(self):
+        seen = 0
+        for path in all_tables():
+            for e in item_entries(load(path)):
+                if e["name"] in ("manacharms:ring", "manacharms:charm"):
+                    seen += 1
+                    fns = [f["function"] for f in e.get("functions", [])]
+                    self.assertIn("manacharms:set_charm", fns, path)
+        self.assertGreater(seen, 0)
+
+    def test_amethyst_and_glass_in_library_and_supplies(self):
+        for t in ("library", "supplies"):
+            n = names(chest(t))
+            self.assertIn("minecraft:amethyst_shard", n, t)
+            self.assertIn("minecraft:glass", n, t)
 
     def test_upgrade_templates_in_the_vault(self):
         self.assertIn("minecraft:netherite_upgrade_smithing_template", names(chest("vault")))

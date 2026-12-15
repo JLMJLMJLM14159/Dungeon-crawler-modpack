@@ -144,15 +144,18 @@ def module(name, material, *subs):
 IRON_KNIFE = module("handle_short", "wood", module("blade_dagger", "iron"), module("pommel_round", "iron"))
 IRON_LONGSWORD = module("handle_long", "wood", module("guard_normal", "iron", module("blade_longsword", "iron")),
                         module("pommel_round", "iron"))
+# Mana Charms rings are Truly Modular: an iron band with the effect's stone (feather = Dash, gunpowder = Shockwave).
+DASH_RING = module("manacharms_ring_band", "iron", module("manacharms_ring_stone", "feather"))
+SHOCKWAVE_RING = module("manacharms_ring_band", "iron", module("manacharms_ring_stone", "gunpowder"))
 PICK_GIFTS = {
     "tank": [give("miapi:modular_longsword", "hotbar.0", fallback="minecraft:iron_sword", miapi_modules=IRON_LONGSWORD)],
     "rogue": [give("miapi:modular_dagger", "hotbar.0", fallback="minecraft:iron_sword", miapi_modules=IRON_KNIFE)],
     "tank_bulwark": [give("minecraft:shield", "offhand")],
     "tank_archer": [give("minecraft:bow", "hotbar.1"), give("minecraft:arrow", "", 32)],
     "rogue_archer": [give("minecraft:bow", "hotbar.1"), give("minecraft:arrow", "", 32)],
-    "rogue_shadow": [give("manacharms:dash_ring", "curios:ring")],
-    "tank_wizard": [give("manacharms:shockwave_ring", "curios:ring")],
-    "rogue_wizard": [give("manacharms:shockwave_ring", "curios:ring")],
+    "rogue_shadow": [give("manacharms:ring", "curios:ring", miapi_modules=DASH_RING)],
+    "tank_wizard": [give("manacharms:ring", "curios:ring", miapi_modules=SHOCKWAVE_RING)],
+    "rogue_wizard": [give("manacharms:ring", "curios:ring", miapi_modules=SHOCKWAVE_RING)],
 }
 SUBCLASSES = ("tank_bulwark", "tank_archer", "tank_wizard", "rogue_shadow", "rogue_archer", "rogue_wizard")
 PERKS = [

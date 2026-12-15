@@ -184,9 +184,24 @@
       {
         "type": "dungeonskills:give_item",
         "data": {
-          "item": "manacharms:shockwave_ring",
+          "item": "manacharms:ring",
           "slot": "curios:ring",
-          "count": 1
+          "count": 1,
+          "miapi_modules": {
+            "module": "manacharms_ring_band",
+            "moduleData": {
+              "properties": "{\"material\": \"iron\"}"
+            },
+            "subModules": {
+              "0": {
+                "module": "manacharms_ring_stone",
+                "moduleData": {
+                  "properties": "{\"material\": \"gunpowder\"}"
+                },
+                "subModules": {}
+              }
+            }
+          }
         }
       }
     ]
@@ -210,9 +225,24 @@
       {
         "type": "dungeonskills:give_item",
         "data": {
-          "item": "manacharms:dash_ring",
+          "item": "manacharms:ring",
           "slot": "curios:ring",
-          "count": 1
+          "count": 1,
+          "miapi_modules": {
+            "module": "manacharms_ring_band",
+            "moduleData": {
+              "properties": "{\"material\": \"iron\"}"
+            },
+            "subModules": {
+              "0": {
+                "module": "manacharms_ring_stone",
+                "moduleData": {
+                  "properties": "{\"material\": \"feather\"}"
+                },
+                "subModules": {}
+              }
+            }
+          }
         }
       }
     ]
@@ -270,9 +300,24 @@
       {
         "type": "dungeonskills:give_item",
         "data": {
-          "item": "manacharms:shockwave_ring",
+          "item": "manacharms:ring",
           "slot": "curios:ring",
-          "count": 1
+          "count": 1,
+          "miapi_modules": {
+            "module": "manacharms_ring_band",
+            "moduleData": {
+              "properties": "{\"material\": \"iron\"}"
+            },
+            "subModules": {
+              "0": {
+                "module": "manacharms_ring_stone",
+                "moduleData": {
+                  "properties": "{\"material\": \"gunpowder\"}"
+                },
+                "subModules": {}
+              }
+            }
+          }
         }
       }
     ]
