@@ -9,7 +9,8 @@ An add-on for **Endless Generation**: a map of your dungeon run, drawn chunk by 
 - **Grey rooms** are ones behind an open door that you haven't entered yet.
 - **Open doorways** are the light gaps between rooms. Bricked-up doorways aren't shown.
 - **The white arrow** is you, pointing the way you face.
-- **Seeker's Circlet** (`endlessgenerationmap:seekers_circlet`): wear it in your helmet slot (right-click it, or put it
+- **Seeker's Circlet** (`endlessgenerationmap:seekers_circlet`, crafted from 3 gold ingots and a redstone dust: a gold
+  ingot on top, then gold, redstone, gold): wear it in your helmet slot (right-click it, or put it
   there) and the floor's boss room shows on the map and the minimap, marked with a skull and "Boss". It gives **no
   armour**: you trade your helmet for it. Endless Generation only places the boss room once you get near the floor's
   edge on its side; until then the marker says "Boss?" and sits at that edge, straight out from the start room, in the
