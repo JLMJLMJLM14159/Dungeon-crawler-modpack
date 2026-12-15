@@ -22,7 +22,7 @@ at a time, with a boss at the end of each floor.
 | [`dungeon-orbs`](dungeon-orbs) | Mobs killed in the dungeon sometimes drop orbs that float to you: health, mana or a short buff. |
 | [`exact-spawn`](exact-spawn) | Players without a bed appear exactly at the world spawn, not on the roof above it. |
 | [`mana-bar`](mana-bar) | A mana bar for every player, with attributes, `/mana` commands and an API for other mods. |
-| [`mana-charms`](mana-charms) | Curios rings that use mana (dash, double jump, shockwave, seeker, bloodthirst, mending, ember, frost, vampire, thorns, last stand, bolt) and free passive charms (max mana, regen, glass, strength, vitality, guardian, marksman, berserker). Needs Mana Bar and Curios. |
+| [`mana-charms`](mana-charms) | Curios rings that use mana (dash, shockwave, seeker, bloodthirst, mending, ember, frost, vampire, thorns, last stand, bolt) and free passive charms (max mana, regen, glass, strength, vitality, guardian, marksman, berserker). Needs Mana Bar and Curios. |
 | [`charm-leveling`](charm-leveling) | Mana Charms' rings and charms level up with Lukas' Weapon Leveling (kills and uses give XP; each level makes them 2% stronger, up to 50). Needs Mana Charms, Weapon Leveling and Curios. |
 | [`max-enchanting`](max-enchanting) | Enchanting tables always go up to level 30, no bookshelves needed. |
 | [`quick-loot`](quick-loot) | Shift + right-click a container to take everything in it (works with Lootr). |

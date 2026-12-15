@@ -111,12 +111,6 @@
         },
         {
           "type": "minecraft:item",
-          "name": "manacharms:leap_ring",
-          "weight": 6,
-          "quality": 1
-        },
-        {
-          "type": "minecraft:item",
           "name": "manacharms:shockwave_ring",
           "weight": 6,
           "quality": 1

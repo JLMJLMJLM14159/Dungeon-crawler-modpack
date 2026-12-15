@@ -6,10 +6,6 @@
       "required": false
     },
     {
-      "id": "manacharms:leap_ring",
-      "required": false
-    },
-    {
       "id": "manacharms:shockwave_ring",
       "required": false
     },

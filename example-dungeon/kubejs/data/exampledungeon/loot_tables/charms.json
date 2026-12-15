@@ -10,10 +10,6 @@
         },
         {
           "type": "minecraft:item",
-          "name": "manacharms:leap_ring"
-        },
-        {
-          "type": "minecraft:item",
           "name": "manacharms:shockwave_ring"
         },
         {

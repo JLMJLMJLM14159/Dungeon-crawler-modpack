@@ -27,18 +27,6 @@ public final class Config {
             .defineInRange("dashInvulnerableTicks", 0, 0, 100);
     static { B.pop(); }
 
-    static { B.comment("Leap Ring: press Jump in mid-air to jump again").push("leap"); }
-    public static final ForgeConfigSpec.DoubleValue LEAP_COST = B
-            .comment("Mana per mid-air jump.")
-            .defineInRange("leapCost", 15.0, 0.0, 100000.0);
-    public static final ForgeConfigSpec.IntValue LEAP_JUMPS = B
-            .comment("Mid-air jumps allowed before you touch the ground again.")
-            .defineInRange("leapAirJumps", 1, 1, 10);
-    public static final ForgeConfigSpec.DoubleValue LEAP_STRENGTH = B
-            .comment("Upward speed of a mid-air jump. A normal jump is 0.42 (about 1.25 blocks); 0.6 is about 2.3 blocks.")
-            .defineInRange("leapStrength", 0.6, 0.1, 3.0);
-    static { B.pop(); }
-
     static { B.comment("Shockwave Ring: press Shockwave (V) to knock back everything around you").push("shockwave"); }
     public static final ForgeConfigSpec.DoubleValue SHOCKWAVE_COST = B
             .comment("Mana per shockwave.")

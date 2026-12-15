@@ -7,15 +7,15 @@ Needs Mana Charms 1.4.0 or newer, Weapon Leveling 3.2 or newer (and its Architec
 
 - **XP**: every ring and charm you're wearing gets XP when you kill something, as much as Weapon Leveling gives a
   weapon for that mob (10 for most monsters, 100 for bosses; `killXpFallback` for anything not listed). A ring also
-  gets `useXp` (1) each time it works: a dash, leap, shockwave, seek, bolt or Last Stand.
+  gets `useXp` (1) each time it works: a dash, shockwave, seek, bolt or Last Stand.
 - **Levels**: Weapon Leveling's linear curve, up to level **50**.
-- **Power**: each level makes the item's main number `powerPerLevel` (2%) stronger, so level 10 is +20%. Dash and
-  Leap get 1% a level (`powerPerLevelOverrides`). The tooltip shows "Power +N%". Mana costs, cooldowns and the
+- **Power**: each level makes the item's main number `powerPerLevel` (2%) stronger, so level 10 is +20%. Dash
+  gets 1% a level (`powerPerLevelOverrides`). The tooltip shows "Power +N%". Mana costs, cooldowns and the
   Glass and Berserker downsides don't change.
 
 | Item | What gets stronger |
 |---|---|
-| Dash / Leap Ring | how far / how high |
+| Dash Ring | how far |
 | Shockwave, Bolt, Thorns Ring | damage |
 | Seeker Ring | radius |
 | Ember / Frost / Last Stand Ring | how long it lasts |

@@ -7,7 +7,7 @@ import unittest
 DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "kubejs", "data")
 CHESTS = os.path.join(DATA, "exampledungeon", "loot_tables", "chests")
 ENTITIES = os.path.join(DATA, "minecraft", "loot_tables", "entities")
-CHARMS = {"manacharms:" + c for c in ("dash_ring", "leap_ring", "shockwave_ring", "seeker_ring", "bloodthirst_ring",
+CHARMS = {"manacharms:" + c for c in ("dash_ring", "shockwave_ring", "seeker_ring", "bloodthirst_ring",
                                       "mending_ring", "mana_crystal", "flowing_charm", "glass_charm",
                                       "strength_charm", "vitality_charm", "guardian_charm", "marksman_charm",
                                       "berserker_charm", "ember_ring", "frost_ring", "vampire_ring", "thorns_ring",
@@ -55,6 +55,10 @@ def chance(table, item):
 
 
 class LootTest(unittest.TestCase):
+    def test_no_table_names_the_removed_leap_ring(self):
+        for path in glob.glob(os.path.join(DATA, "*", "loot_tables", "**", "*.json"), recursive=True):
+            self.assertNotIn("manacharms:leap_ring", all_names(load(path)), path)
+
     def test_torch_recipes_are_left_alone(self):
         for name in ("torch", "soul_torch"):
             self.assertFalse(os.path.exists(os.path.join(DATA, "minecraft", "recipes", name + ".json")), name)

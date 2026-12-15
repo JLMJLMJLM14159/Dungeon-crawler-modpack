@@ -32,7 +32,7 @@ import java.util.UUID;
 
 /** What the active charms do when their key is pressed (server side). */
 public final class Abilities {
-    public static final int LEAP = 0, SHOCKWAVE = 1, SEEK = 2, BOLT = 3;
+    public static final int SHOCKWAVE = 1, SEEK = 2, BOLT = 3;
 
     /** Tag on the outline entities the Seeker Ring puts on containers (removed when they expire or the world loads). */
     static final String SEEKER_TAG = "manacharms_seeker";
@@ -45,7 +45,6 @@ public final class Abilities {
 
     static void use(ServerPlayer player, int ability) {
         switch (ability) {
-            case LEAP -> leap(player);
             case SHOCKWAVE -> shockwave(player);
             case SEEK -> seek(player);
             case BOLT -> bolt(player);
@@ -64,30 +63,6 @@ public final class Abilities {
         if (Mana.tryUse(player, cost)) return true;
         player.displayClientMessage(Component.translatable("manacharms.no_mana"), true);
         return false;
-    }
-
-    // ---- Leap Ring: a jump in mid-air ----
-
-    static final String AIR_JUMPS = "manacharms_air_jumps";
-
-    private static void leap(ServerPlayer player) {
-        if (player.isSpectator() || !player.isAlive() || Charms.down(player) || !Charms.wears(player, ManaCharms.LEAP_RING.get())) return;
-        if (player.onGround() || player.isPassenger() || player.isFallFlying() || player.getAbilities().flying
-                || player.isInWater() || player.isInLava() || player.onClimbable()) return;
-        int used = player.getPersistentData().getInt(AIR_JUMPS);
-        if (used >= Config.LEAP_JUMPS.get()) return;
-        if (!pay(player, Config.LEAP_COST.get())) return;
-        player.getPersistentData().putInt(AIR_JUMPS, used + 1);
-
-        Vec3 v = player.getDeltaMovement();
-        player.setDeltaMovement(v.x, CombatRules.scale(Config.LEAP_STRENGTH.get(), Charms.power(player, ManaCharms.LEAP_RING.get())), v.z);
-        player.hurtMarked = true;
-        player.fallDistance = 0;
-        ServerLevel level = player.serverLevel();
-        level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ENDER_DRAGON_FLAP,
-                SoundSource.PLAYERS, 0.4f, 1.8f);
-        level.sendParticles(ParticleTypes.CLOUD, player.getX(), player.getY(), player.getZ(), 10, 0.3, 0.05, 0.3, 0.01);
-        Charms.used(player, ManaCharms.LEAP_RING.get());
     }
 
     // ---- Bolt Ring: a magic bolt straight ahead ----

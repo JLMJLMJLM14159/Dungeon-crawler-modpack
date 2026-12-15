@@ -2,8 +2,6 @@
   "itemGroup.manacharms": "Mana Charms",
   "item.manacharms.dash_ring": "Dash Ring",
   "item.manacharms.dash_ring.tooltip": "Press %s to dash where you're moving.",
-  "item.manacharms.leap_ring": "Leap Ring",
-  "item.manacharms.leap_ring.tooltip": "Press %s in mid-air to jump again.",
   "item.manacharms.shockwave_ring": "Shockwave Ring",
   "item.manacharms.shockwave_ring.tooltip": "Press %s to knock back everything around you.",
   "item.manacharms.seeker_ring": "Seeker Ring",

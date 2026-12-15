@@ -16,19 +16,12 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import org.lwjgl.glfw.GLFW;
 
-/** The rings' keys (Options > Controls > Key Binds > Mana Charms). The Leap Ring uses the normal Jump key. */
+/** The rings' keys (Options > Controls > Key Binds > Mana Charms). */
 public final class CharmKeys {
     public static final KeyMapping DASH = key(ManaCharms.DASH_KEY, GLFW.GLFW_KEY_C);
     public static final KeyMapping SHOCKWAVE = key(ManaCharms.SHOCKWAVE_KEY, GLFW.GLFW_KEY_V);
     public static final KeyMapping SEEK = key(ManaCharms.SEEK_KEY, GLFW.GLFW_KEY_Z);
     public static final KeyMapping BOLT = key(ManaCharms.BOLT_KEY, GLFW.GLFW_KEY_X);
-
-    /** Was Jump held last tick (so holding it doesn't fire a leap the moment you leave the ground)? */
-    private static boolean jumpWasDown;
-    /** Mid-air jumps used since last on the ground (the server checks too; this just avoids sending useless packets). */
-    private static int airJumps;
-    /** Was the player in the air at the end of last tick? (A ground jump has already lifted you off by now.) */
-    private static boolean wasAirborne;
 
     private CharmKeys() {}
 
@@ -63,18 +56,6 @@ public final class CharmKeys {
                 if (playing) Network.CHANNEL.sendToServer(new Network.AbilityPacket(Abilities.SEEK));
             while (BOLT.consumeClick())
                 if (playing) Network.CHANNEL.sendToServer(new Network.AbilityPacket(Abilities.BOLT));
-
-            // Leap Ring: a fresh press of Jump while in the air.
-            boolean jumpDown = playing && mc.options.keyJump.isDown();
-            if (p != null && (p.onGround() || p.isInWater() || p.onClimbable())) airJumps = 0;
-            if (jumpDown && !jumpWasDown && wasAirborne && p != null && !p.onGround() && !p.isInWater() && !p.isInLava()
-                    && !p.onClimbable() && !p.getAbilities().flying && !p.isPassenger() && !p.isFallFlying()
-                    && airJumps < 10 && Charms.wears(p, ManaCharms.LEAP_RING.get())) {
-                airJumps++;
-                Network.CHANNEL.sendToServer(new Network.AbilityPacket(Abilities.LEAP));
-            }
-            jumpWasDown = jumpDown;
-            wasAirborne = p != null && !p.onGround();
         }
     }
 }

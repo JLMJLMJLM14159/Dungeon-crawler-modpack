@@ -17,11 +17,6 @@ public final class CharmEvents {
     public static void playerTick(TickEvent.PlayerTickEvent event) {
         if (event.phase != TickEvent.Phase.END || !(event.player instanceof ServerPlayer player)) return;
 
-        // Leap Ring: mid-air jumps come back when you land (or swim/climb).
-        if ((player.onGround() || player.isInWater() || player.onClimbable())
-                && player.getPersistentData().getInt(Abilities.AIR_JUMPS) != 0)
-            player.getPersistentData().putInt(Abilities.AIR_JUMPS, 0);
-
         // Glass Charm: halving max health doesn't lower your current health by itself.
         if (player.getHealth() > player.getMaxHealth()) player.setHealth(player.getMaxHealth());
 

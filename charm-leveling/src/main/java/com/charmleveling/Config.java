@@ -15,10 +15,10 @@ public final class Config {
     public static final ForgeConfigSpec.ConfigValue<List<? extends String>> PER_LEVEL_OVERRIDES = B
             .comment("Per item, as \"item_id=share\" (overrides powerPerLevel).")
             .defineListAllowEmpty("powerPerLevelOverrides",
-                    List.of("manacharms:dash_ring=0.01", "manacharms:leap_ring=0.01"), o -> o instanceof String);
+                    List.of("manacharms:dash_ring=0.01"), o -> o instanceof String);
 
     public static final ForgeConfigSpec.IntValue USE_XP = B
-            .comment("XP a ring gets each time it works (a dash, bolt, shockwave, seek, leap or Last Stand).")
+            .comment("XP a ring gets each time it works (a dash, bolt, shockwave, seek or Last Stand).")
             .defineInRange("useXp", 1, 0, 100000);
 
     public static final ForgeConfigSpec.IntValue KILL_XP_FALLBACK = B

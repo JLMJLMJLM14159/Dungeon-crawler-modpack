@@ -16,7 +16,6 @@ Needs [Curios](https://modrinth.com/mod/curios) (5.4 or newer) and [Mana Bar](..
 | Item | Id | Slot | What it does | Default cost |
 |---|---|---|---|---|
 | Dash Ring | `dash_ring` | ring | Press **C** to dash where you're moving (WASD), about 5-6 blocks. 0.5 s cooldown. | 25 |
-| Leap Ring | `leap_ring` | ring | Press **Jump** (Space) in mid-air to jump again, to about 2.3 blocks. Once per jump. | 15 |
 | Shockwave Ring | `shockwave_ring` | ring | Press **V** to knock back and hurt (2 hearts) every mob within 5 blocks. 3 s cooldown. | 40 |
 | Seeker Ring | `seeker_ring` | ring | Press **Z**: mobs and chests/barrels within 12 blocks are outlined through walls for 8 s. 10 s cooldown. | 30 |
 | Bloodthirst Ring | `bloodthirst_ring` | ring | Each kill gives you 10 mana. | - |
@@ -55,7 +54,6 @@ outlined). They are removed when the time runs out, and any left over after a cr
 Every number above is in it, in a section per charm:
 
 - `[dash]` `dashCost`, `dashCooldownTicks`, `dashStrength`, `dashLift`, `dashInAir`, `dashInvulnerableTicks`
-- `[leap]` `leapCost`, `leapAirJumps`, `leapStrength`
 - `[shockwave]` `shockwaveCost`, `shockwaveCooldownTicks`, `shockwaveRadius`, `shockwaveStrength`, `shockwaveDamage`
 - `[bloodthirst]` `bloodthirstMana`
 - `[seeker]` `seekerCost`, `seekerCooldownTicks`, `seekerRadius`, `seekerDurationTicks`, `seekerContainers`
@@ -91,10 +89,10 @@ The jar is written to `build/libs/`. Mana Bar is compiled against from `libs/mav
 ## For add-on makers
 
 - `com.manacharms.api.CharmPowerEvent` (Forge event bus, both sides) is posted whenever a ring or charm's main number
-  is used: Bolt, Shockwave and Thorns damage, Dash and Leap strength, Seeker radius, Ember/Frost/Last Stand duration,
+  is used: Bolt, Shockwave and Thorns damage, Dash strength, Seeker radius, Ember/Frost/Last Stand duration,
   Vampire share, Bloodthirst mana, Mending rate, Marksman bonus and each charm's bonus. Raise `setPower` (1 = as
   configured) to make that item stronger, e.g. by its level ([Charm Leveling](../charm-leveling) does). Mana costs,
   cooldowns and the Glass and Berserker downsides don't change. The tooltip shows "Power +N%" above 100%.
-- `com.manacharms.api.CharmUsedEvent` is posted on the server after a ring works: a dash, leap, shockwave, seek, bolt
+- `com.manacharms.api.CharmUsedEvent` is posted on the server after a ring works: a dash, shockwave, seek, bolt
   or Last Stand.
 - Rings don't work while Endless Generation has you downed (entity tag `endlessgeneration_downed`).

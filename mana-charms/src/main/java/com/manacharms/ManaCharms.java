@@ -50,8 +50,6 @@ public class ManaCharms {
 
     public static final RegistryObject<Item> DASH_RING = ring("dash_ring", Rarity.UNCOMMON, Config.DASH_COST,
             CharmItem.key(DASH_KEY), null);
-    public static final RegistryObject<Item> LEAP_RING = ring("leap_ring", Rarity.UNCOMMON, Config.LEAP_COST,
-            CharmItem.key("key.jump"), null);
     public static final RegistryObject<Item> SHOCKWAVE_RING = ring("shockwave_ring", Rarity.RARE, Config.SHOCKWAVE_COST,
             CharmItem.key(SHOCKWAVE_KEY), null);
     public static final RegistryObject<Item> SEEKER_RING = ring("seeker_ring", Rarity.UNCOMMON, Config.SEEKER_COST,
