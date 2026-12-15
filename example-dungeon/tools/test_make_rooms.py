@@ -225,9 +225,29 @@ class NewRoomsTest(unittest.TestCase):
             for d in doors[1:]:
                 self.assertIn(d, got, f"{name}: can't walk from doorway {doors[0]} to {d}")
 
+    def test_no_walkway_beside_lava_above_your_feet(self):
+        # A lava source fills its block up to about 0.9; stand next to it lower than that and you burn.
+        for name, room in built().items():
+            for x in range(room.sx):
+                for z in range(room.sz):
+                    for h in stands(room, x, z):
+                        feet = h / 2
+                        for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                            for y in range(room.h):
+                                if block(room, x + dx, y, z + dz) == "minecraft:lava":
+                                    self.assertFalse(y < feet + 1.8 and y + 0.9 > feet,
+                                                     f"{name}: standing at ({x}, {feet}, {z}) touches lava at y={y}")
+
+    def test_piglins_never_meet_their_enemies(self):
+        # Piglins and brutes attack wither skeletons and hunt hoglins: they'd fight before the player gets there.
+        for name, room in built().items():
+            if mobs(room, "piglin") or mobs(room, "piglin_brute"):
+                for enemy in ("wither_skeleton", "hoglin", "wither"):
+                    self.assertEqual(mobs(room, enemy), [], f"{name}: {enemy}")
+
     def test_piglins_never_zombify(self):
         for name, room in built().items():
-            for kind in ("piglin", "piglin_brute"):
+            for kind in ("piglin", "piglin_brute", "hoglin"):
                 for e in mobs(room, kind):
                     self.assertEqual(e["nbt"].get("IsImmuneToZombification"), 1, name)
 

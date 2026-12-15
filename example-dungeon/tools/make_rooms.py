@@ -653,17 +653,17 @@ def mid_rooms():
     ic.add(9, 9, mob('zombie', 0.4, 'melee'))
     ic.lights('minecraft:sea_lantern'); ic.save('room_f5_ice_crypt')
 
-    # Lava bridge (floor 6+): blackstone slab bridges over a lava floor (half a block deep: falling in burns, but you
-    # can step back out). Blazes over the lava. 2 chunks.
+    # Lava bridge (floor 6+): blackstone bridges a block high over a lava floor (one block deep: falling in burns, but
+    # you can climb back out). Walking on the bridge you're above the lava's surface, even at the edge. Blazes over it.
     lb = Room(32, 16)
     lb.shell('minecraft:blackstone', 'minecraft:polished_basalt', 'minecraft:blackstone')
     lb.door('w'); lb.door('e'); lb.door('n', 1)
     for x in range(1, 31):
         for z in range(1, 15):
             bridge = 6 <= z <= 9 or (22 <= x <= 25 and z <= 9) or (3 <= x <= 6 and z >= 11) or (4 <= x <= 5 and z == 10)
-            if bridge: lb.set(x, 1, z, *SLAB('minecraft:polished_blackstone_brick_slab'))
+            if bridge: lb.set(x, 1, z, 'minecraft:polished_blackstone_bricks')
             else: lb.set(x, 1, z, 'minecraft:lava', {'level': '0'})
-    lb.chest(4, 13, 'armory', 'north'); lb.chest(5, 13, 'ores', block='barrel')
+    lb.chest(4, 13, 'armory', 'north', y=2); lb.chest(5, 13, 'ores', block='barrel', y=2)
     lb.add(12, 3, mob('blaze', 0.5), y=2)
     lb.add(18, 12, mob('blaze', 0.4), y=3)
     lb.add(16, 7, mob('magma_cube', 0.6), y=2)
@@ -693,8 +693,7 @@ def late_rooms():
     ba.add(21, 8, mob('piglin_brute', 0.7, 'axe', 0.3, extra=NO_ZOMBIFY))
     ba.add(5, 11, mob('piglin', 0.8, 'melee', extra=NO_ZOMBIFY))
     ba.add(26, 4, mob('piglin', 0.8, 'melee', extra=NO_ZOMBIFY))
-    ba.add(16, 11, mob('hoglin', 0.6, extra=NO_ZOMBIFY))
-    ba.add(28, 12, mob('wither_skeleton', 0.4, 'melee', 0.3))
+    ba.add(16, 11, mob('piglin', 0.6, 'melee', extra=NO_ZOMBIFY))   # no wither skeletons or hoglins: piglins fight them
     ba.lights('minecraft:shroomlight'); ba.save('room_f7_bastion')
 
     # Deep-dark archive (floor 7+): rows of bookshelves on sculk-grown deepslate, illagers who read them. 2 chunks.
@@ -752,7 +751,7 @@ def late_rooms():
     tr.set(7, 0, 3, 'minecraft:diamond_block'); tr.set(8, 0, 3, 'minecraft:diamond_block')
     tr.chest(7, 3, 'treasury'); tr.chest(4, 2, 'ores', block='barrel'); tr.chest(11, 2, 'ores', block='barrel')
     tr.add(5, 10, mob('piglin_brute', 1.0, 'guard', 0.5, extra=NO_ZOMBIFY))
-    tr.add(10, 10, mob('wither_skeleton', 1.0, 'guard', 0.5))
+    tr.add(10, 10, mob('vindicator', 1.0, 'guard', 0.5))             # not a wither skeleton: the brute would attack it
     tr.add(8, 7, mob('vindicator', 1.0, 'guard', 0.5))
     tr.add(8, 5, mob('evoker', 0.6))
     tr.lights('minecraft:shroomlight'); tr.save('loot_f10_treasury')
