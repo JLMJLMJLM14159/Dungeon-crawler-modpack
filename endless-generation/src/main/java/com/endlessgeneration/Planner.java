@@ -192,9 +192,22 @@ public final class Planner {
         BlockPos d = door.pos();
         int[] corner = BossPad.corner(d.getX(), d.getZ(), door.facing().getStepX(), door.facing().getStepZ());
         room.bossPad = new BlockPos(corner[0], d.getY(), corner[1]);
+        layPad(level, room.bossPad);
+    }
+
+    /**
+     * Lays the 2x2 boss pad whose smallest-x, smallest-z block is {@code corner}, and clears the two blocks above it
+     * (slabs, carpet, a raised walkway...) so the pad is what you stand on, not something you can't reach.
+     */
+    public static void layPad(ServerLevel level, BlockPos corner) {
         BlockState pad = padBlock();
         for (int dx = 0; dx <= 1; dx++)
-            for (int dz = 0; dz <= 1; dz++) level.setBlock(room.bossPad.offset(dx, 0, dz), pad, Block.UPDATE_CLIENTS);
+            for (int dz = 0; dz <= 1; dz++) {
+                BlockPos at = corner.offset(dx, 0, dz);
+                level.setBlock(at, pad, Block.UPDATE_CLIENTS);
+                for (int up = 1; up <= 2; up++)
+                    if (!level.getBlockState(at.above(up)).isAir()) level.setBlock(at.above(up), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+            }
     }
 
     /** The block the boss room's pad is made of (config bossPadBlock). */
