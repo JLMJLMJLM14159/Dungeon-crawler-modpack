@@ -83,7 +83,7 @@ kubejs/data/
 
 ### `template/forcedtemplateworld.zip`: the base
 
-A void world with a small base at 0 100 0: crafting tables, Truly Modular workbench, enchanting table, anvil, smithing table, grindstone, furnaces, blast furnaces. The start pad is a crying obsidian doorway marked **ENTER**, a few blocks west of spawn: walk into it to start a run (a command block under it runs `start-dungeon`).
+A void world with a small base at 0 100 0: crafting tables, Truly Modular workbench, enchanting table, anvil, smithing table, grindstone and a furnace (with Instant Stations one is enough). The start pad is a crying obsidian doorway marked **ENTER**, a few blocks west of spawn: walk into it to start a run (a command block under it runs `start-dungeon`).
 
 - The dungeon isn't inside it: it comes from the KubeJS files, in every world.
 - Survival (also the default game mode for anyone joining), Normal difficulty, cheats off (new worlds are called "Survival").
@@ -94,7 +94,7 @@ A void world with a small base at 0 100 0: crafting tables, Truly Modular workbe
 - Put it in the instance's `config` folder. Forced Template World then copies it for every new world.
 
 The Truly Modular workbench is a block from that mod. Without Truly Modular installed it's just missing from the base.
-The same goes for the [Base Shop](../base-shop) counter, four blocks south of spawn (1.0.32+).
+The same goes for the [Base Shop](../base-shop) counter, five blocks south of spawn (1.0.32+; moved from four in 1.0.38).
 
 ## Changing it
 
