@@ -51,12 +51,8 @@ public class CookMenu extends AbstractContainerMenu {
         this.pos = pos;
         this.player = inv.player;
         for (int j = 0; j < 3; j++)
-            for (int i = 0; i < 3; i++) addSlot(new Slot(items, i + j * 3, 8 + i * 18, 17 + j * 18) {
-                @Override public boolean mayPlace(ItemStack s) { return true; }
-            });
-        if (kind.usesFuel()) addSlot(new Slot(items, FUEL, 71, 53) {
-            @Override public boolean mayPlace(ItemStack s) { return burnTicks(s) > 0; }
-        });
+            for (int i = 0; i < 3; i++) addSlot(new FilterSlot(items, i + j * 3, 8 + i * 18, 17 + j * 18, s -> true, 64));
+        if (kind.usesFuel()) addSlot(new FilterSlot(items, FUEL, 71, 53, s -> burnTicks(s) > 0, 64));
         outStart = slots.size();
         for (int j = 0; j < 3; j++)
             for (int i = 0; i < 3; i++) addSlot(new OutputSlot(OUT + i + j * 3, 116 + i * 18, 17 + j * 18));

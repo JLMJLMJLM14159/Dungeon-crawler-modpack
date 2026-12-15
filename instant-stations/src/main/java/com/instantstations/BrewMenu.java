@@ -38,16 +38,9 @@ public class BrewMenu extends AbstractContainerMenu {
         this.pos = pos;
         this.player = inv.player;
         int[][] bottles = {{56, 51}, {79, 58}, {102, 51}};
-        for (int i = 0; i < 3; i++) addSlot(new Slot(items, i, bottles[i][0], bottles[i][1]) {
-            @Override public boolean mayPlace(ItemStack s) { return BrewingRecipeRegistry.isValidInput(s); }
-            @Override public int getMaxStackSize() { return 1; }
-        });
-        addSlot(new Slot(items, INGREDIENT, 79, 17) {
-            @Override public boolean mayPlace(ItemStack s) { return BrewingRecipeRegistry.isValidIngredient(s); }
-        });
-        addSlot(new Slot(items, FUEL, 17, 17) {
-            @Override public boolean mayPlace(ItemStack s) { return s.is(Items.BLAZE_POWDER); }
-        });
+        for (int i = 0; i < 3; i++) addSlot(new FilterSlot(items, i, bottles[i][0], bottles[i][1], BrewingRecipeRegistry::isValidInput, 1));
+        addSlot(new FilterSlot(items, INGREDIENT, 79, 17, BrewingRecipeRegistry::isValidIngredient, 64));
+        addSlot(new FilterSlot(items, FUEL, 17, 17, s -> s.is(Items.BLAZE_POWDER), 64));
         for (int j = 0; j < 3; j++)
             for (int i = 0; i < 9; i++) addSlot(new Slot(inv, i + j * 9 + 9, 8 + i * 18, 84 + j * 18));
         for (int i = 0; i < 9; i++) addSlot(new Slot(inv, i, 8 + i * 18, 142));
