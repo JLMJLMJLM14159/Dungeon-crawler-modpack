@@ -129,7 +129,7 @@ class LootTest(unittest.TestCase):
         self.assertFalse(set(got) & USELESS_ENCHANTS)
 
     def test_boss_vault_and_challenge_still_give_high_level_books(self):
-        for name in ("boss", "vault", "challenge"):
+        for name in ("boss", "vault", "challenge", "treasury"):
             refs = [e for p in chest(name)["pools"] for e in p["entries"]
                     if e.get("type") == "minecraft:loot_table" and e.get("name") == "exampledungeon:books/high_level"]
             self.assertTrue(refs, name)
@@ -190,7 +190,7 @@ class LootTest(unittest.TestCase):
         self.assertIn("minecraft:netherite_upgrade_smithing_template", b)
 
     def test_every_charm_is_as_likely_as_the_others(self):
-        tables = [chest(t) for t in ("supplies", "library", "armory", "vault", "boss", "challenge", "nether")]
+        tables = [chest(t) for t in ("supplies", "library", "armory", "vault", "boss", "challenge", "nether", "treasury")]
         tables.append(load(os.path.join(ENTITIES, "vindicator.json")))
         for t in tables:
             pool = next(p for p in t["pools"] if any(effect_key(e) in CHARMS for e in p["entries"]))
@@ -223,9 +223,22 @@ class LootTest(unittest.TestCase):
 
     def test_deeper_floors_bring_better_loot(self):
         # "quality" makes an entry more common with luck, which Endless Generation raises on each floor.
-        for t in ("vault", "armory", "ores", "boss"):
+        for t in ("vault", "armory", "ores", "boss", "treasury"):
             q = [e.get("quality", 0) for p in chest(t)["pools"] for e in p["entries"]]
             self.assertTrue(any(x > 0 for x in q), t)
+
+    def test_treasury_bands_favour_rare_metals(self):
+        t = chest("treasury")
+        found = 0
+        for e in item_entries(t):
+            for f in e.get("functions", []):
+                if f.get("function") == "manacharms:set_charm":
+                    found += 1
+                    b = f["bands"]
+                    self.assertGreater(b.get("gold", 0) + b.get("diamond", 0) + b.get("netherite", 0),
+                                       b.get("copper", 0) + b.get("iron", 0))
+                    self.assertGreaterEqual(b.get("netherite", 0), 5)
+        self.assertGreater(found, 0)
 
 
 if __name__ == "__main__":

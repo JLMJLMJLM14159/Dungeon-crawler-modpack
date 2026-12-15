@@ -138,5 +138,123 @@ class RoomsTest(unittest.TestCase):
             self.assertIn("minecraft:spawner", json.load(f)["values"])
 
 
+NEW_ROOMS = ["room_to8_storeroom", "corridor_collapsed", "room_shrine", "room_kitchen", "corridor_arrow_trap",
+             "room_f5_mushroom_cave", "room_f5_ice_crypt", "room_f6_lava_bridge",
+             "room_f7_bastion", "room_f7_archive", "room_f10_end_ruin", "loot_f10_treasury"]
+
+# Blocks a player walks through (feet or head).
+PASSABLE = {None, "minecraft:water", "minecraft:cobweb", "minecraft:lantern", "minecraft:soul_lantern", "minecraft:light",
+            "minecraft:powder_snow", "minecraft:snow", "minecraft:vine", "minecraft:glow_lichen", "minecraft:sculk_vein",
+            "minecraft:tripwire", "minecraft:tripwire_hook", "minecraft:fern", "minecraft:grass", "minecraft:dead_bush",
+            "minecraft:chain", "minecraft:redstone_wire", "minecraft:crimson_roots", "minecraft:warped_roots",
+            "minecraft:nether_sprouts", "minecraft:twisting_vines", "minecraft:weeping_vines", "minecraft:hanging_roots",
+            "minecraft:end_rod", "minecraft:sea_pickle", "minecraft:lever"}
+PASSABLE_ENDINGS = ("carpet", "pressure_plate", "torch", "candle", "button", "_mushroom", "_sapling", "banner", "_sign")
+HURTS_TOO_MUCH = ("minecraft:lava", "minecraft:fire", "minecraft:soul_fire")
+
+
+def block(room, x, y, z):
+    b = room.blocks.get((x, y, z))
+    return b[0] if b else None
+
+
+def passable(room, x, y, z):
+    n = block(room, x, y, z)
+    return n in PASSABLE or (n is not None and n.endswith(PASSABLE_ENDINGS))
+
+
+def is_bottom_slab(room, x, y, z):
+    b = room.blocks.get((x, y, z))
+    return b is not None and b[0].endswith("_slab") and b[1].get("type") == "bottom"
+
+
+def stands(room, x, z):
+    """Heights (in half blocks) a player can stand at in column (x, z)."""
+    out = []
+    for y in range(1, room.h - 1):
+        n = block(room, x, y, z)
+        if n in HURTS_TOO_MUCH:
+            continue
+        if passable(room, x, y, z):
+            below = block(room, x, y - 1, z)
+            if below is None or below in HURTS_TOO_MUCH or (below != "minecraft:water" and passable(room, x, y - 1, z)):
+                continue
+            if passable(room, x, y + 1, z):
+                out.append(2 * y)
+        elif is_bottom_slab(room, x, y, z):
+            if passable(room, x, y + 1, z) and (y + 2 >= room.h - 1 or passable(room, x, y + 2, z)):
+                out.append(2 * y + 1)
+    return out
+
+
+def doorways(room):
+    """The doorway cell (x, z) of each jigsaw: the gap in the wall above it."""
+    return [(x, z) for (x, y, z), (n, _, _) in room.blocks.items() if n == "minecraft:jigsaw"]
+
+
+def reachable(room, start):
+    seen = {(start[0], start[1], h) for h in stands(room, *start)}
+    todo = list(seen)
+    while todo:
+        x, z, h = todo.pop()
+        for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            nx, nz = x + dx, z + dz
+            if not (0 <= nx < room.sx and 0 <= nz < room.sz):
+                continue
+            for nh in stands(room, nx, nz):
+                if abs(nh - h) <= 2 and (nx, nz, nh) not in seen:
+                    seen.add((nx, nz, nh)); todo.append((nx, nz, nh))
+    return {(x, z) for x, z, _ in seen}
+
+
+class NewRoomsTest(unittest.TestCase):
+    def test_new_rooms_have_their_floor_tags(self):
+        rooms = built()
+        for name in NEW_ROOMS + ["room_to8_crypt"]:
+            self.assertIn(name, rooms)
+        self.assertNotIn("room_crypt", rooms)
+
+    def test_new_rooms_connect_their_doorways(self):
+        for name, room in built().items():
+            if name == "boss_arena":
+                continue   # its doorways are bricked up until the boss dies, by design
+            doors = doorways(room)
+            if len(doors) < 2:
+                continue
+            got = reachable(room, doors[0])
+            for d in doors[1:]:
+                self.assertIn(d, got, f"{name}: can't walk from doorway {doors[0]} to {d}")
+
+    def test_piglins_never_zombify(self):
+        for name, room in built().items():
+            for kind in ("piglin", "piglin_brute"):
+                for e in mobs(room, kind):
+                    self.assertEqual(e["nbt"].get("IsImmuneToZombification"), 1, name)
+
+    def test_late_rooms_have_their_own_mobs(self):
+        r = built()
+        self.assertGreaterEqual(len(mobs(r["room_f7_bastion"], "piglin_brute")), 1)
+        self.assertGreaterEqual(len(mobs(r["room_f10_end_ruin"], "enderman")), 1)
+        self.assertGreaterEqual(len(mobs(r["room_f10_end_ruin"], "shulker")), 1)
+        self.assertGreaterEqual(len(mobs(r["room_f5_ice_crypt"], "stray")), 2)
+        self.assertGreaterEqual(len(find(r["room_f5_ice_crypt"], "minecraft:powder_snow")), 3)
+        self.assertGreater(len(find(r["room_f6_lava_bridge"], "minecraft:lava")), 0)
+
+    def test_treasury_room(self):
+        r = built()["loot_f10_treasury"]
+        self.assertEqual(len(doorways(r)), 1)
+        tables = {nbt["LootTable"] for n, _, nbt in r.blocks.values() if nbt and "LootTable" in nbt
+                  and n == "minecraft:chest"}
+        self.assertEqual(tables, {"exampledungeon:chests/treasury"})
+
+    def test_every_new_room_is_lit(self):
+        lights = ("minecraft:glowstone", "minecraft:sea_lantern", "minecraft:shroomlight", "minecraft:ochre_froglight",
+                  "minecraft:verdant_froglight", "minecraft:pearlescent_froglight", "minecraft:light",
+                  "minecraft:lantern")   # corridors are lit by a lantern, like the old ones
+        for name in NEW_ROOMS:
+            room = built()[name]
+            self.assertTrue(any(n in lights for n, _, _ in room.blocks.values()), name)
+
+
 if __name__ == '__main__':
     unittest.main()
