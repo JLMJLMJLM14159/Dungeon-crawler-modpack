@@ -19,6 +19,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
+import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
+import net.minecraft.world.level.block.entity.BrewingStandBlockEntity;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.network.NetworkHooks;
 
@@ -63,7 +65,11 @@ public final class Clicks {
         }
     }
 
-    /** Anything left in the block's own slots (from before this mod, or a hopper) goes to the player who opens it. */
+    /**
+     * The block's own slots belong to hoppers now. The player who opens it gets what is finished there: a furnace's
+     * output (and the XP for it, as when taking it in vanilla), or a brewing stand's bottles once no ingredient is left.
+     * A campfire's slots (from before this mod) are all handed over.
+     */
     static void giveOldItems(ServerPlayer p, BlockEntity be) {
         if (be instanceof CampfireBlockEntity camp) {
             boolean any = false;
@@ -77,11 +83,18 @@ public final class Clicks {
             }
             return;
         }
-        if (!(be instanceof Container c)) return;
-        for (int i = 0; i < c.getContainerSize(); i++) {
-            ItemStack s = c.removeItemNoUpdate(i);
-            if (!s.isEmpty()) p.getInventory().placeItemBackInInventory(s);
+        if (be instanceof AbstractFurnaceBlockEntity furnace) {
+            hand(p, furnace, 2);
+            furnace.awardUsedRecipesAndPopExperience(p);
+        } else if (be instanceof BrewingStandBlockEntity stand && stand.getItem(3).isEmpty()) {
+            for (int i = 0; i < 3; i++) hand(p, stand, i);
         }
+    }
+
+    private static void hand(ServerPlayer p, Container c, int slot) {
+        ItemStack s = c.removeItemNoUpdate(slot);
+        if (s.isEmpty()) return;
+        p.getInventory().placeItemBackInInventory(s);
         c.setChanged();
     }
 }

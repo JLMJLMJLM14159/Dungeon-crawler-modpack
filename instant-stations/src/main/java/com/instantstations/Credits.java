@@ -11,6 +11,9 @@ public final class Credits {
 
     public static final String KEY = "instantstations:credit";
 
+    /** The credit used by hoppers (the block's own slots), separate from every player's. */
+    public static final UUID HOPPER = new UUID(0L, 0L);
+
     public static int get(CompoundTag data, UUID player) {
         return data.getCompound(KEY).getInt(player.toString());
     }

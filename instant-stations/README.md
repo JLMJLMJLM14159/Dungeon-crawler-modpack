@@ -17,10 +17,18 @@ same block at the same time.
   Lighting it or putting it out (flint and steel, fire charge, shovel, water bucket, potion) works as before.
 - **Closing** the menu, walking away, or the block being broken gives everything back, like a crafting table
   (dropped at your feet if your inventory is full). Nothing of yours stays in the block except leftover fuel.
-- Items left in a block's own slots from before this mod are given to the first player who opens it.
+- **Hoppers** (and droppers, hopper minecarts) work on the same sides as vanilla, and everything they bring is done
+  at once:
+  - Furnace, blast furnace, smoker: a hopper above feeds the input, one at the side the fuel, one below takes out
+    what's cooked. Hopper cooking has its own leftover fuel in the block, separate from every player's. Its XP waits
+    in the block: the next player to open it gets it (and anything still in the output), or it drops when the block
+    is broken.
+  - Brewing stand: a hopper above feeds the ingredient, one at the side bottles and blaze powder (20 brews each,
+    kept for hoppers), one below takes out bottles once they've been brewed; bottles still waiting for an ingredient
+    stay put. Opening a stand with no ingredient in it gives you the bottles waiting there.
+  - Campfires don't take hoppers, as in vanilla.
 - **Deep Pockets**: something cooked or brewed from a Temporary item is Temporary too (only the item mark is read;
   Deep Pockets isn't needed).
-- Hoppers are not handled: they can still feed a block's hidden vanilla slots, which then work slowly as before.
 - Sneak-clicking with an item in hand places blocks against a station as usual.
 
 Install on server and client. No other mods needed.
@@ -31,5 +39,5 @@ Install on server and client. No other mods needed.
 ./gradlew build
 ```
 
-The jar is `build/libs/instantstations-1.20.1-1.0.0.jar`. The cooking and brewing rules are plain Java with
+The jar is `build/libs/instantstations-1.20.1-1.1.0.jar`. The cooking and brewing rules are plain Java with
 JUnit tests (`./gradlew test`).
