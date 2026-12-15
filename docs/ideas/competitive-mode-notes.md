@@ -11,5 +11,6 @@
 - My calls (not confirmed): bosses at solo strength; die in your boss room and your boss resets to full health.
 - Betting details (proposed): leader sets the stake (`/party bet N`, 0 = off), taken at floor start; can't afford = races but can't win the pot; nobody finishes = refunds.
 - Seeker's Circlet does nothing in competitive (too strong), and its tooltip says so.
-- Still to decide: Waystone checkpoints (everyone must start on the same floor).
+- Decided (2026-12-15): competitive runs start on the world's Waystone checkpoint floor, like other runs. The checkpoint is one for the whole world (Endless Generation 1.20.0), so everyone starts on the same floor.
+- Decided (2026-12-15): a competitive run counts as one player for difficulty (Endless Generation 1.22.0: set `Run.countAsOnePlayer`), whatever its size.
 - Co-op (done in Endless Generation 1.19.0): dead members watch through a teammate's eyes, no free flying; sneak switches teammate.
