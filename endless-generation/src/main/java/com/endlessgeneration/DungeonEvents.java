@@ -428,6 +428,40 @@ public final class DungeonEvents {
     private static void spectate(ServerPlayer p, ServerPlayer target) {
         p.setGameMode(GameType.SPECTATOR);
         p.teleportTo(target.serverLevel(), target.getX(), target.getY(), target.getZ(), target.getYRot(), target.getXRot());
+        p.setCamera(target);
+        WATCHING.put(p.getUUID(), target.getUUID());
+    }
+
+    /** Dead co-op members: who their camera follows. */
+    private static final Map<UUID, UUID> WATCHING = new HashMap<>();
+    private static final java.util.Set<UUID> SNEAK_HELD = new java.util.HashSet<>();
+
+    /**
+     * Dead co-op members can only watch a teammate who's still playing, through that teammate's eyes; they can't fly
+     * around on their own. Sneaking (which would leave the camera) switches to the next teammate instead.
+     */
+    @SubscribeEvent
+    public static void lockSpectators(TickEvent.PlayerTickEvent event) {
+        if (event.phase != TickEvent.Phase.END || !(event.player instanceof ServerPlayer p) || !p.isSpectator()) return;
+        if (p.level().dimension() != EndlessGeneration.DUNGEON || COMING_BACK.containsKey(p.getUUID())) return;
+        Run run = DungeonData.get(p.getServer()).runs.get(p.getUUID());
+        if (run == null || !run.spectating.containsKey(p.getUUID())) return;
+        List<ServerPlayer> playing = activeOnline(p.getServer(), run);
+        List<UUID> ids = playing.stream().map(ServerPlayer::getUUID).toList();
+        boolean left = p.getCamera() == p;   // pressed sneak, or a teleport reset the camera
+        // One switch per sneak press: holding it would otherwise leave the camera again every tick.
+        boolean press = left && p.isShiftKeyDown() && SNEAK_HELD.add(p.getUUID());
+        if (!p.isShiftKeyDown()) SNEAK_HELD.remove(p.getUUID());
+        UUID was = WATCHING.get(p.getUUID());
+        UUID want = SpectateRules.target(ids, was, press);
+        if (want == null) return;
+        ServerPlayer target = playing.get(ids.indexOf(want));
+        if (p.getCamera() != target) {
+            if (p.level() != target.level() || p.distanceToSqr(target) > 64 * 64)
+                p.teleportTo(target.serverLevel(), target.getX(), target.getY(), target.getZ(), target.getYRot(), target.getXRot());
+            p.setCamera(target);
+        }
+        WATCHING.put(p.getUUID(), want);
     }
 
     /** Respawn: give back what they had (only when keepInventoryOnDeath is on). Respawning itself sends them home. */
@@ -795,6 +829,8 @@ public final class DungeonEvents {
      */
     private static void comeBack(ServerPlayer p, Run run) {
         if (p.gameMode.getGameModeForPlayer() != GameType.SPECTATOR) p.setGameMode(GameType.SPECTATOR);
+        p.setCamera(p);   // stop following a teammate, or the camera would pull them back
+        WATCHING.remove(p.getUUID());
         arrive(p, run);
         COMING_BACK.put(p.getUUID(), p.getServer().getTickCount() + 20);
     }

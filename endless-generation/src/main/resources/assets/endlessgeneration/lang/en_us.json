@@ -33,7 +33,7 @@
   "endlessgeneration.start.party": "%s started a run. Your party is in the dungeon!",
   "endlessgeneration.end.party_over": "Run over: nobody in your party is left on floor %s.",
   "endlessgeneration.waystone.set_by": "%s set a checkpoint: your runs now start on floor %s.",
-  "endlessgeneration.party.died_spectate": "You died. You're watching until your party beats the boss; then you come back on the next floor.",
+  "endlessgeneration.party.died_spectate": "You died. You're watching your party (sneak to switch player) until they beat the boss; then you come back on the next floor.",
   "endlessgeneration.party.member_died": "%s died. Beat the boss to bring them back on the next floor.",
   "endlessgeneration.party.left_run": "%s left the run.",
   "endlessgeneration.party.invited": "%s invited you to their party.",

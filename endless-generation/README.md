@@ -115,8 +115,8 @@ public address your friends can join from anywhere). Nobody needs cheats for the
   bleed out and die. If everyone still up goes down, they all die. Going down a floor gets you up again. Leaving the
   game while down counts as bleeding out. Solo, or as the last one up, you die as normal. `reviveHealth` sets the
   health you come back with.
-- **When you die** and someone in the party is still playing, you **watch** (spectator mode) until they beat the
-  boss. When they go down, you come back on the new floor (with what you were carrying, unless an inventory add-on
+- **When you die** and someone in the party is still playing, you **watch** through a teammate's eyes until they beat
+  the boss: you can't fly around on your own, and **sneak** switches to the next teammate still playing. When they go down, you come back on the new floor (with what you were carrying, unless an inventory add-on
   takes some of it away), in your old game mode and refilled.
 - **The run ends** when everyone in it is dead, has used `/give-up` or has left. `/give-up` only takes *you* out.
 - **A Waystone** used in a party run sets the checkpoint of everyone in the run.
