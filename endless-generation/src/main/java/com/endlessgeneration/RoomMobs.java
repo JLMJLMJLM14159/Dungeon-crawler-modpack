@@ -34,16 +34,42 @@ final class RoomMobs {
     private RoomMobs() {}
 
     static void setUp(ServerLevel level, Mob mob, int depth, Run run, RandomSource random) {
-        applySettings(level, mob, depth, random);
+        applySettings(level, mob, depth, random, run.difficultyPlayers());
         if (mob.isRemoved()) return;
         tag(mob, run);
         scale(mob, run.floor);
     }
 
-    /** Marks the mob as belonging to the run's current floor. */
+    private static final java.util.UUID PARTY_HEALTH_ID = java.util.UUID.fromString("e6b4c2d8-3f1a-4b7e-9c5d-2a8f6e1b4d44");
+
+    /**
+     * Marks the mob as belonging to the run's current floor, and scales it for the party's size: health now
+     * (config soloHealth / healthPerExtraPlayer, kept by {@link #makeBoss}), damage when it hits (see
+     * {@link #partyDamage}).
+     */
     static void tag(Mob mob, Run run) {
-        mob.getPersistentData().putInt(EndlessGeneration.MOB_FLOOR, run.floor);
-        mob.getPersistentData().putLong(EndlessGeneration.MOB_RUN, run.seed);
+        CompoundTag data = mob.getPersistentData();
+        data.putInt(EndlessGeneration.MOB_FLOOR, run.floor);
+        data.putLong(EndlessGeneration.MOB_RUN, run.seed);
+        int players = run.difficultyPlayers();
+        data.putInt(EndlessGeneration.MOB_PLAYERS, players);
+        var health = mob.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);
+        if (health != null) {
+            health.removeModifier(PARTY_HEALTH_ID);
+            health.addPermanentModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(PARTY_HEALTH_ID,
+                    "Dungeon party size health",
+                    PartyScaling.health(players, Config.SOLO_HEALTH.get(), Config.HEALTH_PER_EXTRA_PLAYER.get()) - 1,
+                    net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.MULTIPLY_TOTAL));
+            mob.setHealth(mob.getMaxHealth());
+        }
+    }
+
+    /** The damage multiplier for a hit caused by a dungeon mob; 1 for anything else. */
+    static double partyDamage(net.minecraft.world.entity.Entity attacker) {
+        if (attacker == null) return 1;
+        CompoundTag data = attacker.getPersistentData();
+        if (!data.contains(EndlessGeneration.MOB_PLAYERS)) return 1;
+        return PartyScaling.damage(data.getInt(EndlessGeneration.MOB_PLAYERS), Config.SOLO_DAMAGE.get(), Config.DAMAGE_PER_EXTRA_PLAYER.get());
     }
 
     private static final java.util.UUID HEALTH_ID = java.util.UUID.fromString("5d0e3c1e-6f0e-4a4b-9a57-3f1d6c0b7a11");
@@ -94,13 +120,14 @@ final class RoomMobs {
                 net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.MULTIPLY_BASE));
     }
 
-    private static void applySettings(ServerLevel level, Mob mob, int depth, RandomSource random) {
+    private static void applySettings(ServerLevel level, Mob mob, int depth, RandomSource random, int players) {
         CompoundTag data = mob.getPersistentData();
         if (!data.contains(KEY, Tag.TAG_COMPOUND)) return;
         CompoundTag settings = data.getCompound(KEY);
         data.remove(KEY);
 
-        float chance = settings.contains("chance") ? settings.getFloat("chance") : 1f;
+        float chance = PartyScaling.chance(settings.contains("chance") ? settings.getFloat("chance") : 1f, players,
+                Config.MOB_CHANCE_PER_EXTRA_PLAYER.get());
         if (depth < settings.getInt("min_depth") || random.nextFloat() >= chance) {
             mob.discard();
             return;

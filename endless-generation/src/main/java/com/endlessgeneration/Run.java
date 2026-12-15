@@ -170,6 +170,14 @@ public final class Run {
         members.add(player);
     }
 
+    /** Counts as one player for difficulty, whatever its size (competitive mode). Saved with the run. */
+    public boolean countAsOnePlayer;
+
+    /** How many players the dungeon's difficulty is scaled for: every member, downed or dead ones too. */
+    public int difficultyPlayers() {
+        return countAsOnePlayer ? 1 : Math.max(1, members.size());
+    }
+
     /** In the run and not dead (spectating). */
     public boolean isActive(UUID member) {
         return members.contains(member) && !spectating.containsKey(member);
@@ -316,6 +324,7 @@ public final class Run {
         ListTag ms = new ListTag();
         for (UUID m : members) ms.add(net.minecraft.nbt.NbtUtils.createUUID(m));
         t.put("members", ms);
+        if (countAsOnePlayer) t.putBoolean("countAsOnePlayer", true);
         CompoundTag spec = new CompoundTag();
         spectating.forEach((id, mode) -> spec.putString(id.toString(), mode));
         t.put("spectating", spec);
@@ -354,6 +363,7 @@ public final class Run {
             run.spawn = new net.minecraft.core.BlockPos((b.minX() + b.maxX()) / 2, b.minY() + 1, (b.minZ() + b.maxZ()) / 2);
         }
         if (run.members.isEmpty()) run.members.add(run.player);   // runs saved before parties
+        run.countAsOnePlayer = t.getBoolean("countAsOnePlayer");
         return run;
     }
 

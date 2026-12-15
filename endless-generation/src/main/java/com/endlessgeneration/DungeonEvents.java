@@ -978,6 +978,13 @@ public final class DungeonEvents {
         }
     }
 
+    /** Dungeon mobs hit harder or softer for the party's size (config soloDamage / damagePerExtraPlayer); arrows too. */
+    @SubscribeEvent
+    public static void onDungeonMobHurts(net.minecraftforge.event.entity.living.LivingHurtEvent e) {
+        double f = RoomMobs.partyDamage(e.getSource().getEntity());
+        if (f != 1) e.setAmount((float) (e.getAmount() * f));
+    }
+
     /** A boss hits as hard as its floor allows (config bossDamage*). Covers its projectiles and summons' owner too. */
     @SubscribeEvent
     public static void onBossHurts(net.minecraftforge.event.entity.living.LivingHurtEvent e) {

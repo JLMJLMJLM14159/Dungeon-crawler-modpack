@@ -31,6 +31,8 @@ public class EndlessGeneration {
     public static final String MOB_SPAWNER = MOD_ID + "_spawner";
     /** The seed of the floor the mob belongs to (long). Used to remove mobs left over from floors that are gone. */
     public static final String MOB_RUN = MOD_ID + "_run";
+    /** On dungeon mobs: how many players the run had when the mob was made (party-size difficulty). */
+    public static final String MOB_PLAYERS = MOD_ID + "_players";
 
     public EndlessGeneration() {
         ModLoadingContext.get().registerConfig(ModConfig.Type.SERVER, Config.SPEC);
